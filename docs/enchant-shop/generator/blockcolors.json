@@ -1,0 +1,402 @@
+{
+"Black Concrete": [
+8,
+10,
+15
+],
+"White Concrete": [
+207,
+213,
+214
+],
+"Light Gray Concrete": [
+125,
+125,
+115
+],
+"Gray Concrete": [
+55,
+58,
+62
+],
+"Cyan Concrete": [
+21,
+119,
+136
+],
+"Light Blue Concrete": [
+36,
+137,
+199
+],
+"Blue Concrete": [
+45,
+47,
+143
+],
+"Purple Concrete": [
+100,
+32,
+156
+],
+"Magenta Concrete": [
+169,
+48,
+159
+],
+"Pink Concrete": [
+214,
+101,
+143
+],
+"Red Concrete": [
+142,
+33,
+33
+],
+"Orange Concrete": [
+224,
+97,
+1
+],
+"Yellow Concrete": [
+241,
+175,
+21
+],
+"Lime Concrete": [
+94,
+169,
+24
+],
+"Green Concrete": [
+73,
+91,
+36
+],
+"Brown Concrete": [
+96,
+60,
+32
+],
+"Diamond Block": [
+98,
+237,
+228
+],
+"Prismarine Bricks": [
+99,
+172,
+158
+],
+"Dark Prismarine": [
+52,
+92,
+76
+],
+"Warped Planks": [
+43,
+105,
+99
+],
+"Spruce Planks": [
+115,
+85,
+49
+],
+"Oak Planks": [
+162,
+131,
+79
+],
+"Dark Oak Planks": [
+67,
+43,
+20
+],
+"Jungle Planks": [
+160,
+115,
+81
+],
+"Birch Planks": [
+192,
+175,
+121
+],
+"Stripped Spruce Log": [
+116,
+90,
+52
+],
+"Iron Block": [
+220,
+220,
+220
+],
+"Smooth Stone": [
+159,
+159,
+159
+],
+"Polished Andesite": [
+132,
+135,
+134
+],
+"Polished Deepslate": [
+72,
+73,
+73
+],
+"Deepslate Tiles": [
+55,
+55,
+55
+],
+"Amethyst Block": [
+134,
+98,
+191
+],
+"Purpur Block": [
+170,
+126,
+170
+],
+"Gold Block": [
+246,
+208,
+62
+],
+"Lapis Block": [
+31,
+67,
+140
+],
+"Quartz Block": [
+236,
+230,
+223
+],
+"Mud Bricks": [
+137,
+104,
+79
+],
+"Packed Mud": [
+142,
+107,
+80
+],
+"Brown Terracotta": [
+77,
+51,
+36
+],
+"Terracotta": [
+152,
+94,
+68
+],
+"Cyan Terracotta": [
+87,
+91,
+91
+],
+"Light Blue Terracotta": [
+113,
+109,
+138
+],
+"Purple Terracotta": [
+118,
+70,
+86
+],
+"Magenta Terracotta": [
+150,
+88,
+109
+],
+"Red Terracotta": [
+143,
+61,
+47
+],
+"Orange Terracotta": [
+162,
+84,
+38
+],
+"Yellow Terracotta": [
+186,
+133,
+35
+],
+"White Terracotta": [
+210,
+178,
+161
+],
+"Light Gray Terracotta": [
+135,
+107,
+98
+],
+"Gray Terracotta": [
+58,
+42,
+36
+],
+"Black Terracotta": [
+37,
+23,
+16
+],
+"Blue Terracotta": [
+74,
+60,
+91
+],
+"Pink Terracotta": [
+162,
+78,
+79
+],
+"Green Terracotta": [
+76,
+83,
+42
+],
+"Crimson Planks": [
+101,
+49,
+71
+],
+"Mangrove Planks": [
+118,
+54,
+49
+],
+"Cherry Planks": [
+227,
+179,
+173
+],
+"Acacia Planks": [
+168,
+90,
+50
+],
+"Bone Block": [
+229,
+226,
+208
+],
+"Calcite": [
+223,
+224,
+221
+],
+"Tuff": [
+108,
+109,
+103
+],
+"Stone": [
+126,
+126,
+126
+],
+"Cobbled Deepslate": [
+77,
+77,
+81
+],
+"Obsidian": [
+15,
+11,
+25
+],
+"Crying Obsidian": [
+33,
+10,
+60
+],
+"Blackstone": [
+42,
+36,
+41
+],
+"Polished Blackstone": [
+53,
+49,
+57
+],
+"Netherrack": [
+98,
+38,
+38
+],
+"Redstone Block": [
+176,
+25,
+5
+],
+"Emerald Block": [
+42,
+203,
+88
+],
+"Copper Block": [
+192,
+108,
+80
+],
+"Exposed Copper": [
+161,
+126,
+104
+],
+"Oxidized Copper": [
+82,
+163,
+133
+],
+"Weathered Copper": [
+108,
+153,
+110
+],
+"Raw Iron Block": [
+166,
+136,
+107
+],
+"Snow Block": [
+249,
+254,
+254
+],
+"Light Blue Wool": [
+58,
+175,
+217
+],
+"Cyan Wool": [
+21,
+138,
+145
+],
+"Magenta Wool": [
+190,
+69,
+180
+],
+"Purple Wool": [
+122,
+42,
+173
+]
+}

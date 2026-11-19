@@ -1,0 +1,65 @@
+Group,Enchant,Max Level,Tier,Book Cost (XP),Effect
+Sword,Stasis,3,Common,10000,Your hits deal no knockback to mobs
+Sword,Night Owl,5,Common,10000,More damage to mobs at night
+Sword,Enrage,3,Rare,50000,More damage when you're under 3 hearts
+Sword,Poison,3,Rare,50000,Poisons the opponent for 5s
+Sword,Magnet,3,Rare,50000,Pulls the opponent toward you
+Sword,Inquisitive,5,Legendary,200000,Chance of +5-10 XP per mob kill
+Sword,Ice Aspect,2,Legendary,200000,Chance of 5s slowness
+Sword,Zeus,3,Legendary,200000,Strikes lightning at nearby players
+Sword,Double Strike,3,Legendary,200000,Chance to hit twice
+Sword,Master Inquisitive,3,Mythical,,Chance of +10-20 XP per mob kill
+Axe,Decapitation,3,Common,10000,Chance to drop the opponent's head
+Axe,Great Axe,3,Common,10000,Bonus damage against bow holders
+Axe,Cripple,3,Rare,50000,Chance of mining fatigue on the opponent
+Axe,Blessing,3,Rare,50000,Chance to clear your own debuffs
+Axe,Bleed,5,Legendary,200000,Opponent bleeds 3-6 health over 3s
+Bow,Sniper,3,Common,10000,Headshot bonus damage
+Bow,Great Bow,3,Common,10000,Bonus damage against sword holders
+Bow,Lightning,3,Rare,50000,Chance to strike lightning
+Bow,Poison Arrow,5,Rare,50000,Chance to poison for 5s
+Bow,Snare,4,Rare,50000,Slows and fatigues
+Bow,Explosive,5,Legendary,200000,Arrows can explode
+Bow,Grapple,3,Legendary,200000,Pulls the opponent toward you
+Trident,Spark,3,Common,10000,Sets the target on fire
+Trident,Poseidon,3,Common,10000,More trident damage
+Trident,Deadshot,3,Rare,50000,Headshots deal double damage
+Trident,Stormcaller,3,Rare,50000,Lightning when thrown
+Any armor,Turtle Shell,5,Common,10000,Less sword damage while sneaking
+Any armor,Patched,3,Common,10000,Recovers durability when mobs hit you
+Any armor,Tank,5,Common,10000,Less axe damage
+Any armor,Dragon Skin,3,Common,10000,Chance to deflect arrows
+Any armor,Voodoo,3,Common,10000,Chance to weaken the attacker
+Any armor,Endershift,3,Common,10000,Speed and health boost at low health
+Any armor,Obsidian Shield,1,Legendary,200000,Permanent fire resistance
+Any armor,Overload,3,Legendary,200000,+2 hearts per level
+Any armor,Hardened,3,Legendary,200000,Recovers durability when attacked
+Helmet,Glowing,1,Common,10000,Night vision
+Helmet,Aquatic,1,Common,10000,Water breathing
+Helmet,Implants,5,Legendary,200000,Restores hunger every 10s
+Chestplate,Wither,5,Rare,50000,Withers the attacker
+Chestplate,Shockwave,5,Legendary,200000,Knocks the attacker back when you're at low health
+Leggings,Trickster,5,Rare,50000,Teleports you behind the opponent
+Boots,Jelly Boots,3,Common,10000,Chance to negate fall damage
+Boots,Convulse,5,Rare,50000,Launches the opponent into the air
+Boots,Aquaman,5,Rare,50000,Bonus damage in water
+Boots,Speed,3,Legendary,200000,Speed boost
+Boots,Lava Walker,1,Legendary,200000,Walk on lava
+Boots,Water Walker,1,Legendary,200000,Walk on water
+Boots,Springs,3,Legendary,200000,Jump boost
+All tools,Haste,3,Common,10000,Swing faster
+All tools,Restore,1,Common,10000,"When the item breaks, it repairs to half durability and loses this enchant"
+All tools,Devour,3,Common,10000,Restores food on mob kills
+All tools,Famine,5,Common,10000,Gives the opponent hunger
+All tools,Telepathy,2,Rare,50000,Broken blocks go straight to your inventory
+All tools,Experience,5,Rare,50000,Bonus XP from mining
+All tools,Nether Slayer,5,Rare,50000,Bonus damage to mobs in the Nether
+All tools,End Slayer,5,Rare,50000,Bonus damage to mobs in the End
+All tools,Life Steal,5,Legendary,200000,Steals 1-5 health
+All tools,Reforged,5,Legendary,200000,Item takes longer to break
+All tools,Unbreakable,1,Mythical,,Item never breaks
+Pickaxe,Smelting,3,Common,10000,Auto-smelts ores
+Pickaxe,Vein Miner,3,Common,10000,Mines the whole vein
+Fishing rod,Hook,5,Rare,50000,+5-10 XP from fish
+Fishing rod,Telepathy,2,Rare,50000,Fish go straight to your inventory
+Fishing rod,Reel,1,Legendary,200000,Pulls a player or mob toward you
