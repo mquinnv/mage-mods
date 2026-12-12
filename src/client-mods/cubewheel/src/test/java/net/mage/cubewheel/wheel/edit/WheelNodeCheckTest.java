@@ -61,6 +61,7 @@ class WheelNodeCheckTest {
 		t.add(DefaultConfig.commandsBar());
 		t.add(good().thenClicking("Island Team Quests"));
 		t.add(good().thenClicking("A", "B", "C"));
+		t.add(good().thenClicking("WORLDS=The End"));
 		// Dropped.
 		t.add(WheelNode.bar("Empty bar", null));
 		t.add(with(WheelNode.bar("Bar", null), n -> n.arc = null));
@@ -113,6 +114,23 @@ class WheelNodeCheckTest {
 		}
 	}
 
+	/** An arc entry's own arc (a depth-3 fan, e.g. Templates): checked on the arc entry, as saving treats it. */
+	@Test void anArcEntrysOwnArcAgreesWithTheNormaliser() {
+		List<WheelNode> entries = List.of(
+				with(WheelNode.leaf("Templates", null, "/t"), m -> m.arc = kids(good(), WheelNode.leaf("Aztec", null, "/a"))),
+				with(WheelNode.leaf("T", null, "/t"), m -> m.arc = kids(with(good(), o -> o.arc = kids(good())))),
+				with(WheelNode.leaf("T", null, "/t"), m -> m.arc = kids(WheelNode.ring("R", null, good()))),
+				with(WheelNode.leaf("T", null, "/t"), m -> m.arc = kids(with(good(), o -> o.outer = good()))),
+				with(WheelNode.leaf("T", null, "/t"), m -> m.arc = kids(WheelNode.leaf("L", null, "x"))),
+				with(WheelNode.leaf("T", null, "/t"), m -> m.arc = new ArrayList<>()));
+		for (WheelNode n : entries) {
+			boolean changes = savingChanges(n, true);
+			String problem = WheelNodeCheck.problem(n, true);
+			assertEquals(changes, problem != null, GSON.toJson(n) + " -> " + problem);
+		}
+		assertNull(WheelNodeCheck.problem(entries.get(0), true));
+	}
+
 	@Test void problemAgreesWithTheNormaliserOnAnArcEntry() {
 		for (WheelNode n : table()) {
 			boolean changes = savingChanges(n, true);
@@ -122,8 +140,10 @@ class WheelNodeCheckTest {
 		// Things that are fine at the top level but not in an arc.
 		assertNotNull(WheelNodeCheck.problem(WheelNode.ring("R", null, good()), true));
 		assertNotNull(WheelNodeCheck.problem(WheelNode.slice("B", null, "boss"), true));
-		assertNotNull(WheelNodeCheck.problem(with(good(), n -> n.arc = kids(good())), true));
 		assertNull(WheelNodeCheck.problem(good(), true));
+		// An arc entry may have an arc of its own (a depth-3 fan), of plain commands with nothing of their own.
+		assertNull(WheelNodeCheck.problem(with(good(), n -> n.arc = kids(good())), true));
+		assertNotNull(WheelNodeCheck.problem(with(good(), n -> n.arc = kids(with(good(), m -> m.arc = kids(good())))), true));
 	}
 
 	@Test void messagesSayWhatSavingDoes() {

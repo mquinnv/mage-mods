@@ -315,6 +315,16 @@ menu or closing the menu drops it.
   "thenClick": ["BOSS WARPS=Lava Beast Lair"] }
 ```
 
+Any command entry may have an **`arc`**: commands fanned out around it while it is hovered. An arc entry may have an
+`arc` of its own, fanned out one band further while you point at it (Skyblock's Team › Templates: its click is
+Classic, its own arc holds Classic, Aztec, Moon, Oasis, OldSchool); those entries are plain commands with nothing of
+their own, and anything deeper is dropped when saved.
+
+```json
+{ "label": "Templates", "icon": "minecraft:structure_block", "command": "/warp Island-Classic",
+  "arc": [ { "label": "Aztec", "command": "/warp Island-Aztec" }, { "label": "Moon", "command": "/warp Island-Moon" } ] }
+```
+
 A **command bar** has `"bar": true`, no `command` and no `children`; its `arc` holds the commands (see
 [Commands bar](#commands-bar)). A bar whose arc ends up empty is dropped:
 

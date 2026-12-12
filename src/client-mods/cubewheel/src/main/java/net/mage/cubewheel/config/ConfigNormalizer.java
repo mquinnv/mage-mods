@@ -281,14 +281,31 @@ public final class ConfigNormalizer {
 		return out;
 	}
 
-	/** A slice's arc entries: valid plain commands only (no rings, live sources, tiers or arcs of their own). */
+	/**
+	 * A slice's arc entries: valid plain commands only (no rings, live sources or tiers). An arc entry may have an arc
+	 * of its own, fanned out one band further while it is pointed at (Templates: Classic, Aztec, ...); that one's
+	 * entries are plain commands with nothing of their own.
+	 */
 	private static List<WheelNode> normalizeArc(List<WheelNode> arc) {
+		return normalizeArc(arc, true);
+	}
+
+	private static List<WheelNode> normalizeArc(List<WheelNode> arc, boolean mayNest) {
 		if (arc == null) return null;
+		// Entries are checked as plain nodes first; their own arcs are settled below, by the rule for this depth.
+		List<List<WheelNode>> subs = new ArrayList<>();
+		for (WheelNode a : arc) {
+			subs.add(a == null ? null : a.arc);
+			if (a != null) a.arc = null;
+		}
 		List<WheelNode> ok = new ArrayList<>();
-		for (WheelNode a : normalizeNodes(arc)) {
+		List<WheelNode> kept = normalizeNodes(arc);
+		for (WheelNode a : kept) {
 			if (a.command == null) continue;
 			a.outer = null;
-			a.arc = null;
+			List<WheelNode> sub = null;
+			for (int i = 0; i < arc.size(); i++) if (arc.get(i) == a) sub = subs.get(i);
+			a.arc = mayNest ? normalizeArc(sub, false) : null;
 			ok.add(a);
 		}
 		return ok.isEmpty() ? null : ok;

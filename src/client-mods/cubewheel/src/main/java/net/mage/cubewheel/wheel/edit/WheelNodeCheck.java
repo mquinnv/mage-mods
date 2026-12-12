@@ -6,7 +6,8 @@ import net.mage.cubewheel.config.WheelNode;
 
 /**
  * Says whether saving would keep a wheel node as it is. The rules mirror {@code ConfigNormalizer.normalizeNodes}
- * and {@code normalizeArc} and must stay in step with them (a test runs both over the same nodes). Looks at the
+ * and {@code normalizeArc} and must stay in step with them (a test runs both over the same nodes). An arc entry may
+ * have an arc of its own one level deep (a depth-3 fan); deeper arcs are dropped. Looks at the
  * node itself, not what is inside its ring: a bad child is reported on the child's own row.
  */
 public final class WheelNodeCheck {
@@ -87,7 +88,15 @@ public final class WheelNodeCheck {
 		}
 		if (inArc) {
 			if (!hasCommand || n.dynamic != null) return "Only plain commands can sit in an arc: this would be dropped when saved.";
-			if (n.outer != null || n.arc != null) return "An arc entry has no outer tier or arc of its own: they would be dropped when saved.";
+			if (n.outer != null) return "An arc entry has no outer tier: it would be dropped when saved.";
+			if (n.arc != null) {
+				// Its own arc (one band further out): plain commands with nothing of their own.
+				for (WheelNode a : n.arc) {
+					String p = problem(a, true, 0);
+					if (p != null) return "Its arc: " + p;
+					if (a.arc != null) return "An entry of an arc entry's own arc has no arc: it would be dropped when saved.";
+				}
+			}
 		}
 		return null;
 	}
