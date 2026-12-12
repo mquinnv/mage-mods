@@ -623,7 +623,7 @@ Tracker
 ### Progress popup
 
 When [local counting](#live-estimates-local-counting) adds progress to a tracked entry (blocks, kills, fish, shears,
-milk, a quest completed in chat), a short line appears just below the crosshair and fades out:
+milk, a quest completed in chat), a short line appears below the crosshair and fades out:
 
 ```
 +1 Mana Wolves  ~10/74
@@ -636,6 +636,10 @@ milk, a quest completed in chat), a short line appears just below the crosshair 
   the bobber's) is taken off it too.
 - Cyan; green with a `✓` ("✓ Mana Wolves  ~74/74") when the increment reaches the target.
 - Only local counts show it: menu reads and sidebar values never do. Hidden while a screen is open.
+- Placement: centred, its top a fifth of the screen height below the crosshair (at least 12 px), so it stays out of
+  the aim line while chaining kills; lines stack downwards. It is raised as needed to end at least 4 px above the
+  Charms panel's default spot (76 px from the bottom, clear of the action bar); on a short screen that wins over the
+  gap.
 - It also shows one-off notices, each once when the state changes (not on joining a world):
   - "Inventory full" (red) when the last of the 36 main inventory slots fills; again after one frees up.
   - "Phoenix set bonus lost (3/4)" (yellow) when the worn set's bonus stops being met, "Phoenix set bonus active"

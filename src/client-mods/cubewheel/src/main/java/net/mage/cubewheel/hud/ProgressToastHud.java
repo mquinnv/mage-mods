@@ -18,13 +18,13 @@ import net.minecraft.resources.Identifier;
  * Minecraft adapter for {@link ProgressToast}: listens to the tracker store's local counts (see
  * {@link TrackerStore#setProgressListener}), names them as the panels do ({@link ProgressLabel}), takes one-off
  * notices ({@link #notice}, from {@link NoticeWatcher}) and draws the popup's
- * lines centred a little below the crosshair, stacked downwards, each on its own dark plate and fading on its own.
+ * lines centred well below the crosshair (a fifth of the screen height, out of the aim line; {@link PopupPlacement}),
+ * stacked downwards and kept above the Charms panel's default spot and the action bar, each on its own dark plate and
+ * fading on its own.
  * Hidden while a screen is open or {@code toast.enabled} is off.
  */
 public final class ProgressToastHud implements HudElement {
 	private static final Identifier ID = Identifier.fromNamespaceAndPath(CubeWheelClient.MOD_ID, "progress_toast");
-	/** How far below the screen centre (the crosshair) the text's top sits. */
-	private static final int BELOW_CROSSHAIR = 12;
 	private static final int PAD = 2;
 	/** The plate's alpha at full visibility (as {@link PanelsHud}'s backdrop). */
 	private static final int PLATE_ALPHA = 0x80;
@@ -67,10 +67,11 @@ public final class ProgressToastHud implements HudElement {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player == null || mc.gui.screen() != null) return;
 			List<ProgressToast.Shown> shown = TOAST.lines(System.currentTimeMillis(), CubeWheelClient.config().current().toast);
-			int y = g.guiHeight() / 2 + BELOW_CROSSHAIR;
+			int lineStep = mc.font.lineHeight + 2 * PAD;
+			int y = PopupPlacement.top(g.guiHeight(), shown.size() * lineStep);
 			for (ProgressToast.Shown s : shown) {
 				draw(g, mc.font, s, y);
-				y += mc.font.lineHeight + 2 * PAD;
+				y += lineStep;
 			}
 		} catch (RuntimeException e) {
 			CubeWheelClient.LOG.error("[cubewheel] progress popup failed", e);
