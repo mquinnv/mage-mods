@@ -63,10 +63,9 @@ public final class FocusPanel {
 		if (keys.isEmpty()) return Optional.empty();
 		List<String> worlds = cfg.tracker.local.worlds;
 		List<Panel.Line> lines = new ArrayList<>(3 * keys.size());
-		for (String key : keys) {
-			Optional<FocusPanelModel.Focus> focus = FocusPanelModel.of(store, key, worlds, now, PACE::perMin);
-			if (focus.isEmpty()) continue;
-			FocusPanelModel.Focus f = focus.get();
+		List<FocusPanelModel.Focus> shown = new ArrayList<>(keys.size());
+		for (String key : keys) FocusPanelModel.of(store, key, worlds, now, PACE::perMin).ifPresent(shown::add);
+		for (FocusPanelModel.Focus f : byProgress(shown)) {
 			// The objective has the whole first line, and a second when it needs one: a panel's content is capped at
 			// MAX_CONTENT_W, which cut "Catch Uncommon Lobster while fishing in Jungles Biomes" short (Michael
 			// 2026-10-08). The heading went to the dim line under the bar for the same reason.
@@ -120,6 +119,17 @@ public final class FocusPanel {
 		} catch (RuntimeException e) {
 			return List.of(text);
 		}
+	}
+
+	/**
+	 * The entries in focus, most complete first (ties keep their newest-credited order). Which entries show is still
+	 * the {@link #MAX} credited most recently, but ordering them by credit time made the meters swap places on every
+	 * kill that credited a different one (Michael 2026-12-12: "it seems to jump around weirdly").
+	 */
+	static List<FocusPanelModel.Focus> byProgress(List<FocusPanelModel.Focus> focuses) {
+		List<FocusPanelModel.Focus> out = new ArrayList<>(focuses);
+		out.sort(Comparator.comparingDouble((FocusPanelModel.Focus f) -> f.done() ? 1 : Math.max(0, f.fraction())).reversed());
+		return out;
 	}
 
 	/** The keys credited within {@link #WINDOW_MS}, newest first, at most {@link #MAX}; seeded from the store once. */
