@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Minecraft adapter for command cooldowns (/heal). Purely passive: it hears the commands the player sends
  * ({@link SentCommands}: typed or from the wheel) and the chat that follows (ALLOW_GAME, never hides anything),
- * feeds {@link CommandCooldowns}, and adds lines to the Cooldowns panel. Active only in ManaCube Survival with
+ * feeds {@link CommandCooldowns}, and adds lines to the Cooldowns panel. Active in ManaCube Survival and Skyblock (each with its own) with
  * {@code cooldowns.enabled}. Every hook is guarded; after {@link #MAX_FAILURES} failures the feature switches itself
  * off for the session.
  */
@@ -24,27 +24,40 @@ public final class CommandWatcher {
 	/** Under this many ms left a countdown is shown yellow. */
 	private static final long ENDING_SOON_MS = 10_000;
 
-	private static CommandCooldowns cooldowns;
+	/** Survival's and Skyblock's: the two gamemodes keep their own cooldowns (and learned lengths). */
+	private static CommandCooldowns survival, skyblock;
 	private static int failures;
 
 	private CommandWatcher() {}
 
 	public static void init(Path configDir) {
-		cooldowns = new CommandCooldowns(configDir.resolve("cubewheel-cooldowns.json"));
-		cooldowns.load();
+		survival = new CommandCooldowns(configDir.resolve("cubewheel-cooldowns.json"));
+		survival.load();
+		skyblock = new CommandCooldowns(configDir.resolve("cubewheel-cooldowns-skyblock.json"));
+		skyblock.load();
 		SentCommands.listen(CommandWatcher::onCommand);
 	}
 
-	private static boolean active() {
-		if (cooldowns == null || failures >= MAX_FAILURES) return false;
+	/**
+	 * The current gamemode's cooldowns, or null: off, or neither Survival nor Skyblock. Skyblock was left out until
+	 * 2026-12-12, so /heal and /feed never showed a countdown there (Michael: "/feed tracking seems to not work on SB").
+	 */
+	private static CommandCooldowns current() {
+		if (survival == null || failures >= MAX_FAILURES) return null;
 		CubeWheelConfig cfg = CubeWheelClient.config().current();
-		return cfg.cooldowns.enabled && ServerGate.survival(cfg);
+		if (!cfg.cooldowns.enabled) return null;
+		return switch (ServerGate.gamemode(cfg)) {
+			case SURVIVAL -> survival;
+			case SKYBLOCK -> skyblock;
+			default -> null;
+		};
 	}
 
 	/** SentCommands listener: a command the player sent, typed or from the wheel. */
 	static void onCommand(String commandWithSlash, long now) {
 		try {
-			if (!active()) return;
+			CommandCooldowns cooldowns = current();
+			if (cooldowns == null) return;
 			cooldowns.configure(CubeWheelClient.config().current().cooldowns.commands); // the config may have been reloaded
 			cooldowns.sent(commandWithSlash, now);
 		} catch (RuntimeException | LinkageError e) {
@@ -55,7 +68,8 @@ public final class CommandWatcher {
 	/** ClientReceiveMessageEvents.ALLOW_GAME: always returns true (never hides the message). */
 	public static boolean onGameMessage(Component message, boolean overlay) {
 		try {
-			if (message == null || overlay || !active()) return true;
+			CommandCooldowns cooldowns = message == null || overlay ? null : current();
+			if (cooldowns == null) return true;
 			if (cooldowns.chat(message.getString(), System.currentTimeMillis())) {
 				cooldowns.save();
 				CubeWheelClient.LOG.info("[cubewheel] command cooldowns learned: {}", cooldowns.learned());
@@ -70,7 +84,8 @@ public final class CommandWatcher {
 	public static List<Panel.Line> lines(long now) {
 		List<Panel.Line> out = new ArrayList<>();
 		try {
-			if (!active()) return out;
+			CommandCooldowns cooldowns = current();
+			if (cooldowns == null) return out;
 			for (CommandCooldowns.Row r : cooldowns.rows(now)) {
 				long left = r.endsAt() - now;
 				out.add(new Panel.Line("", 0, r.command(), left < ENDING_SOON_MS ? Panel.YELLOW : Panel.WHITE,
