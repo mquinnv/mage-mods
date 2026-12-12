@@ -286,10 +286,10 @@ class WheelEditsTest {
 	}
 
 	@Test void arcEntriesAndChildrenReorderWithinTheirOwnList() {
-		Path heal = Path.top(7); // Heal's arc: Fly, Feed
+		Path heal = Path.top(7); // the Commands bar's arc: Heal, Fly, Feed, Craft
 		Result r = WheelEdits.moveDown(wheel(), heal.arcEntry(0));
 		assertEquals(heal.arcEntry(1), r.selected());
-		assertEquals("Fly", node(r.wheel(), heal.arcEntry(1)).label);
+		assertEquals("Heal", node(r.wheel(), heal.arcEntry(1)).label);
 		Result c = WheelEdits.moveUp(wheel(), MORE.child(1));
 		assertEquals(MORE.child(0), c.selected());
 		assertEquals("Warps", node(c.wheel(), MORE.child(0)).label);
@@ -373,5 +373,20 @@ class WheelEditsTest {
 		assertNotNull(WheelEdits.moveUp(wheel(), JOBS.child(0)).error());
 		assertNotNull(WheelEdits.edit(wheel(), JOBS.arcEntry(0), "x", null, null, null).error());
 		assertNotNull(WheelEdits.addLeaf(wheel(), Path.top(-1), WheelNode.leaf("x", null, "/x")).error());
+	}
+
+	/** The Commands bar survives the editor: it lists as a bar, takes arc entries and edits like a live entry. */
+	@Test void theCommandsBarCanBeEditedLikeAnyArc() {
+		Path bar = Path.top(7);
+		assertEquals(Row.Kind.BAR, WheelEdits.rows(wheel()).stream().filter(r -> r.path().equals(bar)).findFirst().orElseThrow().kind());
+		List<WheelNode> w = ok(WheelEdits.addToArc(wheel(), bar, WheelNode.leaf("Repair", null, "fix")));
+		assertEquals("/fix", node(w, bar.arcEntry(4)).command);
+		assertNotNull(WheelEdits.edit(wheel(), bar, null, null, "/heal", null).error()); // a bar has no command of its own
+		List<WheelNode> renamed = ok(WheelEdits.edit(wheel(), bar, "Quick", null, null, null));
+		assertEquals("Quick", node(renamed, bar).label);
+		assertTrue(node(renamed, bar).isBar());
+		assertSaveStable(w);
+		assertSaveStable(renamed);
+		assertEquals("command bar", RowHint.of(new Row(bar, 0, node(wheel(), bar), Row.Kind.BAR)));
 	}
 }

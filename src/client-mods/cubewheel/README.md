@@ -65,8 +65,9 @@ Any key or mouse button can be used for the wheel. Each press does its action on
 Top level, in fan order (slice 0 at the top, then clockwise), each with the entries that fan out in its arc
 while it is hovered: Sushi `/warp crops` (Spawners `/warp spawners`), Homes (live, the cached homes), Teleporter
 `/teleporter` (Back), Jobs `/jobs`, Shop `/shop` (Kilton, Auction house), Sell `/sell` (hand, all), Vaults (live:
-PV 1..N, Party vault, All vaults), Heal `/heal` (Fly `/fly`, shown as `Fly: on`/`off`, Feed, Craft `/craft`; the heal cooldown shows in
-the Cooldowns panel, see [Command cooldowns](#command-cooldowns)), Isles `/isles` (the six Mana worlds), Party
+PV 1..N, Party vault, All vaults), the Commands bar (see [Commands bar](#commands-bar): Heal `/heal`, Fly `/fly`,
+shown as `Fly: on`/`off`, Feed `/feed`, Craft `/craft`; the heal cooldown shows in the Cooldowns panel, see
+[Command cooldowns](#command-cooldowns)), Isles `/isles` (the six Mana worlds), Party
 quests `/pquests` (Prestige, Challenges), Daily reward `/cow` (Crates; live badge, see
 [Daily reward badge](#daily-reward-badge)), Boss event (live, see [Boss event slice](#boss-event-slice)), TPA
 (live, see [Live slices](#live-slices)) and More. More holds Shops (Alchemist, Enchanter, Shop, Auction house,
@@ -80,6 +81,16 @@ with this layout once. Any command entry you had added yourself (a command the n
 anywhere) is kept under **More › Custom** (split into "Custom 1", "Custom 2", ... beyond 8); rings you made
 are flattened to their entries. The log, and the reload key's chat lines, list what was moved. Everything
 outside `wheel` is kept as it was.
+
+### Commands bar
+
+The Commands slice is a **command bar**: it reads `Commands` with a second line naming what a click sends
+(`▸ /heal`), and shows that command's icon. Its arc always lists Heal, Fly, Feed and Craft; the one a click sends
+is marked `▸` and drawn white. Taking any arc entry sends it and pins it, so the next click on the slice sends it
+again; until something is taken, the first entry (Heal). Pins are per wheel (Survival and Skyblock each remember
+their own) and are kept in `config/cubewheel-bars.json` (`{"survival:commands": "/fly"}`), not in
+`cubewheel.json`. Config version 19 turns an existing top-level Heal slice into this bar (any other entries its arc
+had follow the four).
 
 ### Live slices
 
@@ -263,6 +274,14 @@ A **live slice** is one entry whose label and command come from the game; the on
 
 ```json
 { "label": "Boss event", "icon": "minecraft:wither_skeleton_skull", "dynamic": "boss" }
+```
+
+A **command bar** has `"bar": true`, no `command` and no `children`; its `arc` holds the commands (see
+[Commands bar](#commands-bar)). A bar whose arc ends up empty is dropped:
+
+```json
+{ "label": "Commands", "icon": "minecraft:golden_apple", "bar": true,
+  "arc": [ { "label": "Heal", "command": "/heal" }, { "label": "Fly", "command": "/fly" } ] }
 ```
 
 A node must be exactly one kind. Nodes that are not are **silently ignored** (with their children):
@@ -837,13 +856,20 @@ On Skyblock the mod keeps a separate tracker, wheel and SVA catalog. Survival's 
 - **Refresh key**: `tracker.skyblockRefreshCommands`, default `/jobs`, `/prestige`, `/is quests`,
   `/challenges`. A run stops if the gamemode changes.
 - **Wheel**: `wheelSkyblock` is a separate wheel used on Skyblock. The wheel editor and "reset wheel"
-  act on the current gamemode's wheel. After Shop it has Sell `/sell` (on Skyblock it sells everything;
-  there is no hand/all form) and Heal `/heal` with Fly, Feed and Craft `/craft` in its arc, as on
-  Survival. Config version 15 adds Craft to existing wheels and Sell to an existing Skyblock wheel;
-  version 16 adds Heal to an existing Skyblock wheel and moves a plain Craft slice into its arc. The
-  /heal cooldown countdown is still Survival-only (command cooldowns are not kept per gamemode).
-  The Island slice's arc starts with the island menu `/is`, and a Boss event slice follows Heal;
-  version 17 adds both to an existing Skyblock wheel.
+  act on the current gamemode's wheel. It mirrors Survival's slot for slot, so the same direction does the
+  same sort of thing on both (Survival's slot in brackets): Island `/is go` (Sushi; arc: Island menu `/is`,
+  Island vault), Island home `/is home` (Homes; arc: Island homes), Spawn `/spawn` (Teleporter; arc: Back),
+  Tasks `/tasks` (Jobs), Shop (arc: Auction house, Cubit shop), Sell all `/sell` (Sell; on Skyblock /sell
+  sells everything, there is no hand/all form), Vaults, the [Commands bar](#commands-bar), Worlds (Isles: the
+  same Mana worlds with the same places under each, then the `/worlds` menu), Team `/is team` (Party; arc:
+  Island quests, which opens the `/jobs` hub, Prestige, Prestige shop `/prestigeshop`, Challenges, Challenge
+  shop), Daily reward `/cow` (arc: Crates; a plain `/cow`, without Survival's badge), Boss event, TPA, More.
+  More › Progress starts with Tasks (Jobs moved out to keep the ring at 8; the hub stays under Team).
+  Config version 19 rebuilds an existing Skyblock wheel into this layout: command entries of your own that
+  it lacks go under More › Custom (listed in the log), and Survival's TPA friends are copied onto
+  Skyblock's TPA slice if it has none. The /heal cooldown countdown is still Survival-only (command
+  cooldowns are not kept per gamemode).
+- **TPA**: teleport requests are read on Skyblock too, so its TPA slice reads `Accept <name>` the same way.
 - **Bosses**: Skyblock announces bosses exactly like Survival ("A BOSS SPAWNED / Boss Sahuagin /
   Location: Boss Arena", "A MINI BOSS SPAWNED / Boss Cursed Witch / Location: Morend"), so the Boss
   event slice works there too. Skyblock's boss is kept apart, in `cubewheel-boss-skyblock.json`. It

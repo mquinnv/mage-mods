@@ -5,6 +5,8 @@ import net.mage.cubewheel.ServerGate;
 import net.mage.cubewheel.config.CubeWheelConfig;
 import net.mage.cubewheel.sidebar.Gamemode;
 import net.mage.cubewheel.tracker.ContainerScanner.ItemView;
+import net.mage.cubewheel.wheel.BarPins;
+import net.mage.cubewheel.wheel.CommandBar;
 import net.mage.cubewheel.wheel.SliceViews;
 import java.nio.file.Path;
 import java.util.List;
@@ -18,9 +20,10 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Minecraft adapter for the live wheel slices: feeds chat to {@link CowParser} / {@link BossParser}, the /cow
- * menu's lore to {@link CowStore}, and registers the Fly, Daily reward and Boss event slice providers. Purely
- * passive: never hides a message, never sends anything. Chat and menus are read only in ManaCube Survival,
- * except boss announcements, which Skyblock sends too (its boss is kept in {@code cubewheel-boss-skyblock.json}).
+ * menu's lore to {@link CowStore}, and registers the Fly, Daily reward and Boss event slice providers (and the
+ * command bars' pin store). Purely passive: never hides a message, never sends anything. Chat and menus are read only
+ * in ManaCube Survival, except boss announcements and teleport requests, which Skyblock sends too (its boss is kept in
+ * {@code cubewheel-boss-skyblock.json}).
  */
 public final class LiveWatcher {
 	/** A menu opened this soon after you sent /cow is read as the /cow menu, whatever its title. */
@@ -58,9 +61,14 @@ public final class LiveWatcher {
 			Minecraft mc = Minecraft.getInstance();
 			return SliceViews.fly(node, mc.player != null && mc.player.getAbilities().mayfly);
 		});
+		// Command bars remember the command last taken from them, per wheel, in their own small file.
+		BarPins pins = new BarPins(configDir.resolve("cubewheel-bars.json"));
+		pins.load();
+		CommandBar.install(pins, () -> isSkyblock() ? "skyblock" : "survival");
 		SliceViews.register((node, now) -> {
 			CubeWheelConfig.DailyReward d = CubeWheelClient.config().current().dailyReward;
-			if (!d.enabled) return null;
+			// The /cow state read here is Survival's; Skyblock's Daily reward slice is a plain /cow.
+			if (!d.enabled || isSkyblock()) return null;
 			return CowStore.slice(node, cow.status(player(), periods(d), now));
 		});
 		SliceViews.register((node, now) -> {
@@ -112,7 +120,11 @@ public final class LiveWatcher {
 
 	/** The boss of the gamemode we are in: Skyblock's own, else Survival's. */
 	private static BossSlice currentBoss() {
-		return ServerGate.gamemode(CubeWheelClient.config().current()) == Gamemode.SKYBLOCK ? bossSkyblock : boss;
+		return isSkyblock() ? bossSkyblock : boss;
+	}
+
+	private static boolean isSkyblock() {
+		return ServerGate.gamemode(CubeWheelClient.config().current()) == Gamemode.SKYBLOCK;
 	}
 
 	/** ClientReceiveMessageEvents.ALLOW_GAME: always returns true (never hides the message). */
@@ -124,8 +136,11 @@ public final class LiveWatcher {
 			String text = message.getString();
 			long now = System.currentTimeMillis();
 			// Skyblock announces bosses exactly like Survival (capture 2026-11-06: "A BOSS SPAWNED / Boss Sahuagin /
-			// Location: Boss Arena"); its own boss is kept apart. Everything else here is Survival's.
+			// Location: Boss Arena"); its own boss is kept apart. Teleport requests work the same on both (one TpaSlice:
+			// a request belongs to the connection, and switching gamemode is a server switch whose stale request times
+			// out). Everything else here is Survival's.
 			if (mode == Gamemode.SKYBLOCK) {
+				if (tpa.onChat(text, now)) return true;
 				readBoss(bossSkyblock, bossSkyblockFile, text, now);
 				return true;
 			}

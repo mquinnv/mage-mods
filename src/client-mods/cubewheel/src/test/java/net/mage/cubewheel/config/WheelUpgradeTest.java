@@ -57,7 +57,7 @@ class WheelUpgradeTest {
 		List<WheelNode> w = new java.util.ArrayList<>(List.of(WheelNode.leaf("Island", null, "/is go"),
 				WheelNode.leaf("Shop", null, "/shop"), WheelNode.leaf("Vaults", null, "/pv"), WheelNode.ring(DefaultConfig.MORE, null)));
 		assertEquals(List.of("Sell", "Craft"), WheelUpgrade.craftAndSell(w, true));
-		assertEquals(List.of("Island", "Shop", "Sell", "Craft", "Vaults", DefaultConfig.MORE), labels(w));
+		assertEquals(List.of("Island", "Shop", "Sell all", "Craft", "Vaults", DefaultConfig.MORE), labels(w));
 		assertEquals(List.of(), WheelUpgrade.craftAndSell(w, true)); // once
 	}
 
@@ -69,7 +69,7 @@ class WheelUpgradeTest {
 		assertEquals(List.of("Shop", "Sell it", "Craft", "Vaults"), labels(w));
 		List<WheelNode> noShop = new java.util.ArrayList<>(List.of(WheelNode.leaf("Island", null, "/is go"), WheelNode.ring(DefaultConfig.MORE, null)));
 		assertEquals(List.of("Sell", "Craft"), WheelUpgrade.craftAndSell(noShop, true));
-		assertEquals(List.of("Island", "Sell", "Craft", DefaultConfig.MORE), labels(noShop));
+		assertEquals(List.of("Island", "Sell all", "Craft", DefaultConfig.MORE), labels(noShop));
 		assertEquals(List.of(), WheelUpgrade.craftAndSell(null, true));
 	}
 
@@ -79,10 +79,10 @@ class WheelUpgradeTest {
 		List<WheelNode> sb = DefaultConfig.skyblockWheel();
 		assertEquals(List.of(), WheelUpgrade.craftAndSell(sb, true));
 		int shop = labels(sb).indexOf("Shop");
-		assertEquals(List.of("Sell", "Heal"), labels(sb).subList(shop + 1, shop + 3));
+		assertEquals(List.of("Sell all", "Vaults", "Commands"), labels(sb).subList(shop + 1, shop + 4));
 		assertEquals("/sell", sb.get(shop + 1).command);
 		assertNull(sb.get(shop + 1).arc); // Skyblock's /sell has no hand/all forms
-		assertEquals(List.of("/fly", "/feed", "/craft"), sb.get(shop + 2).arc.stream().map(n -> n.command).toList());
+		assertEquals(List.of("/heal", "/fly", "/feed", "/craft"), sb.get(shop + 3).arc.stream().map(n -> n.command).toList());
 		assertFalse(WheelUpgrade.skyblockHeal(sb)); // already has Heal
 	}
 
@@ -132,13 +132,14 @@ class WheelUpgradeTest {
 
 	@Test void newDefaultTopLevelOrder() {
 		List<WheelNode> w = DefaultConfig.wheel();
-		assertEquals(List.of("Sushi", "Homes", "Teleporter", "Jobs", "Shop", "Sell", "Vaults", "Heal",
+		assertEquals(List.of("Sushi", "Homes", "Teleporter", "Jobs", "Shop", "Sell", "Vaults", "Commands",
 				"Isles", "Party", "Daily reward", "Boss event", "TPA", "More"), labels(w));
 		for (WheelNode n : w) assertNull(n.outer, n.label + " still sticks out"); // every second entry is an arc now
 		assertEquals(List.of("Back"), labels(w.get(2).arc));
-		assertEquals("/heal", w.get(7).command);
+		assertTrue(w.get(7).isBar());
+		assertNull(w.get(7).command);
+		assertEquals(List.of("/heal", "/fly", "/feed", "/craft"), w.get(7).arc.stream().map(n -> n.command).toList());
 		assertEquals("minecraft:golden_apple", w.get(7).icon);
-		assertEquals(List.of("/fly", "/feed", "/craft"), w.get(7).arc.stream().map(n -> n.command).toList());
 		assertEquals("/party", w.get(9).command);
 		assertEquals(List.of("Party quests", "Prestige", "Challenges"), labels(w.get(9).arc));
 		assertEquals("vaults", w.get(6).dynamic);
@@ -381,5 +382,77 @@ class WheelUpgradeTest {
 		assertEquals(Map.of("(?i)great ?wolf", "/warp greatwolf", "(?i)tangleroot", "/warp tangleroot", "(?i)morend", "/warp morend"),
 				s.current().events.bossWarps); // version 12 adds the Great Wolf's rule too
 		assertTrue(s.warnings().stream().anyMatch(w -> w.contains("Isles opens a ring")), s.warnings().toString());
+	}
+
+	/** Version 19: the Heal slice becomes the Commands bar; Heal keeps your label, your extra arc entries follow. */
+	@Test void healBecomesTheCommandsBar() {
+		WheelNode heal = WheelNode.leaf("Patch up", "minecraft:apple", "/heal").withArc(
+			WheelNode.leaf("Fly", null, "/fly"), WheelNode.leaf("Repair", null, "/fix"), WheelNode.leaf("Feed", null, "/feed"));
+		List<WheelNode> w = new java.util.ArrayList<>(List.of(WheelNode.leaf("Shop", null, "/shop"), heal));
+		assertTrue(WheelUpgrade.commandsBar(w));
+		WheelNode bar = w.get(1);
+		assertTrue(bar.isBar());
+		assertEquals(DefaultConfig.COMMANDS, bar.label);
+		assertNull(bar.command);
+		assertEquals(List.of("/heal", "/fly", "/feed", "/craft", "/fix"), bar.arc.stream().map(n -> n.command).toList());
+		assertEquals("Patch up", bar.arc.get(0).label);
+		assertEquals("minecraft:apple", bar.arc.get(0).icon);
+		assertFalse(WheelUpgrade.commandsBar(w)); // once
+		assertFalse(WheelUpgrade.commandsBar(DefaultConfig.wheel()));
+		assertFalse(WheelUpgrade.commandsBar(null));
+	}
+
+	/** A /heal leaf inside a ring of your own is left alone; only the top-level Heal slice becomes the bar. */
+	@Test void onlyTheTopLevelHealBecomesTheBar() {
+		List<WheelNode> w = new java.util.ArrayList<>(List.of(WheelNode.ring("Tools", null, WheelNode.leaf("Heal", null, "/heal"))));
+		assertFalse(WheelUpgrade.commandsBar(w));
+		assertEquals("/heal", w.get(0).children.get(0).command);
+	}
+
+	/** Version 19, Skyblock: Survival's TPA friends are copied only when Skyblock's TPA has none. */
+	@Test void skyblockParityCopiesTpaFriendsOnce() {
+		List<WheelNode> survival = DefaultConfig.wheel();
+		WheelNode tpa = survival.stream().filter(n -> "tpa".equals(n.dynamic)).findFirst().orElseThrow();
+		tpa.arc = new java.util.ArrayList<>(List.of(WheelNode.leaf("Veta", null, "/tpa Veta")));
+		WheelUpgrade.Result r = WheelUpgrade.skyblockParity(V18Wheels.skyblock(), survival);
+		WheelNode sbTpa = r.wheel().stream().filter(n -> "tpa".equals(n.dynamic)).findFirst().orElseThrow();
+		assertEquals(List.of("/tpa Veta"), sbTpa.arc.stream().map(n -> n.command).toList());
+		assertNotSame(tpa.arc.get(0), sbTpa.arc.get(0)); // a copy, not shared
+		assertEquals(List.of(), r.moved());
+		sbTpa.arc = new java.util.ArrayList<>(List.of(WheelNode.leaf("Mine", null, "/tpa Mine")));
+		assertFalse(WheelUpgrade.copyTpaFriends(survival, r.wheel()));
+		assertEquals("/tpa Mine", sbTpa.arc.get(0).command);
+		assertTrue(WheelUpgrade.skyblockParity(null, null).moved().isEmpty());
+	}
+
+	/** Skyblock's Worlds is Survival's Isles ring under another name and menu: same worlds, same places under each. */
+	@Test void skyblockWorldsMatchSurvivalIsles() {
+		WheelNode isles = DefaultConfig.isles(), worlds = DefaultConfig.skyblockWorlds();
+		assertEquals("Worlds", worlds.label);
+		assertTrue(worlds.asArc);
+		int last = worlds.children.size() - 1;
+		assertEquals("/worlds", worlds.children.get(last).command);
+		assertEquals("Worlds menu", worlds.children.get(last).label);
+		worlds.label = isles.label;
+		worlds.children.set(last, isles.children.get(last));
+		com.google.gson.Gson gson = new com.google.gson.Gson();
+		assertEquals(gson.toJson(isles), gson.toJson(worlds));
+	}
+
+	/** The Skyblock wheel mirrors Survival's slot order (Michael 2026-12-12). */
+	@Test void skyblockTopLevelMirrorsSurvival() {
+		assertEquals(List.of("Island", "Island home", "Spawn", "Tasks", "Shop", "Sell all", "Vaults", "Commands",
+				"Worlds", "Team", "Daily reward", "Boss event", "TPA", "More"), labels(DefaultConfig.skyblockWheel()));
+		assertEquals(labels(DefaultConfig.wheel()).size(), DefaultConfig.skyblockWheel().size());
+		List<WheelNode> sb = DefaultConfig.skyblockWheel();
+		assertEquals(List.of("/jobs", "/prestige", "/prestigeshop", "/challenges", "/challengeshop"),
+				sb.get(9).arc.stream().map(n -> n.command).toList());
+		assertEquals("Island quests", sb.get(9).arc.get(0).label);
+		WheelNode progress = WheelUpgrade.walk(sb).stream().filter(n -> "Progress".equals(n.label)).findFirst().orElseThrow();
+		assertEquals(List.of("/tasks", "/taskshop", "/prestige", "/prestigeshop", "/challenges", "/challengeshop", "/collection", "/lb"),
+				progress.children.stream().map(n -> n.command).toList());
+		for (WheelNode n : WheelUpgrade.walk(sb)) {
+			if (n.children != null) assertTrue(n.children.size() <= 8, n.label + ": " + n.children.size());
+		}
 	}
 }

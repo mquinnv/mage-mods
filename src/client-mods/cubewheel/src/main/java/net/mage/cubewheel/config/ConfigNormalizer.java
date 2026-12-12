@@ -222,6 +222,17 @@ public final class ConfigNormalizer {
 		List<WheelNode> out = new ArrayList<>();
 		for (WheelNode n : in) {
 			if (n == null || n.label == null || n.label.isBlank()) continue;
+			if (n.isBar()) {
+				// A command bar: its arc holds the commands; it has no command, entries inside or outer tiers of its own.
+				n.command = null;
+				n.children = null;
+				n.outer = null;
+				n.arc = normalizeArc(n.arc);
+				if (n.arc == null) continue; // nothing to send
+				out.add(n);
+				continue;
+			}
+			n.bar = false; // a live entry is never a command bar
 			boolean hasCommand = n.command != null && !n.command.isBlank();
 			if (n.dynamic != null && WheelNode.SLICE_SOURCES.contains(n.dynamic)) {
 				if (hasCommand) continue;

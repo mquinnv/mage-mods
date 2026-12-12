@@ -39,6 +39,16 @@ public final class WheelNodeCheck {
 		if (n.label == null || n.label.isBlank()) return "No label: this entry would be dropped when saved.";
 		boolean hasCommand = n.command != null && !n.command.isBlank();
 		boolean blankCommand = n.command != null && !hasCommand;
+		if (n.isBar()) {
+			if (n.command != null) return "A command bar has no command of its own (it sends its arc's): it would be cleared when saved.";
+			if (n.children != null) return "A command bar has no entries inside: they would be dropped when saved.";
+			if (n.outer != null) return "A command bar has no outer tier: it would be dropped when saved.";
+			if (n.arc == null || n.arc.isEmpty()) return "A command bar needs at least one command in its arc: it would be dropped when saved.";
+			if (hasNull(n.arc)) return "An empty arc entry would be dropped when saved.";
+			if (inArc) return "Only plain commands can sit in an arc: this would be dropped when saved.";
+			return null;
+		}
+		if (n.bar) return "A live entry can't be a command bar: that would be cleared when saved.";
 		if (n.dynamic != null && WheelNode.SLICE_SOURCES.contains(n.dynamic)) {
 			if (hasCommand) return "A live slice can't have a command: it would be dropped when saved.";
 			if (n.command != null) return "A live slice has no command: the blank one would be cleared.";

@@ -17,12 +17,15 @@ public record Row(Path path, int depth, WheelNode node, Kind kind) {
 		/** A live single slice ({@code boss}/{@code tpa}). */
 		LIVE_SLICE,
 		/** An entry in a slice's arc. */
-		ARC_ENTRY
+		ARC_ENTRY,
+		/** A command bar: its arc holds the commands, a click sends the one last taken. */
+		BAR
 	}
 
 	/** The kind of {@code node}; {@code inArc} when it is an arc entry. */
 	public static Kind kindOf(WheelNode node, boolean inArc) {
 		if (inArc) return Kind.ARC_ENTRY;
+		if (node.isBar()) return Kind.BAR;
 		if (node.isSlice()) return Kind.LIVE_SLICE;
 		if (node.isDynamic()) return Kind.LIVE_RING;
 		if (node.command == null && node.children != null) return Kind.RING;

@@ -31,11 +31,24 @@ public final class WheelUpgrade {
 
 	private WheelUpgrade() {}
 
+	/**
+	 * Commands earlier Skyblock defaults had and the version 19 one dropped on purpose: the plural Tangleroot warp (the
+	 * server's is singular, as on Survival).
+	 */
+	static final Set<String> RETIRED_SKYBLOCK = Set.of("/warp tangleroots");
+
 	public static Result upgrade(List<WheelNode> old) {
-		List<WheelNode> wheel = DefaultConfig.wheel();
+		return upgrade(old, DefaultConfig.wheel(), RETIRED);
+	}
+
+	/**
+	 * {@code wheel} (a fresh default) with every command leaf of {@code old} it lacks (and that is not {@code retired})
+	 * appended under More › Custom.
+	 */
+	static Result upgrade(List<WheelNode> old, List<WheelNode> wheel, Set<String> retired) {
 		Set<String> known = new HashSet<>();
 		for (WheelNode n : walk(wheel)) if (n.command != null) known.add(key(n.command));
-		for (String c : RETIRED) known.add(key(c));
+		for (String c : retired) known.add(key(c));
 		Map<String, WheelNode> keep = new LinkedHashMap<>();
 		if (old != null) {
 			for (WheelNode n : walk(old)) {
@@ -313,6 +326,56 @@ public final class WheelUpgrade {
 			added.add("Boss event");
 		}
 		return added;
+	}
+
+	/**
+	 * The version 19 upgrade (2026-12-12), Survival's wheel: a top-level Heal slice (a /heal leaf) becomes the Commands
+	 * bar, its arc Heal, Fly, Feed, Craft followed by any other entries its arc had. Heal keeps your label and icon.
+	 * Returns true if anything changed.
+	 */
+	public static boolean commandsBar(List<WheelNode> wheel) {
+		if (wheel == null) return false;
+		for (int i = 0; i < wheel.size(); i++) {
+			WheelNode n = wheel.get(i);
+			if (!isCommand(n, "heal") || n.dynamic != null || n.children != null || n.bar) continue;
+			WheelNode bar = DefaultConfig.commandsBar();
+			WheelNode heal = bar.arc.get(0);
+			if (n.label != null && !n.label.isBlank()) heal.label = n.label;
+			if (n.icon != null) heal.icon = n.icon;
+			Set<String> has = new HashSet<>();
+			for (WheelNode a : bar.arc) has.add(key(a.command));
+			if (n.arc != null) for (WheelNode a : n.arc) if (a != null && a.command != null && has.add(key(a.command))) bar.arc.add(a);
+			wheel.set(i, bar);
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * The version 19 upgrade (2026-12-12), Skyblock's wheel: rebuilt as the new default, slot for slot like Survival's
+	 * ({@link DefaultConfig#skyblockWheel}); command entries you added that it lacks are kept under More › Custom, as in
+	 * version 3. The Skyblock TPA slice takes the friends in Survival's TPA arc when it has none of its own.
+	 */
+	public static Result skyblockParity(List<WheelNode> old, List<WheelNode> survival) {
+		Result r = upgrade(old, DefaultConfig.skyblockWheel(), RETIRED_SKYBLOCK);
+		copyTpaFriends(survival, r.wheel());
+		return r;
+	}
+
+	/** Copies the arc of {@code from}'s top-level TPA slice onto {@code to}'s when that has none; true if it did. */
+	static boolean copyTpaFriends(List<WheelNode> from, List<WheelNode> to) {
+		WheelNode src = tpaSlice(from), dst = tpaSlice(to);
+		if (src == null || dst == null || src.arc == null || src.arc.isEmpty() || dst.arc != null && !dst.arc.isEmpty()) return false;
+		com.google.gson.Gson gson = new com.google.gson.Gson();
+		dst.arc = new ArrayList<>();
+		for (WheelNode a : src.arc) if (a != null) dst.arc.add(gson.fromJson(gson.toJson(a), WheelNode.class));
+		return true;
+	}
+
+	private static WheelNode tpaSlice(List<WheelNode> wheel) {
+		if (wheel == null) return null;
+		for (WheelNode n : wheel) if (n != null && n.isSlice() && "tpa".equals(n.dynamic)) return n;
+		return null;
 	}
 
 	private static int beforeMore(List<WheelNode> wheel) {

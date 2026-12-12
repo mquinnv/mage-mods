@@ -14,7 +14,7 @@ public final class DefaultConfig {
 	private DefaultConfig() {}
 
 	/** Current config format; see ConfigStore.migrate. */
-	public static final int CONFIG_VERSION = 18;
+	public static final int CONFIG_VERSION = 19;
 	/** Default HUD lines; files from before version 2 with an old default (6 or 8) are upgraded to it. */
 	public static final int HUD_MAX_LINES = 10;
 	/** The progress popup's visible time and the bounds ConfigNormalizer clamps it to. */
@@ -141,8 +141,8 @@ public final class DefaultConfig {
 		w.add(dynamic("Vaults", "minecraft:ender_chest", "vaults",
 			leaf("Party vault", "minecraft:barrel", "/p vault"),
 			leaf("All vaults", "minecraft:chest", "/pv")).shownAsArc());
-		// Heal on the click (its cooldown shows in the Cooldowns panel), Fly and Feed in its arc (Michael, 2026-10-07/08).
-		w.add(healSlice());
+		// The Commands bar: Heal, Fly, Feed, Craft in its arc; a click sends the one last taken (Michael 2026-12-12).
+		w.add(commandsBar());
 		w.add(isles());
 		// Party: the party menu on a click, its quests first in the arc (Michael 2026-10-30).
 		w.add(leaf("Party", "minecraft:white_banner", "/party").withArc(
@@ -189,37 +189,42 @@ public final class DefaultConfig {
 	}
 
 	/**
-	 * ManaCube Skyblock's wheel: the island first, then worlds, spawn warps, progress, storage and trading. Each
-	 * slice runs its first command on a click with the rest of its commands in an arc; the full lists sit in
-	 * "More". Survival-only entries (party quests, the daily reward, Sushi's warps, the Isles ring) are left out.
+	 * ManaCube Skyblock's wheel, slot for slot where Survival's has the same thing (Michael 2026-12-12: "buttons in the
+	 * same order as survival, as much as possible. it is disorienting switching back and forth"): Island, Island home,
+	 * Spawn, Tasks, Shop, Sell all, Vaults, Commands, Worlds, Team, Daily reward, Boss event, TPA, More (Survival: Sushi,
+	 * Homes, Teleporter, Jobs, Shop, Sell, Vaults, Commands, Isles, Party, Daily reward, Boss event, TPA, More).
 	 */
 	public static List<WheelNode> skyblockWheel() {
 		List<WheelNode> w = new ArrayList<>();
 		w.add(leaf("Island", "minecraft:grass_block", "/is go").withArc(
 			islandMenuLeaf(),
-			leaf("Island home", "minecraft:oak_door", "/is home"),
-			leaf("Island homes", "minecraft:red_bed", "/is homes"),
 			leaf("Island vault", "minecraft:chest", "/is vault")));
-		w.add(leaf("Worlds", "minecraft:filled_map", "/worlds").withArc(
-			leaf("Wolfhaven", "minecraft:bone", "/warp wolfhaven"),
-			leaf("Tangleroots", "minecraft:vine", "/warp tangleroots"),
-			leaf("Sandara", "minecraft:sand", "/warp sandara"),
-			leaf("Morend", "minecraft:end_stone", "/warp morend"),
-			leaf("Icehaven", "minecraft:packed_ice", "/warp icehaven")));
-		w.add(leaf("Spawn", "minecraft:compass", "/spawn"));
-		w.add(leaf("Jobs", "minecraft:iron_pickaxe", "/jobs"));
-		w.add(leaf("Prestige", "minecraft:nether_star", "/prestige"));
-		w.add(leaf("Challenges", "minecraft:target", "/challenges").withArc(
-			leaf("Challenge shop", "minecraft:emerald", "/challengeshop")));
+		w.add(leaf("Island home", "minecraft:oak_door", "/is home").withArc(
+			leaf("Island homes", "minecraft:red_bed", "/is homes")));
+		w.add(leaf("Spawn", "minecraft:compass", "/spawn").withArc(leaf("Back", "minecraft:arrow", "/back")));
+		// "jobs should really be tasks and run /tasks" (Michael 2026-12-12); the tracker still reads the /jobs hub.
+		w.add(leaf("Tasks", "minecraft:iron_pickaxe", "/tasks"));
 		w.add(leaf("Shop", "minecraft:emerald", "/shop").withArc(
 			leaf("Auction house", "minecraft:gold_block", "/ah"),
 			leaf("Cubit shop", "minecraft:diamond", "/cubitshop")));
 		w.add(skyblockSellLeaf());
-		w.add(healSlice()); // Heal, with Fly, Feed and Craft in its arc, as on Survival (Michael 2026-11-06)
-		w.add(bossSlice()); // Skyblock announces bosses like Survival (capture 2026-11-06)
 		// Vaults: hover fans PV 1...N out in an arc, then the full vault menu; click for the full ring.
 		w.add(dynamic("Vaults", "minecraft:ender_chest", "vaults",
 			leaf("All vaults", "minecraft:chest", "/pv")).shownAsArc());
+		w.add(commandsBar());
+		w.add(skyblockWorlds());
+		// Team, in Party's slot. Island Team Quests open from the /jobs hub (an "/is quests" command is unverified).
+		w.add(leaf("Team", "minecraft:player_head", "/is team").withArc(
+			leaf("Island quests", "minecraft:writable_book", "/jobs"),
+			leaf("Prestige", "minecraft:nether_star", "/prestige"),
+			prestigeShopLeaf(),
+			leaf("Challenges", "minecraft:target", "/challenges"),
+			leaf("Challenge shop", "minecraft:emerald", "/challengeshop")));
+		// The daily reward is a plain /cow here: the live /cow state the Survival slice shows is Survival's.
+		w.add(leaf("Daily reward", "minecraft:milk_bucket", "/cow")
+			.withArc(leaf("Crates", "minecraft:tripwire_hook", "/crates")));
+		w.add(bossSlice()); // Skyblock announces bosses like Survival (capture 2026-11-06)
+		w.add(slice("TPA", "minecraft:player_head", "tpa"));
 		w.add(ring(MORE, "minecraft:chest",
 			ring("Island", "minecraft:grass_block",
 				leaf("Menu", "minecraft:grass_block", "/is"),
@@ -233,10 +238,11 @@ public final class DefaultConfig {
 			ring("Worlds", "minecraft:filled_map",
 				leaf("Worlds menu", "minecraft:filled_map", "/worlds"),
 				leaf("Wolfhaven", "minecraft:bone", "/warp wolfhaven"),
-				leaf("Tangleroots", "minecraft:vine", "/warp tangleroots"),
+				leaf("Tangleroot", "minecraft:vine", "/warp tangleroot"),
 				leaf("Sandara", "minecraft:sand", "/warp sandara"),
+				leaf("Icehaven", "minecraft:packed_ice", "/warp icehaven"),
 				leaf("Morend", "minecraft:end_stone", "/warp morend"),
-				leaf("Icehaven", "minecraft:packed_ice", "/warp icehaven")),
+				leaf("Burninglands", "minecraft:magma_block", "/warp burninglands")),
 			ring("Warps", "minecraft:oak_sign",
 				leaf("Spawn", "minecraft:compass", "/spawn"),
 				leaf("Boss arena", "minecraft:wither_skeleton_skull", "/warp boss"),
@@ -244,10 +250,12 @@ public final class DefaultConfig {
 				leaf("Quests", "minecraft:writable_book", "/warp quests"),
 				leaf("Enchanter", "minecraft:enchanting_table", "/warp enchanter"),
 				leaf("Crates", "minecraft:tripwire_hook", "/warp crates")),
+			// Eight entries (a ring's most): Tasks replaced Jobs here, whose hub stays on Team > Island quests.
 			ring("Progress", "minecraft:experience_bottle",
-				leaf("Jobs", "minecraft:iron_pickaxe", "/jobs"),
+				leaf("Tasks", "minecraft:iron_pickaxe", "/tasks"),
 				leaf("Task shop", "minecraft:villager_spawn_egg", "/taskshop"),
 				leaf("Prestige", "minecraft:nether_star", "/prestige"),
+				prestigeShopLeaf(),
 				leaf("Challenges", "minecraft:target", "/challenges"),
 				leaf("Challenge shop", "minecraft:emerald", "/challengeshop"),
 				leaf("Collection", "minecraft:bookshelf", "/collection"),
@@ -265,6 +273,19 @@ public final class DefaultConfig {
 		return w;
 	}
 
+	/** Skyblock's prestige shop (like the challenge shop), beside Prestige. */
+	public static WheelNode prestigeShopLeaf() {
+		return leaf("Prestige shop", "minecraft:amethyst_shard", "/prestigeshop");
+	}
+
+	/**
+	 * Skyblock's Worlds slice: the same Mana worlds and places under them as Survival's Isles (the warps are the same
+	 * on both), ending with the /worlds menu.
+	 */
+	public static WheelNode skyblockWorlds() {
+		return isles("Worlds", "Worlds menu", "/worlds");
+	}
+
 	/**
 	 * Isles: hovering it fans the isle warps out (take one straight away); opening it shows each isle with the known
 	 * places under it as that isle's arc (Mana Golem under Wolfhaven, outside and the Volcano Golem under Tangleroot,
@@ -272,7 +293,12 @@ public final class DefaultConfig {
 	 * known things under them"). Seven entries: under the list threshold, so it opens as a ring.
 	 */
 	public static WheelNode isles() {
-		return ring("Isles", "minecraft:filled_map",
+		return isles("Isles", "Isles menu", "/isles");
+	}
+
+	/** The Isles ring under {@code label}, its last entry {@code menuLabel} sending {@code menuCommand}. */
+	static WheelNode isles(String label, String menuLabel, String menuCommand) {
+		return ring(label, "minecraft:filled_map",
 			leaf("Wolfhaven", "minecraft:bone", "/warp wolfhaven").withArc(
 				leaf("Mana Golem", "minecraft:iron_block", "/warp managolem"),
 				leaf("Great Wolf", "minecraft:wolf_armor", "/warp greatwolf")),
@@ -285,7 +311,7 @@ public final class DefaultConfig {
 			leaf("Morend", "minecraft:end_stone", "/warp morend").withArc(
 				leaf("Cursed Witch", "minecraft:cauldron", "/warp cursedwitch")),
 			leaf("Burninglands", "minecraft:magma_block", "/warp burninglands"),
-			leaf("Isles menu", "minecraft:filled_map", "/isles")).shownAsArc();
+			leaf(menuLabel, "minecraft:filled_map", menuCommand)).shownAsArc();
 	}
 
 	/** A portable crafting table (/craft), on both wheels; also added by the version 15 migration. */
@@ -293,7 +319,26 @@ public final class DefaultConfig {
 		return leaf("Craft", "minecraft:crafting_table", "/craft");
 	}
 
-	/** Heal on the click, Fly, Feed and Craft in its arc; on both wheels (the version 16 migration adds it to Skyblock's). */
+	/** Label of the command bar on both wheels. */
+	public static final String COMMANDS = "Commands";
+
+	/**
+	 * The Commands bar on both wheels: Heal, Fly, Feed, Craft in its arc; a click sends the one last taken, Heal until
+	 * then (Michael 2026-12-12: "the heal/feed/craft/fly thing should be more obviously a command bar").
+	 */
+	public static WheelNode commandsBar() {
+		return WheelNode.bar(COMMANDS, "minecraft:golden_apple", commandsArc().toArray(WheelNode[]::new));
+	}
+
+	/** The Commands bar's arc: Heal, Fly, Feed, Craft. */
+	public static List<WheelNode> commandsArc() {
+		List<WheelNode> l = new ArrayList<>();
+		l.add(leaf("Heal", "minecraft:golden_apple", "/heal"));
+		l.addAll(healArc());
+		return l;
+	}
+
+	/** The version 16-18 Heal slice: Heal on the click, Fly, Feed and Craft in its arc (kept for the upgrades). */
 	public static WheelNode healSlice() {
 		return leaf("Heal", "minecraft:golden_apple", "/heal").withArc(healArc().toArray(WheelNode[]::new));
 	}
@@ -313,9 +358,9 @@ public final class DefaultConfig {
 		return slice("Boss event", "minecraft:wither_skeleton_skull", "boss");
 	}
 
-	/** Skyblock's Sell slice: /sell there sells everything at once (no /sell hand or /sell all). */
+	/** Skyblock's Sell slice: /sell there sells everything at once (no /sell hand or /sell all), hence "Sell all". */
 	public static WheelNode skyblockSellLeaf() {
-		return leaf("Sell", "minecraft:gold_ingot", "/sell");
+		return leaf("Sell all", "minecraft:gold_ingot", "/sell");
 	}
 
 	/** The wheel's "Settings" leaf (opens CubeWheel's settings screen); shared by the default wheel and the version 8 migration. */

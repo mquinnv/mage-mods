@@ -254,11 +254,19 @@ public final class RadialScreen extends Screen {
 		long now = System.currentTimeMillis();
 		SliceViews.View[] views = new SliceViews.View[entries.size()];
 		int maxLabel = 0;
+		int maxBlock = BLOCK_HEIGHT;
+		String[] details = new String[entries.size()];
 		for (int i = 0; i < entries.size(); i++) {
 			views[i] = SliceViews.view(entries.get(i), now);
 			maxLabel = Math.max(maxLabel, font.width(SliceViews.label(entries.get(i), views[i])));
+			// A command bar's second line names what a click sends ("▸ /heal"); its block is one line taller.
+			if (entries.get(i).isBar()) {
+				details[i] = CommandBar.detail(entries.get(i));
+				maxLabel = Math.max(maxLabel, font.width(details[i]));
+				maxBlock = Math.max(maxBlock, blockHeight(true));
+			}
 		}
-		int half = Math.max(BLOCK_HEIGHT / 2, maxLabel / 2) + BAND_PADDING;
+		int half = Math.max(maxBlock / 2, maxLabel / 2) + BAND_PADDING;
 		double r = Math.max(radius(), half + MIN_HUB_RADIUS + HUB_GAP);
 		renderedRadius = r;
 		int ri = (int) Math.round(r);
@@ -367,13 +375,15 @@ public final class RadialScreen extends Screen {
 			int x = cx + (int) Math.round(o[0]);
 			int y = cy + (int) Math.round(o[1]);
 			boolean hot = i == hovered && hoveredTier == 0 && hoveredArc < 0;
-			// Icon and label are stacked as one block centred on the slice point.
-			int top = y - BLOCK_HEIGHT / 2;
-			ItemStack icon = Icons.stack(node.icon);
+			// Icon and label are stacked as one block centred on the slice point (a command bar's block has a second
+			// line under the label, so it starts half a line higher).
+			int top = y - blockHeight(details[i] != null) / 2;
+			ItemStack icon = Icons.stack(CommandBar.icon(node));
 			if (!icon.isEmpty()) g.item(icon, x - 8, top);
 			SliceViews.View view = views[i];
 			int colour = view != null && view.colour() != null ? view.colour() : hot ? WHITE : GREY;
 			g.centeredText(font, SliceViews.label(node, view), x, top + 18, colour);
+			if (details[i] != null) g.centeredText(font, details[i], x, top + 18 + font.lineHeight, colour);
 			// Outer tiers: the same slice, further out (e.g. Sell hand, then Sell all). A long chain shows only its
 			// first outer tier until hovered; squeezed tiers label only the selected one.
 			int count = outerCount(node);
@@ -397,7 +407,7 @@ public final class RadialScreen extends Screen {
 				if (roomy || outerHot || outer.outer == null) outerLabel(g, outer.label == null ? "" : outer.label, ox, oy, dirs[i], outerHot ? WHITE : GREY);
 			}
 		}
-		if (arcOpen >= 0) drawArcAndSub(g, cx, cy, arcAt(arcOpen), subOpen >= 0 ? subArc() : null);
+		if (arcOpen >= 0) drawArcAndSub(g, cx, cy, entries.get(arcOpen), arcAt(arcOpen), subOpen >= 0 ? subArc() : null);
 		WheelNode current = path.peekLast();
 		// The top level shows just a dot in its small hub; a sub-ring names itself so you know where you are.
 		String centre = path.size() <= 1 ? "·" : current.label == null ? "" : current.label;
@@ -422,7 +432,7 @@ public final class RadialScreen extends Screen {
 			if (isHoldKeyDown()) return;
 			keyStillHeld = false;
 			if (hoveredSub >= 0 && subArc() != null && hoveredSub < subArc().size()) activate(subArc().get(hoveredSub));
-			else if (hoveredArc >= 0 && arcOpen >= 0) activate(arcAt(arcOpen).get(hoveredArc));
+			else if (hoveredArc >= 0 && arcOpen >= 0) activateArc(arcOpen, hoveredArc);
 			else if (hovered >= 0 && hovered < entries.size()) activate(atTier(entries.get(hovered), hoveredTier));
 			// A tap (released without moving the mouse) just shows the wheel: it stays open in click mode
 			// (Michael 2026-10-04). Pointing back at the hub after moving still cancels.
@@ -458,7 +468,7 @@ public final class RadialScreen extends Screen {
 					return true;
 				}
 				if (hoveredArc >= 0 && arcOpen >= 0 && arcOpen < entries.size() && arcAt(arcOpen) != null) {
-					activate(arcAt(arcOpen).get(hoveredArc));
+					activateArc(arcOpen, hoveredArc);
 					return true;
 				}
 				int slice = RadialMath.nearest(dx, dy, directions(), dead);
@@ -515,9 +525,24 @@ public final class RadialScreen extends Screen {
 		}
 	}
 
+	/** Takes entry {@code j} of slice {@code slice}'s arc; on a command bar that also pins it as the bar's click. */
+	private void activateArc(int slice, int j) {
+		List<WheelNode> arc = arcAt(slice);
+		if (arc == null || j < 0 || j >= arc.size()) return;
+		WheelNode entry = arc.get(j);
+		WheelNode owner = slice < entries.size() ? entries.get(slice) : null;
+		if (owner != null && owner.isBar()) CommandBar.taken(owner, entry);
+		activate(entry);
+	}
+
+	/** A slice block's height: icon, gap and label, plus a second line for a command bar. */
+	private int blockHeight(boolean twoLines) {
+		return twoLines ? BLOCK_HEIGHT + font.lineHeight : BLOCK_HEIGHT;
+	}
+
 	/** A non-actionable entry: no command, no children to open (e.g. "Loading…"). */
 	private static boolean isPlaceholder(WheelNode node) {
-		return !node.isLeaf() && !node.isRing() && !node.isDynamic();
+		return !node.isLeaf() && !node.isRing() && !node.isDynamic() && !node.isBar();
 	}
 
 	private boolean showsPlaceholder() {
@@ -756,7 +781,7 @@ public final class RadialScreen extends Screen {
 	 * band painted after it covered the label's top rows (Michael 2026-10-13: "i can't read the tangleroot label
 	 * when the sub warps are up ... the text is trapped behind the sub warp items").
 	 */
-	private void drawArcAndSub(GuiGraphicsExtractor g, int cx, int cy, List<WheelNode> arc, List<WheelNode> sub) {
+	private void drawArcAndSub(GuiGraphicsExtractor g, int cx, int cy, WheelNode owner, List<WheelNode> arc, List<WheelNode> sub) {
 		int inner = (int) Math.round(renderedEdge);
 		// While a depth-3 fan is open, the arc's other entries step back (dim, no lit wedge) so the fan reads as the
 		// thing in hand and its parent as the one entry it belongs to. The parent itself is lit while the pointer is
@@ -769,12 +794,14 @@ public final class RadialScreen extends Screen {
 		fanBand(g, cx, cy, arcAngles, arcStep, inner, hot, RING, only);
 		// The depth-3 band: the open arc entry's own places, one band further out, on a solid band of its own.
 		if (sub != null) fanBand(g, cx, cy, subAngles, subStep, subInner, hoveredSub, SUB_BAND, -1);
-		fanEntries(g, cx, cy, arc, arcAngles, arcRadii, hot, only);
+		// On a command bar the entry a click on the bar sends is marked ("▸ Heal").
+		int pinned = owner != null && owner.isBar() ? CommandBar.pinnedIndex(owner, arc) : -1;
+		fanEntries(g, cx, cy, arc, arcAngles, arcRadii, hot, only, pinned);
 		// Dots past an entry that has places of its own: point further out to fan them.
 		for (int j = 0; j < arc.size() && j < arcAngles.length; j++) {
 			if (subArcOf(arc.get(j)) != null && j != subOpen) dots(g, cx, cy, arcAngles[j], subInner + 3, subArcOf(arc.get(j)).size());
 		}
-		if (sub != null) fanEntries(g, cx, cy, sub, subAngles, subRadii, hoveredSub, -1);
+		if (sub != null) fanEntries(g, cx, cy, sub, subAngles, subRadii, hoveredSub, -1, -1);
 	}
 
 	/**
@@ -794,9 +821,11 @@ public final class RadialScreen extends Screen {
 
 	/**
 	 * A fan's entries (icon and label) over their band. With {@code only} set, every other entry is dimmed (the arc
-	 * behind an open depth-3 fan; {@code only} reads white, and lit while it is {@code hot}).
+	 * behind an open depth-3 fan; {@code only} reads white, and lit while it is {@code hot}). Entry {@code marked} (-1:
+	 * none) is a command bar's pinned entry: "▸ " before its label, in white.
 	 */
-	private void fanEntries(GuiGraphicsExtractor g, int cx, int cy, List<WheelNode> list, double[] angles, double[] radii, int hot, int only) {
+	private void fanEntries(GuiGraphicsExtractor g, int cx, int cy, List<WheelNode> list, double[] angles, double[] radii, int hot, int only,
+			int marked) {
 		long now = System.currentTimeMillis();
 		for (int j = 0; j < list.size() && j < angles.length; j++) {
 			WheelNode a = list.get(j);
@@ -812,7 +841,12 @@ public final class RadialScreen extends Screen {
 			if (!icon.isEmpty() && !dim) g.item(icon, x - 8, y - 8);
 			if (dim) fillRing(g, x, y, 4, 0, DOT); // a dot where its icon was: still there, not in hand
 			int colour = dim ? DIM_LABEL : view != null && view.colour() != null ? view.colour() : lit || j == only ? WHITE : GREY;
-			radialLabel(g, SliceViews.label(a, view), x, y, angles[j], colour);
+			String label = SliceViews.label(a, view);
+			if (j == marked) {
+				label = CommandBar.MARK + label;
+				if (!lit && !dim && (view == null || view.colour() == null)) colour = WHITE; // the pinned one reads lit
+			}
+			radialLabel(g, label, x, y, angles[j], colour);
 		}
 	}
 

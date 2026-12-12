@@ -135,7 +135,7 @@ public final class ListScreen extends Screen {
 			WheelNode node = shown.get(scroll + i);
 			int y = ROWS_TOP + i * ROW;
 			if (scroll + i == hot) g.fill(left, y, left + w, y + ROW, 0x40FFFFFF);
-			ItemStack icon = Icons.stack(node.icon);
+			ItemStack icon = Icons.stack(CommandBar.icon(node));
 			if (!icon.isEmpty()) g.item(icon, left + 2, y + 2);
 			SliceViews.View view = SliceViews.view(node, System.currentTimeMillis());
 			String command = SliceViews.command(node, view);

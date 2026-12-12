@@ -23,12 +23,12 @@ Mod: `src/client-mods/cubewheel` (J = src/main/java/net/mage/cubewheel, T = src/
 | 5 | Sell (Sell hand, Sell all)            | **Sell all** `/sell` (label change only)                                            |
 | 6 | Vaults                                | Vaults (dynamic, All vaults `/pv`)                                                  |
 | 7 | Commands bar (see 3)                  | Commands bar (see 3)                                                                |
-| 8 | Isles                                 | Worlds `/worlds`; arc: the five world warps (as today)                              |
-| 9 | Party (Party quests, Prestige, Challenges) | Team `/is team` (icon player_head); arc: Island quests `/is quests`, Prestige `/prestige`, Challenges `/challenges`, Challenge shop `/challengeshop` |
+| 8 | Isles                                 | Worlds: built exactly like `isles()` (ring, shown as arc; each world with its places: Wolfhaven > Mana Golem, Great Wolf; Tangleroot > Outside, Volcano Golem; Sandara > Sandara Pond; Icehaven; Morend > Cursed Witch; Burninglands), last entry Worlds menu `/worlds`. Singular `/warp tangleroot`. Shared via `isles(label, menuLabel, menuCommand)` |
+| 9 | Party (Party quests, Prestige, Challenges) | Team `/is team` (icon player_head); arc: Island quests `/jobs` (`/is quests` is unverified; Island Team Quests open from the /jobs hub), Prestige `/prestige`, Prestige shop `/prestigeshop` (amethyst_shard), Challenges `/challenges`, Challenge shop `/challengeshop` |
 | 10| Daily reward `/cow` (Crates)          | Daily reward `/cow`; arc: Crates `/crates`                                          |
 | 11| Boss event                            | Boss event                                                                          |
 | 12| TPA (friends in arc)                  | TPA                                                                                 |
-| 13| More                                  | More (unchanged contents, except Storage etc. as today)                             |
+| 13| More                                  | More (as today, except: Worlds lists the same warps as slot 8, flat, singular tangleroot, plus Burninglands; Progress gains Tasks `/tasks` first and Prestige shop after Prestige. More > Island > Quests and `skyblockRefreshCommands` unchanged) |
 
 ## 2. TPA works on Skyblock
 
@@ -75,3 +75,22 @@ Replace the Heal slice (Heal on click; Fly, Feed, Craft in arc) with a Commands 
 - README: update the Skyblock and wheel sections (Commands bar, Sell all, TPA on Skyblock, v19).
 - `gradle.properties` mod_version -> 0.1.0-beta.107.
 - Tests: `./gradlew test` green.
+
+## 6. Progress popup out of the aim line
+
+`hud/ProgressToastHud.java` draws the post-kill/mine progress lines at guiHeight/2 + BELOW_CROSSHAIR (12), stacked
+downward; it blocks the view when chaining kills (Mana Slimes with the Cursed Witch staff). Move it well below the
+crosshair: the stack's top at centre + max(12, guiHeight/5), clamped so the stack's bottom stays above the Charms
+panel's default zone (bottom_center, 76 from the bottom) and the action bar: never lower than
+guiHeight - 76 - 4 - stack height; if the screen is too short for both, the clamp wins. A small static placement
+function with a unit test for a few guiHeights. Update the class javadoc and the README's popup description.
+
+## 7. Tracker panel clears the scoreboard sidebar
+
+Michael's Tracker panel sits custom at top right (x 665, y 32, hudMaxLines 10, quests with progress bars) and grows
+down into the vanilla scoreboard sidebar (drawn vertically centred on the right edge). When the panel horizontally
+overlaps the sidebar's column, it shows only the rows that fit above the sidebar's top edge (small gap), plus a
+"+N more" line when rows are cut. The sidebar's top and width are computed from the live scoreboard exactly as
+vanilla's Gui does (lines incl. title, line height 9, centred at guiHeight/2 with vanilla's offset; width from the
+widest line). No sidebar: unchanged. Pure math in a testable class. Other panels in that column only if trivial.
+

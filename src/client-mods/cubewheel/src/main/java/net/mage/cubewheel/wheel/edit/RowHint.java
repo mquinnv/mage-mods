@@ -13,6 +13,7 @@ public final class RowHint {
 			case LEAF -> command(n);
 			case ARC_ENTRY -> "arc entry: " + command(n);
 			case RING -> "ring";
+			case BAR -> "command bar";
 			case LIVE_RING, LIVE_SLICE -> "live: " + n.dynamic;
 		};
 		if (n.asArc && (row.kind() == Row.Kind.RING || row.kind() == Row.Kind.LIVE_RING)) hint += ", fans out";

@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * One entry of the wheel: a command leaf, a ring of children, a dynamic list source, or a dynamic slice (a
- * single entry whose label and command are live, e.g. "boss").
+ * One entry of the wheel: a command leaf, a ring of children, a dynamic list source, a dynamic slice (a
+ * single entry whose label and command are live, e.g. "boss"), or a command bar ({@link #bar}).
  */
 public final class WheelNode {
 	/** Dynamic sources that fill a ring with generated entries. */
@@ -47,6 +47,26 @@ public final class WheelNode {
 	public WheelNode shownAsArc() {
 		this.asArc = true;
 		return this;
+	}
+
+	/**
+	 * A command bar (e.g. Commands: Heal, Fly, Feed, Craft): no command of its own; its {@link #arc} holds the
+	 * commands. A click on the slice sends the arc entry last taken (pinned; the first one until then), and taking an
+	 * arc entry sends it and pins it. See {@code net.mage.cubewheel.wheel.CommandBar}.
+	 */
+	public boolean bar;
+
+	/** True for a command bar ({@link #bar}) that is not a live source. */
+	public boolean isBar() { return bar && dynamic == null; }
+
+	/** A command bar labelled {@code label} whose arc is {@code commands}. */
+	public static WheelNode bar(String label, String icon, WheelNode... commands) {
+		WheelNode n = new WheelNode();
+		n.label = label;
+		n.icon = icon;
+		n.bar = true;
+		n.arc = new ArrayList<>(List.of(commands));
+		return n;
 	}
 
 	/** Tiers beyond the ring a slice may have. */

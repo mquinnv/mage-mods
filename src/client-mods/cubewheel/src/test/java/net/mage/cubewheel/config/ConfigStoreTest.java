@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ConfigStoreTest {
+	private static final com.google.gson.Gson GSON = new com.google.gson.Gson();
+
 	@TempDir Path dir;
 
 	@Test void outerEntriesAreKeptValidatedAndAtMostFourDeep() throws Exception {
@@ -533,13 +535,15 @@ class ConfigStoreTest {
 		   "wheelSkyblock": [{"label":"Shop","command":"/shop"},{"label":"Spawn","command":"/spawn"}]}""");
 		ConfigStore s = new ConfigStore(f);
 		assertNull(s.reload());
-		assertEquals(List.of("/fly", "/craft"), s.current().wheel.get(0).arc.stream().map(n -> n.command).toList());
-		assertEquals(List.of("Shop", "Sell", "Heal", "Boss event", "Spawn", "Island menu") /* v16-17 */, s.current().wheelSkyblock.stream().map(n -> n.label).toList());
+		// Version 15 put Craft under Heal; version 19 made that the Commands bar.
+		assertTrue(s.current().wheel.get(0).isBar());
+		assertEquals(List.of("/heal", "/fly", "/feed", "/craft"), s.current().wheel.get(0).arc.stream().map(n -> n.command).toList());
+		// Versions 15-17 grew the Skyblock wheel; version 19 rebuilt it as the default (nothing of its own to keep).
+		assertEquals(GSON.toJson(DefaultConfig.skyblockWheel()), GSON.toJson(s.current().wheelSkyblock));
 		ConfigStore again = new ConfigStore(f);
 		assertNull(again.reload());
-		assertEquals(6, again.current().wheelSkyblock.size());
-		assertEquals(List.of("/fly", "/feed", "/craft"), again.current().wheelSkyblock.get(2).arc.stream().map(n -> n.command).toList()); // version 16: Craft moved under Heal
-		assertEquals(2, again.current().wheel.get(0).arc.size());
+		assertEquals(GSON.toJson(DefaultConfig.skyblockWheel()), GSON.toJson(again.current().wheelSkyblock));
+		assertEquals(4, again.current().wheel.get(0).arc.size());
 	}
 
 	@Test void aVersion7FileGainsTheSettingsLeafUnderMoreOnce() throws Exception {
@@ -600,13 +604,71 @@ class ConfigStoreTest {
 		Files.writeString(f, "{\"configVersion\": 17}");
 		ConfigStore s = new ConfigStore(f);
 		assertNull(s.reload());
-		assertEquals(18, DefaultConfig.CONFIG_VERSION);
-		assertEquals(18, s.current().configVersion);
+		assertEquals(19, DefaultConfig.CONFIG_VERSION);
+		assertEquals(19, s.current().configVersion);
 		assertTrue(s.current().manaNames.jade);
 		assertTrue(s.current().manaNames.subtitles);
 		Files.writeString(f, "{\"configVersion\": 18, \"manaNames\": {\"jade\": false}}");
 		assertNull(s.reload());
 		assertFalse(s.current().manaNames.jade);
 		assertTrue(s.current().manaNames.subtitles);
+	}
+
+	private static WheelNode tpa(List<WheelNode> wheel) {
+		return wheel.stream().filter(n -> n.isSlice() && "tpa".equals(n.dynamic)).findFirst().orElseThrow();
+	}
+
+	/**
+	 * Version 19 on Michael's live file (2026-12-12): exactly the version 18 defaults plus a TPA friend. Both wheels come
+	 * out as the new defaults, the friend on both TPA slices, and nothing moved to More › Custom.
+	 */
+	@Test void michaelsLiveV18FileBecomesTheNewDefaultsWithHisFriendOnBothTpaSlices() throws Exception {
+		CubeWheelConfig live = DefaultConfig.create();
+		live.configVersion = 18;
+		live.wheel = V18Wheels.survival();
+		tpa(live.wheel).arc = new ArrayList<>(List.of(WheelNode.leaf("VetaPhoenix79", "minecraft:player_head", "/tpa VetaPhoenix79")));
+		live.wheelSkyblock = V18Wheels.skyblock();
+		Path f = dir.resolve("cubewheel.json");
+		Files.writeString(f, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(live));
+		ConfigStore s = new ConfigStore(f);
+		assertNull(s.reload());
+
+		List<WheelNode> survival = DefaultConfig.wheel();
+		tpa(survival).arc = new ArrayList<>(List.of(WheelNode.leaf("VetaPhoenix79", "minecraft:player_head", "/tpa VetaPhoenix79")));
+		List<WheelNode> skyblock = DefaultConfig.skyblockWheel();
+		tpa(skyblock).arc = new ArrayList<>(List.of(WheelNode.leaf("VetaPhoenix79", "minecraft:player_head", "/tpa VetaPhoenix79")));
+		assertEquals(GSON.toJson(survival), GSON.toJson(s.current().wheel));
+		assertEquals(GSON.toJson(skyblock), GSON.toJson(s.current().wheelSkyblock));
+		assertEquals(19, s.current().configVersion);
+		assertTrue(s.warnings().stream().anyMatch(w -> w.contains("Commands bar")), s.warnings().toString());
+		assertTrue(s.warnings().stream().anyMatch(w -> w.startsWith("Skyblock wheel: rebuilt")), s.warnings().toString());
+		assertFalse(String.join("\n", s.warnings()).contains(WheelUpgrade.CUSTOM), s.warnings().toString());
+
+		// Written back once: a second load changes nothing.
+		ConfigStore again = new ConfigStore(f);
+		assertNull(again.reload());
+		assertEquals(GSON.toJson(survival), GSON.toJson(again.current().wheel));
+		assertEquals(GSON.toJson(skyblock), GSON.toJson(again.current().wheelSkyblock));
+		assertTrue(again.warnings().isEmpty(), again.warnings().toString());
+	}
+
+	/** Version 19: Skyblock entries of your own survive the rebuild under More › Custom, and are reported. */
+	@Test void aV18SkyblockWheelKeepsYourOwnEntriesUnderCustom() throws Exception {
+		CubeWheelConfig old = DefaultConfig.create();
+		old.configVersion = 18;
+		old.wheel = V18Wheels.survival();
+		old.wheelSkyblock = V18Wheels.skyblock();
+		old.wheelSkyblock.add(0, WheelNode.leaf("Mine", "minecraft:stone", "/warp mine"));
+		Path f = dir.resolve("cubewheel.json");
+		Files.writeString(f, GSON.toJson(old));
+		ConfigStore s = new ConfigStore(f);
+		assertNull(s.reload());
+		List<WheelNode> sb = s.current().wheelSkyblock;
+		assertEquals("Island", sb.get(0).label);
+		WheelNode more = sb.get(sb.size() - 1);
+		WheelNode custom = more.children.get(more.children.size() - 1);
+		assertEquals(WheelUpgrade.CUSTOM, custom.label);
+		assertEquals(List.of("/warp mine"), custom.children.stream().map(n -> n.command).toList());
+		assertTrue(s.warnings().stream().anyMatch(w -> w.contains("Mine (/warp mine)")), s.warnings().toString());
 	}
 }

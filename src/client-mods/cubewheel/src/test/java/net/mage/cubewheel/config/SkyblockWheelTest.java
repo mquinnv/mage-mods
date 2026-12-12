@@ -19,9 +19,12 @@ class SkyblockWheelTest {
 	@Test void theSkyblockWheelHoldsTheIslandWorldsAndProgressCommands() {
 		List<String> cmds = commands(DefaultConfig.skyblockWheel());
 		for (String c : List.of("/is go", "/is home", "/is homes", "/is vault", "/is upgrades", "/is quests", "/is team",
-				"/worlds", "/warp wolfhaven", "/warp tangleroots", "/warp sandara", "/warp morend", "/warp icehaven",
-				"/spawn", "/warp boss", "/warp pond", "/warp quests", "/warp enchanter", "/warp crates",
-				"/jobs", "/taskshop", "/prestige", "/challenges", "/challengeshop", "/collection", "/lb",
+				"/worlds", "/warp wolfhaven", "/warp tangleroot", "/warp sandara", "/warp morend", "/warp icehaven",
+				"/warp burninglands", "/warp managolem", "/warp greatwolf", "/warp tanglerootoutside", "/warp volcanogolem",
+				"/warp sandarapond", "/warp cursedwitch",
+				"/spawn", "/back", "/warp boss", "/warp pond", "/warp quests", "/warp enchanter", "/warp crates",
+				"/tasks", "/jobs", "/taskshop", "/prestige", "/prestigeshop", "/challenges", "/challengeshop", "/collection", "/lb",
+				"/cow", "/crates", "/heal", "/fly", "/feed", "/craft",
 				"/pv", "/vault", "/ec", "/ah", "/shop", "/cubitshop", "/trade", "cubewheel:settings")) {
 			assertTrue(cmds.contains(c), "missing " + c);
 		}
@@ -43,7 +46,7 @@ class SkyblockWheelTest {
 
 	@Test void theSkyblockWheelHasNoSurvivalOnlyCommands() {
 		Set<String> cmds = Set.copyOf(commands(DefaultConfig.skyblockWheel()));
-		for (String c : List.of("/pquests", "/cow", "/isles", "/warp crops")) assertFalse(cmds.contains(c), c);
+		for (String c : List.of("/pquests", "/isles", "/warp crops", "/warp tangleroots")) assertFalse(cmds.contains(c), c);
 	}
 
 	@Test void aFreshConfigCarriesBothWheels() {

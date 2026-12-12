@@ -58,7 +58,10 @@ class WheelNodeCheckTest {
 		t.add(with(good(), n -> n.arc = kids(WheelNode.leaf("A", null, "/a"))));
 		t.add(with(WheelNode.ring("Ring", null, good()), n -> n.asArc = true));
 		t.add(with(good(), n -> n.outer = WheelNode.leaf("Out", null, "/out")));
+		t.add(DefaultConfig.commandsBar());
 		// Dropped.
+		t.add(WheelNode.bar("Empty bar", null));
+		t.add(with(WheelNode.bar("Bar", null), n -> n.arc = null));
 		t.add(WheelNode.leaf(null, null, "/x"));
 		t.add(WheelNode.leaf("  ", null, "/x"));
 		t.add(WheelNode.leaf("L", null, null));
@@ -69,6 +72,11 @@ class WheelNodeCheckTest {
 		t.add(WheelNode.slice("B", null, "nope"));
 		t.add(WheelNode.dynamic("U", null, "unknown"));
 		// Rewritten.
+		t.add(with(DefaultConfig.commandsBar(), n -> n.command = "/heal"));
+		t.add(with(DefaultConfig.commandsBar(), n -> n.children = kids(good())));
+		t.add(with(DefaultConfig.commandsBar(), n -> n.outer = good()));
+		t.add(with(DefaultConfig.commandsBar(), n -> n.arc.add(null)));
+		t.add(with(WheelNode.slice("B", null, "boss"), n -> n.bar = true));
 		t.add(WheelNode.leaf("L", null, "jobs"));
 		t.add(WheelNode.leaf("L", null, "  /jobs "));
 		t.add(WheelNode.leaf("L", null, " cubewheel:settings"));
@@ -116,6 +124,7 @@ class WheelNodeCheckTest {
 
 	@Test void aWholeTreeChangesWhenSavedExactlyWhenSomeRowHasAProblem() {
 		assertFalse(savingChanges(DefaultConfig.wheel()));
+		assertFalse(savingChanges(DefaultConfig.skyblockWheel()));
 		for (Row row : WheelEdits.rows(DefaultConfig.wheel())) {
 			assertNull(WheelNodeCheck.problem(row.node(), row.kind() == Row.Kind.ARC_ENTRY), row.path().toString());
 		}

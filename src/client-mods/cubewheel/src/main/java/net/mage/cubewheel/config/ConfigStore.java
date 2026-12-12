@@ -115,6 +115,9 @@ public final class ConfigStore {
 	 * with Fly, Feed and Craft on Skyblock's ({@link WheelUpgrade#skyblockHeal}). Version 17: /is and the Boss event
 	 * slice on Skyblock's ({@link WheelUpgrade#skyblockBossAndIsland}). Version 18: the {@code manaNames} toggles (Jade and
 	 * subtitles); a file with no section gets both on, filled by {@link ConfigNormalizer}, so nothing to migrate.
+	 * Version 19: Survival's Heal slice becomes the Commands bar ({@link WheelUpgrade#commandsBar}), and Skyblock's wheel
+	 * is rebuilt in Survival's slot order with your own entries under More › Custom and Survival's TPA friends copied
+	 * onto its TPA slice ({@link WheelUpgrade#skyblockParity}).
 	 */
 	private static boolean migrate(CubeWheelConfig c, List<String> notes) {
 		if (c.configVersion >= DefaultConfig.CONFIG_VERSION) return false;
@@ -186,6 +189,20 @@ public final class ConfigStore {
 		if (c.configVersion < 17) {
 			List<String> sb = WheelUpgrade.skyblockBossAndIsland(c.wheelSkyblock);
 			if (!sb.isEmpty()) notes.add("Skyblock wheel: added " + String.join(" and ", sb));
+		}
+		if (c.configVersion < 19) {
+			if (WheelUpgrade.commandsBar(c.wheel)) {
+				notes.add("wheel: Heal is now the Commands bar (Heal, Fly, Feed, Craft); a click sends the one you last took");
+			}
+			boolean had = c.wheelSkyblock != null;
+			WheelUpgrade.Result r = WheelUpgrade.skyblockParity(had ? ConfigNormalizer.normalizeNodes(c.wheelSkyblock) : null, c.wheel);
+			c.wheelSkyblock = r.wheel();
+			if (had) {
+				notes.add("Skyblock wheel: rebuilt in Survival's slot order (Tasks, Sell all, the Commands bar, Worlds with the"
+						+ " places under each, Team, Daily reward, TPA)" + (r.moved().isEmpty() ? ""
+								: "; your entries were moved to " + DefaultConfig.MORE + " › " + WheelUpgrade.CUSTOM + ": "
+										+ String.join(", ", r.moved())));
+			}
 		}
 		c.configVersion = DefaultConfig.CONFIG_VERSION;
 		return true;

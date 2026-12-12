@@ -73,12 +73,13 @@ public final class SliceViews {
 
 	/**
 	 * The command activating {@code node} sends, or null when activating it sends nothing (an inert view,
-	 * a ring, a slice without a live command, a placeholder).
+	 * a ring, a slice without a live command, a placeholder). A command bar sends its pinned arc entry.
 	 */
 	public static String command(WheelNode node, View view) {
 		if (node == null) return null;
 		if (view != null && view.inert()) return null;
 		if (view != null && view.command() != null && !view.command().isBlank()) return view.command();
+		if (node.isBar()) return CommandBar.command(node); // the pinned arc entry, else the first
 		return node.isLeaf() ? node.command : null;
 	}
 

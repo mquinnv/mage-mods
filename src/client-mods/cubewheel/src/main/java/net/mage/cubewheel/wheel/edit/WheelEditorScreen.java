@@ -26,7 +26,8 @@ import net.minecraft.world.item.ItemStack;
 /**
  * The wheel editor: the whole wheel as an indented tree, edited on a draft copy and written only on Save. Every change
  * goes through {@link WheelEdits}, which also decides which buttons the selected row allows. It only ever creates plain
- * command entries and plain rings; live entries already in the wheel can be renamed, re-iconed, moved or deleted.
+ * command entries and plain rings; live entries and command bars already in the wheel can be renamed, re-iconed,
+ * moved or deleted (a command bar's arc entries are edited like any arc's).
  */
 public final class WheelEditorScreen extends Screen {
 	private static final int ROW = 20;
