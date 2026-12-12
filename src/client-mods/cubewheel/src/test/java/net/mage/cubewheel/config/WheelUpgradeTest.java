@@ -409,6 +409,23 @@ class WheelUpgradeTest {
 		assertEquals("/heal", w.get(0).children.get(0).command);
 	}
 
+	/**
+	 * Entries are compared by command and follow-up clicks together: a plain /jobs leaf of yours is not the default
+	 * Island quests (/jobs, then "Island Team Quests"), so it is kept under Custom, thenClick and all. Only the old
+	 * default "Jobs" leaf itself is retired.
+	 */
+	@Test void aPlainJobsLeafIsNotTheIslandQuestsLeaf() {
+		List<WheelNode> old = V18Wheels.skyblock();
+		old.add(WheelNode.leaf("My jobs", null, "/jobs"));
+		old.add(WheelNode.leaf("Quests again", null, "/JOBS").thenClicking(" island team  QUESTS ")); // same as default
+		old.add(WheelNode.leaf("Leaderboard jobs", null, "/jobs").thenClicking("Top"));
+		WheelUpgrade.Result r = WheelUpgrade.upgrade(old, DefaultConfig.skyblockWheel(), WheelUpgrade.RETIRED_SKYBLOCK);
+		assertEquals(List.of("My jobs (/jobs)", "Leaderboard jobs (/jobs)"), r.moved());
+		WheelNode custom = child(child(r.wheel(), "More").children, "Custom");
+		assertNull(custom.children.get(0).thenClick);
+		assertEquals(List.of("Top"), custom.children.get(1).thenClick);
+	}
+
 	/** Version 19, Skyblock: Survival's TPA friends are copied only when Skyblock's TPA has none. */
 	@Test void skyblockParityCopiesTpaFriendsOnce() {
 		List<WheelNode> survival = DefaultConfig.wheel();

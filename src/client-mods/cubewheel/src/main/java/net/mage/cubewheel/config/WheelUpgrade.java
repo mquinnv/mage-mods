@@ -34,9 +34,11 @@ public final class WheelUpgrade {
 	/**
 	 * Commands earlier Skyblock defaults had and the version 19 one dropped on purpose: the plural Tangleroot warp (the
 	 * server's is singular, as on Survival) and "/is quests" (unverified: Island Team Quests open from the /jobs hub, so
-	 * Quests is now /jobs plus a click on that button).
+	 * Quests is now /jobs plus a click on that button). Also the old More › Progress "Jobs" leaf: /jobs is still a
+	 * command you may want, so only that exact default leaf (label "Jobs") is retired, written "Label\tcommand"; a
+	 * /jobs leaf of your own under another label is still carried into Custom.
 	 */
-	static final Set<String> RETIRED_SKYBLOCK = Set.of("/warp tangleroots", "/is quests");
+	static final Set<String> RETIRED_SKYBLOCK = Set.of("/warp tangleroots", "/is quests", "Jobs\t/jobs");
 
 	public static Result upgrade(List<WheelNode> old) {
 		return upgrade(old, DefaultConfig.wheel(), RETIRED);
@@ -44,19 +46,24 @@ public final class WheelUpgrade {
 
 	/**
 	 * {@code wheel} (a fresh default) with every command leaf of {@code old} it lacks (and that is not {@code retired})
-	 * appended under More › Custom.
+	 * appended under More › Custom. Leaves are compared by command and follow-up clicks together ({@link #entryKey}).
 	 */
 	static Result upgrade(List<WheelNode> old, List<WheelNode> wheel, Set<String> retired) {
 		Set<String> known = new HashSet<>();
-		for (WheelNode n : walk(wheel)) if (n.command != null) known.add(key(n.command));
-		for (String c : retired) known.add(key(c));
+		for (WheelNode n : walk(wheel)) if (n.command != null) known.add(entryKey(n));
+		for (String c : retired) {
+			int tab = c.indexOf('\t');
+			known.add(tab < 0 ? key(c) : retiredLeaf(c.substring(0, tab), key(c.substring(tab + 1))));
+		}
 		Map<String, WheelNode> keep = new LinkedHashMap<>();
 		if (old != null) {
 			for (WheelNode n : walk(old)) {
 				if (n.command == null || n.command.isBlank() || n.label == null || n.label.isBlank()) continue;
-				String k = key(n.command);
-				if (known.contains(k) || keep.containsKey(k)) continue;
-				keep.put(k, WheelNode.leaf(n.label, n.icon, n.command));
+				String k = entryKey(n);
+				if (known.contains(k) || keep.containsKey(k) || known.contains(retiredLeaf(n.label, k))) continue;
+				WheelNode leaf = WheelNode.leaf(n.label, n.icon, n.command);
+				if (n.thenClick != null && !n.thenClick.isEmpty()) leaf.thenClick = new ArrayList<>(n.thenClick);
+				keep.put(k, leaf);
 			}
 		}
 		List<String> moved = new ArrayList<>();
@@ -422,6 +429,26 @@ public final class WheelUpgrade {
 			if (n.arc != null) for (WheelNode a : n.arc) if (a != null) q.add(a);
 		}
 		return out;
+	}
+
+	/**
+	 * What an entry does: its command plus any follow-up clicks. "/jobs" alone and "/jobs" then "Island Team Quests"
+	 * are different entries, so a plain /jobs leaf of yours is not taken for the default Island quests one.
+	 */
+	static String entryKey(WheelNode n) {
+		String k = key(n.command);
+		if (n.thenClick == null) return k;
+		StringBuilder b = new StringBuilder(k);
+		for (String step : n.thenClick) {
+			if (step == null || step.isBlank()) continue;
+			b.append(" \u203a ").append(step.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT));
+		}
+		return b.toString();
+	}
+
+	/** A retired default leaf known by its label as well as its command: only that leaf is dropped. */
+	private static String retiredLeaf(String label, String key) {
+		return "\t" + label.trim().toLowerCase(Locale.ROOT) + "\t" + key;
 	}
 
 	/** "/Warp  Crops " and "warp crops" are the same command. */
