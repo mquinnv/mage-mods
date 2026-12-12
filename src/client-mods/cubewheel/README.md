@@ -416,8 +416,9 @@ is not tracked. Consequences:
 
 - **Data is only as fresh as the last time you opened that menu** (or pressed the refresh key, or
   a linked sidebar value changed, see below). The HUD shows an age suffix ("now", "5m", ...).
-- **HUD** (the [Tracker panel](#tracker-panel), top left under the Jobs panel): pinned entries first, then every other incomplete entry,
-  closest to done first, at most `hudMaxLines` lines. Entries at or above `nearThreshold` are yellow,
+- **HUD** (the [Tracker panel](#tracker-panel), top left under the Jobs panel): pinned entries first, then every other incomplete entry:
+  timed ones (a deadline still ahead, e.g. task-board tasks) soonest first, then closest to done first, at most
+  `hudMaxLines` lines, so a timed task never drops into "+N more" behind long quests at 0%. Entries at or above `nearThreshold` are yellow,
   estimated ones keep their `~`. Complete entries only show when pinned (green). Hidden entries never
   show. F1 hides it. In a world, entries for that world move up (see below). While the
   [Jobs panel](#jobs-panel) is on, job entries (pinned or not) are shown there instead.
@@ -440,7 +441,8 @@ done in the special worlds. An entry is tied to a world when its name or objecti
 comes from the dimension name (and a sidebar `World:` line, if any), as for live estimates.
 
 With `tracker.worldFilter` = `"sort"` (default), unpinned entries for the current world come first,
-entries tied to no world next, and entries for other worlds last; each group closest to done first.
+entries tied to no world next, and entries for other worlds last; each group timed entries first (soonest first),
+then closest to done first.
 `"hide"` also drops unpinned entries for other worlds from the HUD. Pinned entries always show first,
 in their usual order, and the picker is unchanged. If the world cannot be told (or with `"off"`) the
 HUD keeps its usual order.

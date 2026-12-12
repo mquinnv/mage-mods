@@ -28,7 +28,7 @@ public final class TrackerPanel {
 		WorldScope.Mode mode = WorldScope.Mode.parse(cfg.tracker.worldFilter);
 		List<TrackerStore.HudSection> sections = store.hudSections(cfg.tracker.hudMaxLines, cfg.tracker.local.enabled,
 				mode == WorldScope.Mode.OFF ? null : LocalSignals.currentWorld(), cfg.tracker.local.worlds, mode,
-				cfg.tracker.jobsPanel.enabled ? JobsPanelModel::isJob : null); // the Jobs panel shows those
+				cfg.tracker.jobsPanel.enabled ? JobsPanelModel::isJob : null, now); // the Jobs panel shows those
 		List<TrackerPanelModel.Line> model = TrackerPanelModel.build(sections, id -> store.objective(id).orElse(null),
 				cfg.tracker.nearThreshold, cfg.tracker.local.worlds, now, id -> store.activity(id, now),
 				cfg.tracker.local.enabled ? store::counted : null);

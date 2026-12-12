@@ -540,6 +540,17 @@ public final class TrackerStore {
 	 */
 	public List<HudSection> hudSections(int maxLines, boolean withEstimates, WorldInfo at, Collection<String> worldNames,
 			WorldScope.Mode mode, Predicate<Trackable> skip) {
+		return hudSections(maxLines, withEstimates, at, worldNames, mode, skip, System.currentTimeMillis());
+	}
+
+	/**
+	 * As {@link #hudSections(int, boolean, WorldInfo, Collection, WorldScope.Mode, Predicate)} at {@code now}: within
+	 * each unpinned group, entries with a deadline still ahead (see {@link #setDue}, e.g. a task-board task) come
+	 * first, soonest first, so a timed task never falls into "+N more" behind long quests at 0%. Pinned entries keep
+	 * their usual order.
+	 */
+	public List<HudSection> hudSections(int maxLines, boolean withEstimates, WorldInfo at, Collection<String> worldNames,
+			WorldScope.Mode mode, Predicate<Trackable> skip, long now) {
 		boolean byWorld = mode != null && mode != WorldScope.Mode.OFF && at != null && at.known();
 		Map<HudSection.Kind, List<TrackerRow>> groups = new java.util.EnumMap<>(HudSection.Kind.class);
 		for (HudSection.Kind k : HudSection.Kind.values()) groups.put(k, new ArrayList<>());
@@ -564,13 +575,22 @@ public final class TrackerStore {
 		int left = Math.max(0, maxLines);
 		for (HudSection.Kind k : HudSection.Kind.values()) {
 			List<TrackerRow> rows = groups.get(k);
-			rows.sort(ROWS_BY_FRACTION_THEN_NAME);
+			rows.sort(k == HudSection.Kind.PINNED ? ROWS_BY_FRACTION_THEN_NAME : timedFirst(now));
 			if (rows.isEmpty() || left == 0) continue;
 			List<TrackerRow> kept = rows.size() > left ? new ArrayList<>(rows.subList(0, left)) : rows;
 			left -= kept.size();
 			out.add(new HudSection(k, kept));
 		}
 		return out;
+	}
+
+	/** Rows with a deadline after {@code now} first, soonest first; then {@link #ROWS_BY_FRACTION_THEN_NAME}. */
+	private Comparator<TrackerRow> timedFirst(long now) {
+		java.util.function.ToLongFunction<TrackerRow> deadline = r -> {
+			Long at = due.get(r.item().id());
+			return at != null && at > now ? at : Long.MAX_VALUE;
+		};
+		return Comparator.comparingLong(deadline).thenComparing(ROWS_BY_FRACTION_THEN_NAME);
 	}
 
 	/** Removes unpinned items matching {@code which} (with their objective, estimate and hidden mark); returns how many. */
