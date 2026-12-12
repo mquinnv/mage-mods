@@ -1,0 +1,77 @@
+# CubeWheel: Skyblock wheel parity, TPA on Skyblock, Commands bar
+
+Michael, 2026-12-12, playing Skyblock more:
+- "need tpa back on the wheel"
+- "buttons in the same order as survival, as much as possible. it is disorienting switching back and forth"
+- "the heal/feed/craft/fly thing should be more obviously a command bar. it kinda looks like it is just heal.
+  i kinda want the last run of those to be pinned to the default action" -- for BOTH Skyblock and Survival.
+- "on SB sell should be labeled Sell All, because that's all it does"
+- "jobs should really be tasks and run /tasks" (Skyblock slot 3). Leave `skyblockRefreshCommands` (`/jobs`) alone:
+  the Skyblock tracker reads its menus from the /jobs hub. More > Progress gains Tasks `/tasks` first.
+
+Mod: `src/client-mods/cubewheel` (J = src/main/java/net/mage/cubewheel, T = src/test/java/net/mage/cubewheel).
+
+## 1. Skyblock wheel mirrors Survival slot for slot (14 slices, same angles)
+
+| # | Survival (unchanged)                  | Skyblock (new default)                                                              |
+|---|---------------------------------------|-------------------------------------------------------------------------------------|
+| 0 | Sushi (Spawners)                      | Island `/is go`; arc: Island menu `/is`, Island vault `/is vault`                    |
+| 1 | Homes                                 | Island home `/is home`; arc: Island homes `/is homes`                               |
+| 2 | Teleporter (Back)                     | Spawn `/spawn`; arc: Back `/back`                                                   |
+| 3 | Jobs                                  | **Tasks** `/tasks` (icon iron_pickaxe). Michael: "jobs should really be tasks and run /tasks" |
+| 4 | Shop (Kilton, Auction house)          | Shop `/shop`; arc: Auction house `/ah`, Cubit shop `/cubitshop`                     |
+| 5 | Sell (Sell hand, Sell all)            | **Sell all** `/sell` (label change only)                                            |
+| 6 | Vaults                                | Vaults (dynamic, All vaults `/pv`)                                                  |
+| 7 | Commands bar (see 3)                  | Commands bar (see 3)                                                                |
+| 8 | Isles                                 | Worlds `/worlds`; arc: the five world warps (as today)                              |
+| 9 | Party (Party quests, Prestige, Challenges) | Team `/is team` (icon player_head); arc: Island quests `/is quests`, Prestige `/prestige`, Challenges `/challenges`, Challenge shop `/challengeshop` |
+| 10| Daily reward `/cow` (Crates)          | Daily reward `/cow`; arc: Crates `/crates`                                          |
+| 11| Boss event                            | Boss event                                                                          |
+| 12| TPA (friends in arc)                  | TPA                                                                                 |
+| 13| More                                  | More (unchanged contents, except Storage etc. as today)                             |
+
+## 2. TPA works on Skyblock
+
+`LiveWatcher` only feeds chat to `TpaSlice` on Survival (`if (mode != Gamemode.SURVIVAL) return true;` precedes
+`tpa.onChat`). Feed TPA chat on Skyblock too. One TpaSlice shared across gamemodes is fine (a request belongs to
+the server connection; switching gamemode is a server switch, and the timeout clears stale ones).
+
+Daily reward on Skyblock: the /cow live view (CowStore, "Daily reward: ready" etc.) is Survival's state. On
+Skyblock the slice must NOT show Survival's cow state -- show the plain label and just send /cow. Do not start
+reading /cow on Skyblock (unknown menu; out of scope).
+
+## 3. Commands bar (both wheels)
+
+Replace the Heal slice (Heal on click; Fly, Feed, Craft in arc) with a Commands bar:
+- Label "Commands" plus a second line `▸ /heal` naming what a click sends. The slice's icon is that command's
+  icon.
+- Its arc always lists all four: Heal, Fly, Feed, Craft (Fly keeps its live "Fly: on/off" view). The pinned one
+  is marked in the arc (e.g. a `▸` prefix or the lit/white colour).
+- Click on the slice sends the last-run of its arc entries. Taking any arc entry sends it and pins it.
+  Default before anything is run: the first arc entry (Heal).
+- The pin persists across restarts and is per bar (Survival and Skyblock each remember their own).
+- Model: a new WheelNode flag (e.g. `"bar": true`) on a node whose `arc` holds the commands; no `command` of
+  its own (or ignore it). Pin storage: prefer a small state file (like other `cubewheel-*.json` stores) keyed by
+  wheel + bar label, rather than rewriting cubewheel.json on every click. Keep pure logic (which command a bar
+  sends, pinning) in a Minecraft-free class with unit tests.
+- Must work through the existing paths: RadialScreen hover/click/hold-release, SliceViews label/command, the
+  wheel editor (a bar node must survive load/normalize/save and not crash the editor; editing its arc as today),
+  ListScreen if a bar ever lands there.
+- The /heal cooldown in the Cooldowns panel keys off the sent command, so it keeps working.
+
+## 4. Migration (config version 19)
+
+- Survival wheel: a top-level leaf sending `/heal` whose arc is a subset of {Fly, Feed, Craft} becomes the
+  Commands bar with arc [Heal, Fly, Feed, Craft] (keep any extra arc entries the user added, after those).
+- Skyblock wheel: rebuild into the slot order above. Use the existing `WheelUpgrade` approach: anything the user
+  added that is not in the new default (by command key) is kept under More > Custom and reported in notes.
+  Copy the Survival TPA slice's arc (friends, e.g. VetaPhoenix79) onto the Skyblock TPA slice if it has none.
+- Notes for each change, as earlier versions do. Update the ConfigStore.migrate javadoc.
+- Michael's live config (v18) is exactly the v18 default plus a TPA friend; after migration both wheels must
+  equal the new defaults (plus the friend on both TPA slices). Add a test with that fixture.
+
+## 5. Docs, version
+
+- README: update the Skyblock and wheel sections (Commands bar, Sell all, TPA on Skyblock, v19).
+- `gradle.properties` mod_version -> 0.1.0-beta.107.
+- Tests: `./gradlew test` green.
