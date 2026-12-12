@@ -162,4 +162,17 @@ class FocusPanelModelTest {
 		assertEquals(Optional.empty(), FocusPanelModel.of(store(), "jobs:nope", WORLDS, 0));
 		assertEquals(Optional.empty(), FocusPanelModel.of(null, SCUTTLER, WORLDS, 0));
 	}
+
+	/** A task-board task's title is only its objective: it goes above the bar, with "Task" as the heading. */
+	@Test void aTaskWithoutADotIsItsOwnObjective() {
+		TrackerStore s = new TrackerStore(dir.resolve("k.json"));
+		s.update("tasks", "Kill 401 Sheep", new ProgressExtractor.Progress(120, 401), 0);
+		Focus f = FocusPanelModel.of(s, "tasks:Kill 401 Sheep", WORLDS, 0).orElseThrow();
+		assertEquals("Kill 401 Sheep", f.objective());
+		assertEquals("Task", f.heading());
+		// A job listing is unchanged.
+		Focus job = FocusPanelModel.of(store(), SCUTTLER, WORLDS, 0).orElseThrow();
+		assertEquals("Hunting · Experienced", job.heading());
+		assertEquals("Slay Void Scuttler in Morend", job.objective());
+	}
 }

@@ -5,6 +5,7 @@ import net.mage.cubewheel.ServerGate;
 import net.mage.cubewheel.config.CubeWheelConfig;
 import net.mage.cubewheel.hud.HudLayout;
 import net.mage.cubewheel.hud.Panel;
+import net.mage.cubewheel.hud.TextWrap;
 import net.mage.cubewheel.tracker.local.Estimate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -19,8 +20,8 @@ import java.util.Optional;
  * {@link #WINDOW_MS}, newest first, at most {@link #MAX}: one kill counting for "Slay Monsters in Wolfhaven" and
  * "Slay Magic Mooshrooms in Wolfhaven" shows both (Michael 2026-10-08). Before any credit this session it starts on
  * the entries whose estimates are newest. Each entry is three or four rows: the objective with its world tag, on a
- * line of its own; a tall bar with the count and percentage; the industry and tier (or the quest's category) with
- * the pace in one dim line; the rewards in another when the listing had any.
+ * line of its own (wrapped); a tall bar with the count and percentage; the deadline, the pace and the industry and
+ * tier (or the quest's category) on dim lines, wrapped at " · "; the rewards in the same way when the listing had any.
  */
 public final class FocusPanel {
 	/** An entry stays in focus this long after its last credit. */
@@ -75,43 +76,50 @@ public final class FocusPanel {
 			String bar = f.done() ? DONE_LABEL : f.fraction() >= 0 ? f.count() + " · " + f.percent() + "%" : f.count();
 			lines.add(new Panel.Line("", 0, bar, f.done() ? Panel.GREEN : Panel.WHITE, "")
 					.withProgress(f.fraction() >= 0 ? f.fraction() : 0).withTall());
-			// Pace first, then the heading, on one dim line: the line is cut at the panel's width and the pace is
-			// the part worth keeping ("the time estimate is getting cut off"). The rewards get their own line.
-			List<String> extra = new ArrayList<>(2);
-			if (!f.pace().isEmpty()) extra.add(f.pace());
+			// The deadline, the pace, then the heading, on dim lines that wrap at " · " rather than being cut: with
+			// one line cut at the panel's width the deadline pushed the heading out of view ("83/min · ~4 min left
+			// · due in 4 h 3…", Michael 2026-12-12). The rewards get lines of their own.
+			List<String> extra = new ArrayList<>(3);
 			if (!f.due().isEmpty()) extra.add(f.due()); // a calendar day: "due in 21 h", red when the pace will miss it
+			if (!f.pace().isEmpty()) extra.add(f.pace());
 			if (!f.heading().isEmpty()) extra.add(f.heading());
-			if (!extra.isEmpty()) lines.add(new Panel.Line(String.join(" · ", extra), f.late() ? LATE : DIM).withLoose());
-			if (!f.rewards().isEmpty()) lines.add(new Panel.Line(String.join(" · ", f.rewards()), DIM).withLoose());
+			int dim = f.late() ? LATE : DIM;
+			for (String row : dimRows(String.join(" · ", extra))) lines.add(new Panel.Line(row, dim));
+			for (String row : dimRows(String.join(" · ", f.rewards()))) lines.add(new Panel.Line(row, DIM));
 		}
 		if (lines.isEmpty()) return Optional.empty();
 		CubeWheelConfig.Position p = cfg.focus.position;
 		return Optional.of(new Panel("Focus", lines, HudLayout.Corner.parse(p.corner), p.x, p.y));
 	}
 
-	/** At most this many rows for an objective; the last is cut with "…" by the renderer if it still overflows. */
-	private static final int MAX_OBJECTIVE_ROWS = 2;
+	/** At most this many rows for an objective, and for each dim line; past that the last row ends in "…". */
+	static final int MAX_ROWS = 3;
 
 	/**
 	 * {@code text} split at word boundaries into rows that fit the panel's content width beside the {@code tag}
-	 * column, with the game's font; at most {@link #MAX_OBJECTIVE_ROWS}, never empty.
+	 * column, with the game's font; at most {@link #MAX_ROWS}, never empty.
 	 */
 	private static List<String> wrap(String text, String tag) {
-		List<String> rows = new ArrayList<>(MAX_OBJECTIVE_ROWS);
 		try {
 			net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
 			int room = net.mage.cubewheel.hud.PanelsHud.MAX_CONTENT_W - (tag.isEmpty() ? 0 : font.width(tag) + 4);
-			for (net.minecraft.network.chat.FormattedText part
-					: font.getSplitter().splitLines(text, Math.max(40, room), net.minecraft.network.chat.Style.EMPTY)) {
-				// Past the last row, the rest joins it, so the renderer shows the cut ("…") rather than losing it.
-				if (rows.size() == MAX_OBJECTIVE_ROWS) rows.set(MAX_OBJECTIVE_ROWS - 1, rows.get(MAX_OBJECTIVE_ROWS - 1) + " " + part.getString());
-				else rows.add(part.getString());
-			}
+			List<String> rows = TextWrap.wrap(text, null, font::width, Math.max(40, room), MAX_ROWS);
+			if (!rows.isEmpty()) return rows;
 		} catch (RuntimeException e) {
-			rows.clear();
+			// no font (tests): one row
 		}
-		if (rows.isEmpty()) rows.add(text);
-		return rows;
+		return List.of(text);
+	}
+
+	/** A dim line's rows: wrapped at " · ", then at spaces, to the panel's content width (none for ""). */
+	private static List<String> dimRows(String text) {
+		if (text.isEmpty()) return List.of();
+		try {
+			net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
+			return TextWrap.wrap(text, " · ", font::width, net.mage.cubewheel.hud.PanelsHud.MAX_CONTENT_W, MAX_ROWS);
+		} catch (RuntimeException e) {
+			return List.of(text);
+		}
 	}
 
 	/** The keys credited within {@link #WINDOW_MS}, newest first, at most {@link #MAX}; seeded from the store once. */

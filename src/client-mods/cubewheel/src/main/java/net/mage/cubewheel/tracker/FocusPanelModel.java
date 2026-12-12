@@ -73,6 +73,12 @@ public final class FocusPanelModel {
 			heading = dot > 0 ? title.substring(0, dot) : title;
 			objective = dot > 0 ? title.substring(dot + 3) : "";
 		}
+		if (objective.isEmpty()) {
+			// A title with no " · " (a task-board task, "Kill 401 Sheep") is the objective itself: as the heading it
+			// went last on the dim line, cut off, and the bar had no name above it (Michael 2026-12-12).
+			objective = title;
+			heading = sourceName(t.source());
+		}
 		ProgressLabel l = label.get();
 		if (TrackerStore.subIndex(key) >= 0) objective = l.name(); // one objective of a multi-objective quest
 		String tag = CompactJob.worldTag(store.scope(t, worldNames));
@@ -91,6 +97,11 @@ public final class FocusPanelModel {
 			late = left <= 0 || paceLeft > left;
 		}
 		return Optional.of(new Focus(heading, tag, objective, l.count(), fraction, l.done(), pace, store.rewards(id), due, late));
+	}
+
+	/** A short name for an entry's source, the heading of one whose title is only its objective; "" if none. */
+	static String sourceName(String source) {
+		return "tasks".equals(source) ? "Task" : "";
 	}
 
 	/**
