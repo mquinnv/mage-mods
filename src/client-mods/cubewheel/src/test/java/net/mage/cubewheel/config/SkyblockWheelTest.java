@@ -18,7 +18,7 @@ class SkyblockWheelTest {
 
 	@Test void theSkyblockWheelHoldsTheIslandWorldsAndProgressCommands() {
 		List<String> cmds = commands(DefaultConfig.skyblockWheel());
-		for (String c : List.of("/is go", "/is home", "/is homes", "/is vault", "/is upgrades", "/is quests", "/is team",
+		for (String c : List.of("/is go", "/is home", "/is homes", "/is vault", "/is upgrades", "/is team",
 				"/worlds", "/warp wolfhaven", "/warp tangleroot", "/warp sandara", "/warp morend", "/warp icehaven",
 				"/warp burninglands", "/warp managolem", "/warp greatwolf", "/warp tanglerootoutside", "/warp volcanogolem",
 				"/warp sandarapond", "/warp cursedwitch",

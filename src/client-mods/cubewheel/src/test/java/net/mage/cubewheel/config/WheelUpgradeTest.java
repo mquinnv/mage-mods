@@ -448,11 +448,28 @@ class WheelUpgradeTest {
 		assertEquals(List.of("/jobs", "/prestige", "/prestigeshop", "/challenges", "/challengeshop"),
 				sb.get(9).arc.stream().map(n -> n.command).toList());
 		assertEquals("Island quests", sb.get(9).arc.get(0).label);
+		assertEquals(List.of("Island Team Quests"), sb.get(9).arc.get(0).thenClick);
+		WheelNode island = WheelUpgrade.walk(sb).stream().filter(n -> "Island".equals(n.label) && n.children != null).findFirst().orElseThrow();
+		WheelNode quests = island.children.stream().filter(n -> "Quests".equals(n.label)).findFirst().orElseThrow();
+		assertEquals("/jobs", quests.command);
+		assertEquals(List.of("Island Team Quests"), quests.thenClick);
 		WheelNode progress = WheelUpgrade.walk(sb).stream().filter(n -> "Progress".equals(n.label)).findFirst().orElseThrow();
 		assertEquals(List.of("/tasks", "/taskshop", "/prestige", "/prestigeshop", "/challenges", "/challengeshop", "/collection", "/lb"),
 				progress.children.stream().map(n -> n.command).toList());
 		for (WheelNode n : WheelUpgrade.walk(sb)) {
 			if (n.children != null) assertTrue(n.children.size() <= 8, n.label + ": " + n.children.size());
 		}
+	}
+
+	/** thenClick reads as a list, a single string, or not at all, and is written as a list. */
+	@Test void thenClickAcceptsAStringOrAList() {
+		com.google.gson.Gson gson = new com.google.gson.Gson();
+		WheelNode one = gson.fromJson("{\"label\":\"Q\",\"command\":\"/jobs\",\"thenClick\":\"Island Team Quests\"}", WheelNode.class);
+		assertEquals(List.of("Island Team Quests"), one.thenClick);
+		WheelNode two = gson.fromJson("{\"label\":\"T\",\"command\":\"/teleporter\",\"thenClick\":[\"WORLDS\",\"x\"]}", WheelNode.class);
+		assertEquals(List.of("WORLDS", "x"), two.thenClick);
+		assertNull(gson.fromJson("{\"label\":\"Q\",\"command\":\"/jobs\"}", WheelNode.class).thenClick);
+		assertTrue(gson.toJson(one).contains("\"thenClick\":[\"Island Team Quests\"]"), gson.toJson(one));
+		assertFalse(gson.toJson(WheelNode.leaf("A", null, "/a")).contains("thenClick"));
 	}
 }

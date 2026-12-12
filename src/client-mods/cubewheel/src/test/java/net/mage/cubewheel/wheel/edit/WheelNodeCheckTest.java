@@ -59,6 +59,8 @@ class WheelNodeCheckTest {
 		t.add(with(WheelNode.ring("Ring", null, good()), n -> n.asArc = true));
 		t.add(with(good(), n -> n.outer = WheelNode.leaf("Out", null, "/out")));
 		t.add(DefaultConfig.commandsBar());
+		t.add(good().thenClicking("Island Team Quests"));
+		t.add(good().thenClicking("A", "B", "C"));
 		// Dropped.
 		t.add(WheelNode.bar("Empty bar", null));
 		t.add(with(WheelNode.bar("Bar", null), n -> n.arc = null));
@@ -77,6 +79,13 @@ class WheelNodeCheckTest {
 		t.add(with(DefaultConfig.commandsBar(), n -> n.outer = good()));
 		t.add(with(DefaultConfig.commandsBar(), n -> n.arc.add(null)));
 		t.add(with(WheelNode.slice("B", null, "boss"), n -> n.bar = true));
+		t.add(good().thenClicking(" Island Team Quests "));
+		t.add(good().thenClicking("A", " ", "B"));
+		t.add(good().thenClicking("A", "B", "C", "D"));
+		t.add(good().thenClicking(" "));
+		t.add(with(good(), n -> n.thenClick = new ArrayList<>()));
+		t.add(WheelNode.ring("R", null, good()).thenClicking("X"));
+		t.add(with(DefaultConfig.commandsBar(), n -> n.thenClick = new ArrayList<>(List.of("X"))));
 		t.add(WheelNode.leaf("L", null, "jobs"));
 		t.add(WheelNode.leaf("L", null, "  /jobs "));
 		t.add(WheelNode.leaf("L", null, " cubewheel:settings"));

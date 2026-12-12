@@ -195,10 +195,11 @@ public final class ListScreen extends Screen {
 
 	private void activate(WheelNode node) {
 		try {
+			ThenClick.disarm();
 			String command = SliceViews.command(node, SliceViews.view(node, System.currentTimeMillis()));
 			if (command != null) {
 				minecraft.gui.setScreen(null);
-				CommandSender.send(command);
+				ThenClick.sent(node, CommandSender.send(command));
 				return;
 			}
 			if (!SliceViews.opens(node)) return; // placeholder: not actionable

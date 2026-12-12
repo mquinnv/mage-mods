@@ -494,10 +494,12 @@ public final class RadialScreen extends Screen {
 
 	private void activate(WheelNode node) {
 		try {
+			ThenClick.disarm(); // any activation drops a follow-up click still waiting
 			String command = SliceViews.command(node, SliceViews.view(node, System.currentTimeMillis()));
 			if (command != null) {
 				onClose();
-				CommandSender.send(command); // one command per activation
+				// One command per activation; an entry with thenClick then clicks one item in the menu it opens.
+				ThenClick.sent(node, CommandSender.send(command));
 				return;
 			}
 			if (!SliceViews.opens(node)) return; // e.g. "Loading…", "No boss": not actionable

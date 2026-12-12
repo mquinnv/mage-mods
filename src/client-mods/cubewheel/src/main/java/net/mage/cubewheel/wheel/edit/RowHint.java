@@ -18,6 +18,7 @@ public final class RowHint {
 		};
 		if (n.asArc && (row.kind() == Row.Kind.RING || row.kind() == Row.Kind.LIVE_RING)) hint += ", fans out";
 		if (n.outer != null) hint += " + outer tier";
+		if (n.thenClick != null && !n.thenClick.isEmpty()) hint += ", then clicks " + String.join(" › ", n.thenClick);
 		return hint;
 	}
 

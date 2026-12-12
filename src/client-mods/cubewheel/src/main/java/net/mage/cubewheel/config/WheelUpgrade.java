@@ -33,9 +33,10 @@ public final class WheelUpgrade {
 
 	/**
 	 * Commands earlier Skyblock defaults had and the version 19 one dropped on purpose: the plural Tangleroot warp (the
-	 * server's is singular, as on Survival).
+	 * server's is singular, as on Survival) and "/is quests" (unverified: Island Team Quests open from the /jobs hub, so
+	 * Quests is now /jobs plus a click on that button).
 	 */
-	static final Set<String> RETIRED_SKYBLOCK = Set.of("/warp tangleroots");
+	static final Set<String> RETIRED_SKYBLOCK = Set.of("/warp tangleroots", "/is quests");
 
 	public static Result upgrade(List<WheelNode> old) {
 		return upgrade(old, DefaultConfig.wheel(), RETIRED);

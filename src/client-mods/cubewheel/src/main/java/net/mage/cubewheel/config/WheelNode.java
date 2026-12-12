@@ -56,6 +56,20 @@ public final class WheelNode {
 	 */
 	public boolean bar;
 
+	/**
+	 * Follow-up clicks for a command entry: after its command, each name is clicked once in the next menu that opens
+	 * (at most 3; e.g. Island quests: "/jobs" then "Island Team Quests"). Matched on the item's plain name, any case. A
+	 * single string is read as a one-step list. See {@code net.mage.cubewheel.wheel.PendingClick}.
+	 */
+	@com.google.gson.annotations.JsonAdapter(StringOrList.class)
+	public List<String> thenClick;
+
+	/** This node with {@link #thenClick} set to {@code names}; returns this for chaining. */
+	public WheelNode thenClicking(String... names) {
+		this.thenClick = new ArrayList<>(List.of(names));
+		return this;
+	}
+
 	/** True for a command bar ({@link #bar}) that is not a live source. */
 	public boolean isBar() { return bar && dynamic == null; }
 

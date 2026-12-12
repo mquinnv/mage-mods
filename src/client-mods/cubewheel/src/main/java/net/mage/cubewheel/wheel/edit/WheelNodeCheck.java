@@ -37,6 +37,11 @@ public final class WheelNodeCheck {
 	private static String problem(WheelNode n, boolean inArc, int outerLeft) {
 		if (n == null) return "Empty entry: it would be dropped when saved.";
 		if (n.label == null || n.label.isBlank()) return "No label: this entry would be dropped when saved.";
+		if (n.thenClick != null) {
+			List<String> saved = net.mage.cubewheel.config.ConfigNormalizer.normalizeThenClick(n);
+			if (saved == null) return "Only a command entry clicks on in the menu it opens: the follow-up clicks would be cleared when saved.";
+			if (!saved.equals(n.thenClick)) return "The follow-up clicks would be saved as " + saved + ".";
+		}
 		boolean hasCommand = n.command != null && !n.command.isBlank();
 		boolean blankCommand = n.command != null && !hasCommand;
 		if (n.isBar()) {

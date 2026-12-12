@@ -276,6 +276,17 @@ A **live slice** is one entry whose label and command come from the game; the on
 { "label": "Boss event", "icon": "minecraft:wither_skeleton_skull", "dynamic": "boss" }
 ```
 
+A leaf (or arc entry) may also have **`thenClick`**: up to 3 item names to click, one in each menu that
+opens after its command (a single string is read as one step). Each click is one normal left click on the item
+whose name matches (formatting and surrounding spaces ignored, any case), and happens only right after you pick
+that entry: each step waits at most 3 s for its menu, and a menu without the item, closing it, picking anything
+else on the wheel, or a server or gamemode change drops the rest. Nothing is ever retried or clicked twice.
+
+```json
+{ "label": "Island quests", "icon": "minecraft:writable_book", "command": "/jobs",
+  "thenClick": ["Island Team Quests"] }
+```
+
 A **command bar** has `"bar": true`, no `command` and no `children`; its `arc` holds the commands (see
 [Commands bar](#commands-bar)). A bar whose arc ends up empty is dropped:
 
@@ -862,8 +873,9 @@ On Skyblock the mod keeps a separate tracker, wheel and SVA catalog. Survival's 
   Tasks `/tasks` (Jobs), Shop (arc: Auction house, Cubit shop), Sell all `/sell` (Sell; on Skyblock /sell
   sells everything, there is no hand/all form), Vaults, the [Commands bar](#commands-bar), Worlds (Isles: the
   same Mana worlds with the same places under each, then the `/worlds` menu), Team `/is team` (Party; arc:
-  Island quests, which opens the `/jobs` hub, Prestige, Prestige shop `/prestigeshop`, Challenges, Challenge
+  Island quests, which sends `/jobs` and clicks the hub's "Island Team Quests" button, Prestige, Prestige shop `/prestigeshop`, Challenges, Challenge
   shop), Daily reward `/cow` (arc: Crates; a plain `/cow`, without Survival's badge), Boss event, TPA, More.
+  More › Island › Quests is the same `/jobs` plus that click (`/is quests` is unverified and is retired).
   More › Progress starts with Tasks (Jobs moved out to keep the ring at 8; the hub stays under Team).
   Config version 19 rebuilds an existing Skyblock wheel into this layout: command entries of your own that
   it lacks go under More › Custom (listed in the log), and Survival's TPA friends are copied onto

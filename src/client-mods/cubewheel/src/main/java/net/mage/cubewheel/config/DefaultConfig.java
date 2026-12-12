@@ -213,9 +213,10 @@ public final class DefaultConfig {
 			leaf("All vaults", "minecraft:chest", "/pv")).shownAsArc());
 		w.add(commandsBar());
 		w.add(skyblockWorlds());
-		// Team, in Party's slot. Island Team Quests open from the /jobs hub (an "/is quests" command is unverified).
+		// Team, in Party's slot. Island Team Quests open from the /jobs hub (an "/is quests" command is unverified), so
+		// Island quests sends /jobs and clicks that button.
 		w.add(leaf("Team", "minecraft:player_head", "/is team").withArc(
-			leaf("Island quests", "minecraft:writable_book", "/jobs"),
+			islandQuestsLeaf("Island quests"),
 			leaf("Prestige", "minecraft:nether_star", "/prestige"),
 			prestigeShopLeaf(),
 			leaf("Challenges", "minecraft:target", "/challenges"),
@@ -233,7 +234,7 @@ public final class DefaultConfig {
 				leaf("Homes", "minecraft:red_bed", "/is homes"),
 				leaf("Vault", "minecraft:chest", "/is vault"),
 				leaf("Upgrades", "minecraft:anvil", "/is upgrades"),
-				leaf("Quests", "minecraft:writable_book", "/is quests"),
+				islandQuestsLeaf("Quests"),
 				leaf("Team", "minecraft:player_head", "/is team")),
 			ring("Worlds", "minecraft:filled_map",
 				leaf("Worlds menu", "minecraft:filled_map", "/worlds"),
@@ -271,6 +272,14 @@ public final class DefaultConfig {
 				leaf("Trade", "minecraft:villager_spawn_egg", "/trade")),
 			settingsLeaf()));
 		return w;
+	}
+
+	/**
+	 * Skyblock's Island Team Quests: /jobs, then one click on the hub's "Island Team Quests" button (the hub's items in
+	 * the 2026-11-06 capture: Island Team Quests, Task Board, Prestige, Boss Challenges, Season Challenges, Go Back).
+	 */
+	public static WheelNode islandQuestsLeaf(String label) {
+		return leaf(label, "minecraft:writable_book", "/jobs").thenClicking("Island Team Quests");
 	}
 
 	/** Skyblock's prestige shop (like the challenge shop), beside Prestige. */

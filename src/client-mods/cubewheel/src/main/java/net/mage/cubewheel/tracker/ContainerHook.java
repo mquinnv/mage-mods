@@ -25,8 +25,8 @@ import net.minecraft.world.item.component.ItemLore;
 
 /**
  * Minecraft adapter for the tracker: reads the top-container slots of server GUIs a few ticks after
- * they open (servers fill slots after the screen appears) and once more when they close. Purely
- * passive: never clicks, never sends anything. While a tracker refresh runs, the menus it opens take no
+ * they open (servers fill slots after the screen appears) and once more when they close. Passive (never
+ * sends anything) except for a wheel entry's one armed follow-up click ({@link net.mage.cubewheel.wheel.ThenClick}). While a tracker refresh runs, the menus it opens take no
  * mouse input and no keys but Esc, so nothing can be clicked in a menu the player cannot see.
  */
 public final class ContainerHook {
@@ -57,7 +57,8 @@ public final class ContainerHook {
 			current = session;
 			ScreenEvents.afterTick(screen).register(s -> session.tick());
 			ScreenEvents.remove(screen).register(s -> {
-				session.scan();
+				net.mage.cubewheel.wheel.ThenClick.onClosed(cs); // before the close scan: never click a closing menu
+				session.closeScan();
 				if (current == session) current = null;
 			});
 			ScreenMouseEvents.allowMouseClick(screen).register((s, e) -> !hiddenByRefresh(s));
@@ -101,9 +102,17 @@ public final class ContainerHook {
 			this.screen = screen;
 		}
 
+		/** True during the close scan. */
+		private boolean closing;
+
 		void tick() {
 			ticks++;
 			if (ticks == FIRST_SCAN_TICK || ticks == SECOND_SCAN_TICK) scan();
+		}
+
+		void closeScan() {
+			closing = true;
+			scan();
 		}
 
 		void scan() {
@@ -113,6 +122,9 @@ public final class ContainerHook {
 				String title = screen.getTitle().getString();
 				List<ItemView> items = views(screen);
 				long now = System.currentTimeMillis();
+				// A wheel entry's follow-up click (Island quests: /jobs, then "Island Team Quests"); it only ever acts
+				// on the first menu after the entry was taken, and only while that menu is open.
+				if (!closing) net.mage.cubewheel.wheel.ThenClick.onMenu(screen, items);
 				CaptureLog capture = CubeWheelClient.capture();
 				if (capture != null && capture.enabled() && !items.equals(lastCaptured)) {
 					capture.container(title, items, now);

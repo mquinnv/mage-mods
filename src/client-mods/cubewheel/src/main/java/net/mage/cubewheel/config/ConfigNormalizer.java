@@ -218,10 +218,24 @@ public final class ConfigNormalizer {
 		return out;
 	}
 
+	/** Follow-up clicks: trimmed, blank ones dropped, at most 3; only a command entry keeps them; none -> null. */
+	public static List<String> normalizeThenClick(WheelNode n) {
+		if (n.thenClick == null || n.command == null || n.command.isBlank() || n.isBar() || n.dynamic != null || n.children != null) return null;
+		List<String> out = new ArrayList<>();
+		for (String s : n.thenClick) {
+			if (s != null && !s.isBlank() && out.size() < MAX_THEN_CLICK) out.add(s.trim());
+		}
+		return out.isEmpty() ? null : out;
+	}
+
+	/** Longest follow-up click chain (net.mage.cubewheel.wheel.PendingClick.MAX_STEPS). */
+	public static final int MAX_THEN_CLICK = 3;
+
 	static List<WheelNode> normalizeNodes(List<WheelNode> in) {
 		List<WheelNode> out = new ArrayList<>();
 		for (WheelNode n : in) {
 			if (n == null || n.label == null || n.label.isBlank()) continue;
+			n.thenClick = normalizeThenClick(n);
 			if (n.isBar()) {
 				// A command bar: its arc holds the commands; it has no command, entries inside or outer tiers of its own.
 				n.command = null;

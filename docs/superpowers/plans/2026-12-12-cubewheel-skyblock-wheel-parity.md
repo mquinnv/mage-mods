@@ -94,3 +94,15 @@ overlaps the sidebar's column, it shows only the rows that fit above the sidebar
 vanilla's Gui does (lines incl. title, line height 9, centred at guiHeight/2 with vanilla's offset; width from the
 widest line). No sidebar: unchanged. Pure math in a testable class. Other panels in that column only if trivial.
 
+## 8. Island quests: /jobs, then click "Island Team Quests"
+
+The Skyblock "Island quests" entry (Team arc, and More > Island > Quests) sends `/jobs` and then clicks the hub's
+"Island Team Quests" button once. `WheelNode.thenClick`: a list of up to 3 item names (a single string is also read),
+one click per menu that opens next, a fresh 3 s deadline per step. Matched on the plain item name (formatting and
+trailing whitespace stripped, any case); one normal left click via `handleContainerInput(..., PICKUP)`. Any miss,
+timeout, menu close, other wheel activation or server/gamemode change drops the chain; never retried, never twice.
+Pure logic (`PendingClick`) tested; the glue (`ThenClick`, ContainerHook) thin. Hub items (capture 2026-11-06):
+Island Team Quests, Task Board, Prestige, Boss Challenges, Season Challenges, Go Back. Future use: Survival
+resource-world RTP via /teleporter > "WORLDS" > <resource world> once that sub-menu is captured (not added now).
+Tracker refresh (`skyblockRefreshCommands` "/is quests"): reuse only if trivial.
+
