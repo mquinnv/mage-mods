@@ -6,6 +6,7 @@ import net.mage.cubewheel.ServerGate;
 import net.mage.cubewheel.config.CubeWheelConfig;
 import net.mage.cubewheel.config.WheelNode;
 import net.mage.cubewheel.tracker.ContainerScanner.ItemView;
+import net.mage.cubewheel.tracker.RefreshController;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.ContainerInput;
@@ -13,7 +14,8 @@ import net.minecraft.world.inventory.ContainerInput;
 /**
  * Minecraft glue for {@link PendingClick}: the wheel arms it when an entry with {@code thenClick} sends its command,
  * and the container hook offers it each scan of the menus that open next. Each click is one normal left click on the
- * matching slot (the same packet a mouse click sends).
+ * matching slot (the same packet a mouse click sends). A tracker refresh disarms it when it starts, and it never
+ * clicks in a menu the refresh is hiding.
  */
 public final class ThenClick {
 	private static final PendingClick PENDING = new PendingClick();
@@ -38,6 +40,8 @@ public final class ThenClick {
 	public static void onMenu(AbstractContainerScreen<?> screen, List<ItemView> items) {
 		long now = System.currentTimeMillis();
 		if (!PENDING.waiting()) return;
+		// Never click in a menu a tracker refresh is keeping invisible: the player cannot see what it would do.
+		if (RefreshController.shouldHide(screen)) return;
 		int slot = PENDING.onMenu(screen, items, now, context());
 		if (slot < 0) return;
 		Minecraft mc = Minecraft.getInstance();

@@ -294,7 +294,8 @@ A leaf (or arc entry) may also have **`thenClick`**: up to 3 item names to click
 opens after its command (a single string is read as one step). Each click is one normal left click on the item
 whose name matches (formatting and surrounding spaces ignored, any case), and happens only right after you pick
 that entry: each step waits at most 3 s for its menu, and a menu without the item, closing it, picking anything
-else on the wheel, or a server or gamemode change drops the rest. Nothing is ever retried or clicked twice.
+else on the wheel, a tracker refresh starting, or a server or gamemode change drops the rest. It never clicks in a
+menu a tracker refresh is hiding. Nothing is ever retried or clicked twice.
 
 ```json
 { "label": "Island quests", "icon": "minecraft:writable_book", "command": "/jobs",

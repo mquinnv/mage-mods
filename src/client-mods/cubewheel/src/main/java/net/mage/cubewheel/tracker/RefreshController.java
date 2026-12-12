@@ -5,6 +5,7 @@ import net.mage.cubewheel.CubeWheelClient;
 import net.mage.cubewheel.ServerGate;
 import net.mage.cubewheel.config.CubeWheelConfig;
 import net.mage.cubewheel.sidebar.Gamemode;
+import net.mage.cubewheel.wheel.ThenClick;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -116,6 +117,8 @@ public final class RefreshController {
 			case NO_COMMANDS -> report(mc, fromPicker, "refresh skipped: no refresh commands for " + mode.displayName()
 					+ " (fill tracker." + mode.id() + "RefreshCommands)");
 			case STARTED -> {
+				// The run opens menus of its own: a follow-up click still waiting from the wheel must never land in one.
+				ThenClick.disarm();
 				runMode = mode;
 				seenThisRun.clear();
 				inputSampled = false;
