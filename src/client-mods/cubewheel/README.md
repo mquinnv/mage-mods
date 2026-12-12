@@ -996,6 +996,12 @@ Each line is JSON with a kind:
 - `actionbar`: action-bar text, when it changes.
 - `bossbars`: boss bar names and progress, when they change.
 - `sidebar`: the scoreboard sidebar title and lines as drawn, when they change.
+- `suggestions`: the server's reply to a tab-complete: `input` (the text being completed, matched by the request
+  `id`; absent if unknown), `start`, `length` and every suggestion as `{text, tooltip}`, untruncated (`count`).
+  Type `/warp ` and press Tab to capture the server's whole warp list.
+- `commands_tree`: the command tree the server sends on join and on a server switch: `host`, `gamemode` (as known
+  then; it may still be the previous one), `literals` (each root command's direct sub-commands), `args` (its direct
+  arguments and their suggestion provider) and `ask_server` (root commands whose arguments the server completes).
 - `world`: the world local counting resolved (dimension, sidebar lines, tokens, special), when it changes.
 - `local`: a counted signal (`break`, `kill`, `fish`, `shear`, `area` for a block the server broke in an
   area window, or `reject` for a break the server undid) with

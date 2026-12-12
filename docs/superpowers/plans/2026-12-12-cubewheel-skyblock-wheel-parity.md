@@ -106,3 +106,12 @@ Island Team Quests, Task Board, Prestige, Boss Challenges, Season Challenges, Go
 resource-world RTP via /teleporter > "WORLDS" > <resource world> once that sub-menu is captured (not added now).
 Tracker refresh (`skyblockRefreshCommands` "/is quests"): reuse only if trivial.
 
+## 9. Capture command completions (harvest the /warp lists)
+
+With capture on: (a) every ClientboundCommandSuggestionsPacket is logged as `{kind: "suggestions", input, start,
+length, items: [{text, tooltip}]}`, the input correlated through the request id of the client's
+ServerboundCommandSuggestionPacket, full list; (b) every ClientboundCommandsPacket as one `{kind: "commands_tree",
+gamemode, literals: {"warp": [child literals], ...}}` with whether arguments use ask_server suggestions. Mixins on
+ClientPacketListener / ClientSuggestionProvider, pure formatting tested. Nothing when capture is off. README capture
+section. Note: More is to be removed from both wheels in a later release once the /warp lists are in; keep it in v19.
+
