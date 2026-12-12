@@ -15,7 +15,7 @@
 #      us-east-1, 7-day lifecycle expiry) and a 15-minute presigned URL is minted.
 #   2. An SSM RunPowerShellScript command is sent to Liz's Windows 11 PC, which
 #      is an SSM managed instance (mi-0b2dece1d30b6e5db) in the AMERIGLIDE AWS
-#      account (profile "ag-aws"). SSM runs the script as SYSTEM. The script
+#      account (profile "ag-aws-admin"). SSM runs the script as SYSTEM. The script
 #      downloads the jar from the presigned URL into C:\ProgramData\cubewheel-stage,
 #      verifies its SHA-256, copies it into her Prism instance's mods folder, and
 #      deletes every other cubewheel-*.jar there so only one version is loaded.
@@ -23,7 +23,7 @@
 #      verifies the "installed=<jar> sha=<hash>" line matches the local hash.
 #
 # Two profiles because the two sides live in different AWS accounts: the SSM
-# agent on her PC is registered with AmeriGlide (ag-aws), while the transfer
+# agent on her PC is registered with AmeriGlide (ag-aws-admin), while the transfer
 # bucket is Michael's own (mage-server). SSM has no file-transfer primitive of
 # its own; the previous route base64-chunked the jar through many RunPowerShell
 # commands and took 5-10 minutes per install. This route takes seconds.
@@ -64,7 +64,7 @@ PRESIGN_SECONDS=900
 # kept here, not in the mod, so the published mod carries nothing about her
 # machines. Her Prism keeps this pack's mods under .minecraft on siegfried and
 # minecraft on sugar-tits (different Prism versions imported the pack).
-SSM_PROFILE="ag-aws"
+SSM_PROFILE="${CUBEWHEEL_SSM_PROFILE:-ag-aws-admin}"  # ag-aws was rotated out 2026-12-12
 SSM_REGION="us-east-1"
 POLL_SECONDS=3
 POLL_MAX_SECONDS=300
