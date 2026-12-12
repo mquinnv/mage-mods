@@ -131,14 +131,14 @@ public final class LiveWatcher {
 	}
 
 	/**
-	 * The "Accept teleport request" key: sends /tpaccept when the pending request is a friend's (a name the current
+	 * The "Accept teleport request" key: sends /tpaccept &lt;name&gt; when the pending request is a friend's (a name the current
 	 * wheel's TPA slice sends /tpa to); otherwise only says so.
 	 */
 	public static void acceptFriend(Minecraft mc) {
 		CubeWheelConfig cfg = CubeWheelClient.config().current();
 		String who = tpa.pending(System.currentTimeMillis());
 		if (TpaFriends.isFriend(who, TpaFriends.of(cfg.wheelFor(ServerGate.gamemode(cfg))))) {
-			net.mage.cubewheel.CommandSender.send("/tpaccept");
+			net.mage.cubewheel.CommandSender.send(TpaSlice.accept(who));
 		} else if (mc.player != null) {
 			mc.player.sendOverlayMessage(Component.literal("No teleport request from a friend")
 					.withStyle(net.minecraft.ChatFormatting.GRAY));

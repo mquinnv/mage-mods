@@ -6,7 +6,7 @@ import net.mage.cubewheel.wheel.SliceViews;
 
 /**
  * The "TPA" slice: while someone's teleport request is pending it reads "Accept VetaPhoenix79" (green) and sends
- * /tpaccept; otherwise it is an inert "TPA" whose arc holds /tpa entries for friends. Requests are read from
+ * "/tpaccept VetaPhoenix79"; otherwise it is an inert "TPA" whose arc holds /tpa entries for friends. Requests are read from
  * ManaCube's (EssentialsX) chat lines and end when accepted, denied, timed out or past their timeout. Nothing is
  * ever sent automatically. Pure: no Minecraft/Fabric imports.
  */
@@ -16,9 +16,15 @@ public final class TpaSlice {
 	public static final long DEFAULT_TIMEOUT_MS = 120_000;
 
 	private static final Pattern FORMATTING = Pattern.compile("§.");
-	/** "VetaPhoenix79 has requested to teleport to you." / "… has requested that you teleport to them." */
+	/**
+	 * "VetaPhoenix79 has requested to teleport to you." / "… has requested that you teleport to them." ManaCube sends
+	 * it bare (captures 2026-10/12: the name in aqua, the rest orange, no prefix). A plain tag such as "[Teleport]" is
+	 * still allowed in front, but never a private-message or chat prefix ("[Stranger -> me]", "[x » y]", "Bob:"),
+	 * which anyone could use to forge a request from a friend. The name must be a Minecraft name (letters, digits,
+	 * underscore; a leading "." or "*" for Bedrock players), so it is safe to send back as /tpaccept's argument.
+	 */
 	private static final Pattern REQUEST = Pattern.compile(
-			"^\\s*(?:\\[[^]]*]\\s*)*(\\S+) has requested (?:to teleport to you|that you teleport to them)\\.?\\s*$",
+			"^\\s*(?:\\[(?:(?!->)[^\\]»:→])*]\\s*)*([.*]?\\w{1,16}) has requested (?:to teleport to you|that you teleport to them)\\.?\\s*$",
 			Pattern.CASE_INSENSITIVE);
 	private static final Pattern TIMEOUT = Pattern.compile("(?i)this request will time ?out after\\s*(\\d+)\\s*seconds?");
 	/** The pending request is over: accepted, denied or timed out (EssentialsX wording). */
@@ -63,10 +69,18 @@ public final class TpaSlice {
 		return from;
 	}
 
+	/**
+	 * The command that accepts {@code who}'s request and nobody else's: a bare /tpaccept takes whichever request
+	 * EssentialsX has last, which need not be the one this slice read.
+	 */
+	public static String accept(String who) {
+		return "/tpaccept " + who;
+	}
+
 	/** The slice right now. */
 	public SliceViews.View view(long now) {
 		String who = pending(now);
 		if (who == null) return new SliceViews.View(IDLE, null, null, true);
-		return new SliceViews.View("Accept " + who, SliceViews.GREEN, "/tpaccept", false);
+		return new SliceViews.View("Accept " + who, SliceViews.GREEN, accept(who), false);
 	}
 }

@@ -101,13 +101,16 @@ may change a slice's label, colour and command; the wheel asks them every frame.
 
 ### Teleport requests
 
-The TPA slice reads `Accept <name>` (green, sends `/tpaccept`) while someone's teleport request is pending, on
+The TPA slice reads `Accept <name>` (green, sends `/tpaccept <name>`) while someone's teleport request is pending, on
 Survival and Skyblock; its arc holds `/tpa <name>` entries for your friends. Those names (any case) are also who
-the **Accept teleport request** key accepts: pressing it sends `/tpaccept` only while a friend's request is
+the **Accept teleport request** key accepts: pressing it sends `/tpaccept <name>` only while a friend's request is
 pending, otherwise it just says "No teleport request from a friend". When a friend's request arrives, the progress
 popup shows it in green: `VetaPhoenix79 wants to teleport · press [K]` (or `· bind Accept teleport request` while
 the key is unbound; nothing while `toast.enabled` is off). Other players' requests get no popup and the key ignores
 them; the slice still accepts them on a click. Nothing is ever sent without a key press or click.
+Only ManaCube's own request line counts (`<name> has requested ...`, at most behind a plain `[tag]`): a
+private message or chat line dressed up as one (`[Stranger -> me] VetaPhoenix79 has requested ...`) is ignored, and
+the accept always names the player, so it can never take somebody else's request.
 
 ### Daily reward badge
 
