@@ -53,7 +53,8 @@ Any key or mouse button can be used for the wheel. Each press does its action on
 - Hold the wheel key. Move the mouse towards a slice to highlight it.
 - Release the key or left-click to activate: a command slice sends its command and closes; a ring
   slice opens that ring (the wheel stays open, even if you already released the key).
-- Right-click or click the centre to go back one level (at the root, closes). Esc closes.
+- Right-click or click the centre to go back one level. On the top level, clicking the centre dot opens CubeWheel's
+  settings (the hub says `settings` while the pointer is on it) and right-click closes. Esc closes.
 - Releasing in the centre dead zone closes without sending anything.
 - Clicking any mouse button ends "hold" mode, so releasing the key afterwards does nothing.
 - A ring with more entries than `listThreshold` (default 8) opens as a scrolling list instead: type

@@ -416,6 +416,10 @@ public final class RadialScreen extends Screen {
 		if (path.size() > 1) {
 			g.centeredText(font, "◀ back", cx, line, GREY);
 			line += font.lineHeight + 2;
+		} else if (hovered < 0 && hoveredArc < 0 && hoveredSub < 0) {
+			// On the top level's hub: a click there opens CubeWheel's settings.
+			g.centeredText(font, "settings", cx, line, GREY);
+			line += font.lineHeight + 2;
 		}
 		if (entries.isEmpty()) g.centeredText(font, "(empty)", cx, line, GREY);
 	}
@@ -478,7 +482,11 @@ public final class RadialScreen extends Screen {
 							: isShiftDown() ? outerCount(node) : distanceTier(slice, Math.hypot(dx, dy));
 					activate(atTier(node, tier));
 				}
-				else if (Math.hypot(dx, dy) < dead) back();
+				else if (Math.hypot(dx, dy) < dead) {
+					// The centre dot: on the top level it opens CubeWheel's settings; on a sub-ring it goes back.
+					if (path.size() <= 1) openSettings();
+					else back();
+				}
 				return true;
 			}
 			if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
@@ -564,6 +572,13 @@ public final class RadialScreen extends Screen {
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
 		if (bound.getType() != InputConstants.Type.KEYSYM || bound.getValue() < 0) return false;
 		return InputConstants.isKeyDown(mc.getWindow(), bound.getValue());
+	}
+
+	/** The top level's centre dot was clicked: closes the wheel and opens CubeWheel's settings. */
+	private void openSettings() {
+		ThenClick.disarm();
+		onClose();
+		net.mage.cubewheel.ClientActions.run(net.mage.cubewheel.ClientActions.PREFIX + "settings");
 	}
 
 	/** Up one level (re-resolving that ring from the cache; never sends); at the root, closes. */
