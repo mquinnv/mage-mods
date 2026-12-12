@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
 class WheelEditsTest {
 	private static final Gson GSON = new Gson();
 
-	// Top level of DefaultConfig.wheel(): 0 Sushi (arc), 1 Homes (live ring), 2 Teleporter (arc), 3 Jobs, 4 Shop (arc),
+	// The editor's fixture is the frozen version 19 Survival wheel (V19Defaults), whose More ring gives it every kind of
+	// node. Top level: 0 Sushi (arc), 1 Homes (live ring), 2 Teleporter (arc), 3 Jobs, 4 Shop (arc),
 	// 5 Sell (arc), 6 Vaults (live ring + extras), 7 Fly, 8 Isles (arc), 9 Party quests, 10 Daily reward,
 	// 11 Boss (live slice), 12 TPA (live slice), 13 More (ring).
 	private static final Path SUSHI = Path.top(0);
@@ -26,7 +27,7 @@ class WheelEditsTest {
 	private static final Path BOSS = Path.top(11);
 	private static final Path MORE = Path.top(13);
 
-	private static List<WheelNode> wheel() { return DefaultConfig.wheel(); }
+	private static List<WheelNode> wheel() { return net.mage.cubewheel.config.V19Defaults.survival(); }
 
 	private static String dump(List<WheelNode> w) { return GSON.toJson(w); }
 

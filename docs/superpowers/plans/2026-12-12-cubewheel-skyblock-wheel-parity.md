@@ -123,3 +123,31 @@ otherwise a grey "No teleport request from a friend". A friend's new request sho
 "VetaPhoenix79 wants to teleport · press [key]" ("· bind Accept teleport request" when unbound); non-friends get
 none. Survival and Skyblock. Pure logic (`TpaFriends`) tested; README TPA section and keybinds.
 
+
+## 11. beta.109 / config v20: selector steps, nested arcs, new layouts, no More
+
+Michael approved this layout (2026-12-12). Separate commits.
+
+- **Selector steps.** A thenClick step `ITEM=Option` (e.g. `WORLDS=Resource World Nether`) reads that item's
+  `◎` lore lines (selected = not `§7`-greyed), left-clicks it when the option is already selected, otherwise
+  right-clicks (button 1, PICKUP) and waits up to 3 s for the change (in place or a reopened menu), re-reading.
+  At most (options) right clicks plus one left click; aborts on an unknown target, an unreadable selector, a
+  timeout, a menu change, a close or another activation. Pure `Selector` + `PendingClick`, tested against the
+  captured WORLDS and BOSS WARPS lore. Follow-ups are driven every tick from ContainerHook, not only at its scans.
+- **Nested arcs.** An arc entry may have an arc of its own (one more level, plain commands only); normaliser and
+  editor check agree. Used by Skyblock's Templates.
+- **Settings.** The top ring's centre dot opens the settings; the Settings leaf goes.
+- **Layouts.** Both wheels: 14 slices, same kinds in the same slots, no More. Survival: Sushi, Homes, Teleporter
+  (Back, Spawn, worlds via WORLDS=, Mana Pond, PvP, Tutorial), Jobs, Shop, Sell, Vaults, Commands, Isles,
+  Party, Daily reward, Boss event, TPA, Bosses. Skyblock: Hell (island warps), Island, Spawn, Tasks, Shop, Sell
+  all, Vaults, Commands, Worlds (Skyblock's own places), Team (with Templates), Daily reward, Boss event, TPA,
+  Bosses. Every /warp is spelt as the captured /warp tab list (2026-12-12; Survival 57, Skyblock 55), tested
+  (`WarpNamesTest`). Survival has no Lava Beast warp: /teleporter + `BOSS WARPS=Lava Beast Lair`.
+  `events.bossWarps` unchanged.
+- **Migration v20.** Both wheels are rebuilt from the new defaults (`WheelUpgrade.rebuild`): TPA friends, the
+  Commands bar's arc and pinned homes carried over; leaves known to neither the new nor the frozen v19 defaults
+  (`V19Defaults`, by entryKey) go to a top-level Custom ring, only when non-empty. Michael's live file (v19
+  defaults + VetaPhoenix79) ends exactly at the new defaults + friend, no Custom (tested, and written back once).
+  Older steps target `V19Defaults`, so their tests run through a version-19 store.
+- **Not verifiable from the captures:** `/is` subcommands (`/is warps`, `/is upgrades`, `/is warp <x>`): the
+  command trees carry no sub-literals. Sushi's `/warp crops`/`spawners` are player warps (not in the list).

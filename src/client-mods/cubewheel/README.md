@@ -64,25 +64,45 @@ Any key or mouse button can be used for the wheel. Each press does its action on
 
 ### Default layout
 
-Top level, in fan order (slice 0 at the top, then clockwise), each with the entries that fan out in its arc
-while it is hovered: Sushi `/warp crops` (Spawners `/warp spawners`), Homes (live, the cached homes), Teleporter
-`/teleporter` (Back), Jobs `/jobs`, Shop `/shop` (Kilton, Auction house), Sell `/sell` (hand, all), Vaults (live:
-PV 1..N, Party vault, All vaults), the Commands bar (see [Commands bar](#commands-bar): Heal `/heal`, Fly `/fly`,
-shown as `Fly: on`/`off`, Feed `/feed`, Craft `/craft`; the heal cooldown shows in the Cooldowns panel, see
-[Command cooldowns](#command-cooldowns)), Isles `/isles` (the six Mana worlds), Party
-quests `/pquests` (Prestige, Challenges), Daily reward `/cow` (Crates; live badge, see
-[Daily reward badge](#daily-reward-badge)), Boss event (live, see [Boss event slice](#boss-event-slice)), TPA
-(live, see [Live slices](#live-slices)) and More. More holds Shops (Alchemist, Enchanter, Shop, Auction house,
-Forge, Fish shop), Warps (Server warps: Pond, Crates, Enchanter, Kilton, Leaderboard, PvP, 1v1; Bosses: Boss
-arena, `/bosses`), Party (menu, home, warps, claim, map, vault), Ender chest and Settings.
-Every ring below the top level has at most 8 entries, so none of them turns into a list. All of it is
-editable, see below.
+Fourteen slices, in fan order (slice 0 at the top, then clockwise), each with the entries that fan out in its arc
+while it is hovered. There is no More ring: the top ring's centre dot opens the settings. Warps are spelt as the
+server lists them (`/warp` tab completion); the server does not mind the case.
 
-**Upgrading from an older version** (`configVersion` below 3): on the first load your `wheel` is replaced
-with this layout once. Any command entry you had added yourself (a command the new layout does not have
-anywhere) is kept under **More › Custom** (split into "Custom 1", "Custom 2", ... beyond 8); rings you made
-are flattened to their entries. The log, and the reload key's chat lines, list what was moved. Everything
-outside `wheel` is kept as it was.
+0. Sushi `/warp crops` (Spawners `/warp spawners`; player Sushi's warps).
+1. Homes (live: the cached homes).
+2. Teleporter `/teleporter` (Back, Spawn, Overworld, The End, Resource World, Resource Nether, Mana Pond
+   `/warp Pond`, PvP, Tutorial). The worlds are picks on /teleporter's WORLDS selector: each opens the menu
+   (Overworld through `/rtp`, which opens the same menu) and turns the selector to that world, see
+   [`thenClick`](#configuration) selector steps.
+3. Jobs `/jobs` (Tasks `/tasks`).
+4. Shop `/shop` (Kilton, Auction house, Market `/warp Market`, Enchanter, Alchemist, Forge, Fish shop `/fish`,
+   Star shop `/starshop`, Tinkerer `/tinkerer`).
+5. Sell `/sell` (hand, all).
+6. Vaults (live: PV 1..N, then Party vault, All vaults `/pv`, Ender chest `/ec`).
+7. The Commands bar (see [Commands bar](#commands-bar): Heal `/heal`, Fly `/fly`, shown as `Fly: on`/`off`, Feed
+   `/feed`, Craft `/craft`; the heal cooldown shows in the Cooldowns panel, see [Command cooldowns](#command-cooldowns)).
+8. Isles (a ring of the six Mana worlds, each with the places under it: Mana Golem and Great Wolf under Wolfhaven;
+   Outside, Volcano Golem, Volcano rail `/warp Volcano` and Tangle dungeon under Tangleroot; Sandara Pond; the
+   Cursed Witch under Morend; then the `/isles` menu).
+9. Party `/party` (Party quests, Prestige, Prestige shop `/prestigeshop`, Challenges, Challenge shop
+   `/challengeshop`, Party home, Party warps, Claim, Map).
+10. Daily reward `/cow` (Crates; live badge, see [Daily reward badge](#daily-reward-badge)).
+11. Boss event (live, see [Boss event slice](#boss-event-slice)).
+12. TPA (live, see [Teleport requests](#teleport-requests)).
+13. Bosses `/warp Boss` (Cursed Witch, Great Wolf, Mana Golem, Volcano Golem, Lava Beast, Kilton Sr
+    `/warp KiltonBoss`, Shadow Sorcerer, Dragon, Dungeons). Survival has no Lava Beast warp: that entry opens
+    /teleporter and picks "Lava Beast Lair" on its BOSS WARPS selector.
+
+Every ring below the top level has at most 8 entries, so none of them turns into a list. All of it is editable,
+see below. Skyblock's wheel has the same kind of thing in each slot, see [Skyblock](#skyblock).
+
+**Upgrading**: config version 20 replaces both wheels with these layouts once. Your TPA friends, the Commands bar's
+arc and pinned homes stay where they were; any other command entry of yours (one neither the new layout nor the
+version 19 one has, compared by command and follow-up clicks) goes to a **Custom** ring at the end of the top level
+(split into "Custom 1", "Custom 2", ... beyond 8), which is only there when something went into it. The log, and the
+reload key's chat lines, list what was moved. Everything outside the wheels is kept as it was. (Older upgrades, from
+version 3 on, first bring a file up to the version 19 layout, More › Custom included, and version 20 then takes it
+from there.)
 
 ### Commands bar
 
@@ -917,19 +937,24 @@ On Skyblock the mod keeps a separate tracker, wheel and SVA catalog. Survival's 
   `/challenges`. A run stops if the gamemode changes.
 - **Wheel**: `wheelSkyblock` is a separate wheel used on Skyblock. The wheel editor and "reset wheel"
   act on the current gamemode's wheel. It mirrors Survival's slot for slot, so the same direction does the
-  same sort of thing on both (Survival's slot in brackets): Island `/is go` (Sushi; arc: Island menu `/is`,
-  Island vault), Island home `/is home` (Homes; arc: Island homes), Spawn `/spawn` (Teleporter; arc: Back),
-  Tasks `/tasks` (Jobs), Shop (arc: Auction house, Cubit shop), Sell all `/sell` (Sell; on Skyblock /sell
-  sells everything, there is no hand/all form), Vaults, the [Commands bar](#commands-bar), Worlds (Isles: the
-  same Mana worlds with the same places under each, then the `/worlds` menu), Team `/is team` (Party; arc:
-  Island quests, which sends `/jobs` and clicks the hub's "Island Team Quests" button, Prestige, Prestige shop `/prestigeshop`, Challenges, Challenge
-  shop), Daily reward `/cow` (arc: Crates; a plain `/cow`, without Survival's badge), Boss event, TPA, More.
-  More › Island › Quests is the same `/jobs` plus that click (`/is quests` is unverified and is retired).
-  More › Progress starts with Tasks (Jobs moved out to keep the ring at 8; the hub stays under Team).
-  Config version 19 rebuilds an existing Skyblock wheel into this layout: command entries of your own that
-  it lacks go under More › Custom (listed in the log), and Survival's TPA friends are copied onto
-  Skyblock's TPA slice if it has none. The /heal cooldown countdown is still Survival-only (command
-  cooldowns are not kept per gamemode).
+  same sort of thing on both (Survival's slot in brackets):
+  Hell `/is warp Hell` (Sushi; arc: the Hell island's warps Hellshop, hellcubit, sedona, Spider, MobGrinder,
+  Spawner, HeadFarm, Casino, each `/is warp <name>`), Island `/is go` (Homes; arc: Island home, Island homes,
+  Island menu `/is`, Island vault, Upgrades, Island warps `/is warps`), Spawn `/spawn` (Teleporter; arc: Back,
+  Mana Pond `/warp Fishing`, which is the regular pond (`/warp Pond` goes to Sandara's), PvP `/warp PVP`,
+  Leaderboard, Tutorial), Tasks `/tasks` (Jobs), Shop (arc: Auction house, Cubit shop, Markets `/warp Markets`,
+  Enchanter, Forge, Adamant forge `/warp AdamantForge`, Kilton), Sell all `/sell` (Sell; on Skyblock /sell sells
+  everything, there is no hand/all form), Vaults (PV 1..N, All vaults, Island vault, Ender chest), the
+  [Commands bar](#commands-bar), Worlds (Isles: the same Mana worlds, with Skyblock's own places: Mana Golem and
+  Great Wolf; Volcano rail, Lava Beast `/warp LavaBeast` and Tangle dungeon; Sandara pond and Desert dungeon;
+  Frozen dungeon; Cursed Witch; then the `/worlds` menu. Skyblock has no TanglerootOutside or VolcanoGolem
+  warp), Team `/is team` (Party; arc: Island quests, which sends `/quests` and clicks the hub's "Island Team
+  Quests" button, Prestige, Prestige shop, Challenges, Challenge shop, and Templates `/warp Island-Classic`, whose
+  own arc fans out Classic, Aztec, Moon, Oasis and OldSchool), Daily reward `/cow` (arc: Crates; a plain `/cow`,
+  without Survival's badge), Boss event, TPA, Bosses `/warp Boss` (Cursed Witch, Great Wolf, Mana Golem, Kilton
+  Sr, Shadow Sorcerer, Dragon, Lava Beast). Config version 20 rebuilds it as described under
+  [Default layout](#default-layout). The /heal cooldown countdown is still Survival-only (command cooldowns are
+  not kept per gamemode).
 - **TPA**: teleport requests are read on Skyblock too, so its TPA slice reads `Accept <name>` the same way.
 - **Bosses**: Skyblock announces bosses exactly like Survival ("A BOSS SPAWNED / Boss Sahuagin /
   Location: Boss Arena", "A MINI BOSS SPAWNED / Boss Cursed Witch / Location: Morend"), so the Boss

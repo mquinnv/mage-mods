@@ -30,8 +30,20 @@ public final class ConfigStore {
 	private boolean lastLoadOk = true;
 	private List<String> warnings = List.of();
 
+	/** The config version loading upgrades to: the current one, except in tests of the earlier upgrades. */
+	private final int target;
+
 	public ConfigStore(Path file) {
+		this(file, DefaultConfig.CONFIG_VERSION);
+	}
+
+	/**
+	 * Tests only: a store whose loads upgrade only as far as {@code target}, so an upgrade step can be checked
+	 * without the later ones (version 20 replaces both wheels) building on top of it.
+	 */
+	ConfigStore(Path file, int target) {
 		this.file = file;
+		this.target = target;
 	}
 
 	public CubeWheelConfig current() {
@@ -81,7 +93,7 @@ public final class ConfigStore {
 		}
 		if (parsed == null) parsed = DefaultConfig.create();
 		List<String> problems = new ArrayList<>();
-		boolean migrated = migrate(parsed, problems);
+		boolean migrated = migrate(parsed, problems, target);
 		ConfigNormalizer.normalize(parsed, problems);
 		warnings = List.copyOf(problems);
 		current = parsed;
@@ -117,10 +129,13 @@ public final class ConfigStore {
 	 * subtitles); a file with no section gets both on, filled by {@link ConfigNormalizer}, so nothing to migrate.
 	 * Version 19: Survival's Heal slice becomes the Commands bar ({@link WheelUpgrade#commandsBar}), and Skyblock's wheel
 	 * is rebuilt in Survival's slot order with your own entries under More › Custom and Survival's TPA friends copied
-	 * onto its TPA slice ({@link WheelUpgrade#skyblockParity}).
+	 * onto its TPA slice ({@link WheelUpgrade#skyblockParity}). Version 20: both wheels become the new fourteen-slice
+	 * layouts with no More ring ({@link WheelUpgrade#rebuild}); the upgrades before it build on the frozen version 19
+	 * defaults ({@link V19Defaults}).
 	 */
-	private static boolean migrate(CubeWheelConfig c, List<String> notes) {
-		if (c.configVersion >= DefaultConfig.CONFIG_VERSION) return false;
+	private static boolean migrate(CubeWheelConfig c, List<String> notes, int target) {
+		if (c.configVersion >= target) return false;
+		boolean hadSkyblock = c.wheelSkyblock != null;
 		if (c.configVersion < 2 && c.tracker != null && (c.tracker.hudMaxLines == 6 || c.tracker.hudMaxLines == 8)) {
 			c.tracker.hudMaxLines = DefaultConfig.HUD_MAX_LINES;
 		}
@@ -204,8 +219,34 @@ public final class ConfigStore {
 										+ String.join(", ", r.moved())));
 			}
 		}
-		c.configVersion = DefaultConfig.CONFIG_VERSION;
+		if (c.configVersion < 20 && target >= 20) {
+			// Both wheels become the version 20 layouts (fourteen slices each, no More ring; the top ring's centre dot
+			// opens the settings), keeping your TPA friends, the Commands bar's arc, pinned homes and your own entries.
+			if (c.wheel != null) {
+				WheelUpgrade.Result r = WheelUpgrade.rebuild(ConfigNormalizer.normalizeNodes(c.wheel), DefaultConfig.wheel(),
+						V19Defaults.survival());
+				c.wheel = r.wheel();
+				notes.add("wheel: new layout (Teleporter with the worlds, Bosses, more shops; no More ring, the centre dot"
+						+ " opens the settings)" + custom(r));
+			}
+			if (hadSkyblock && c.wheelSkyblock != null) {
+				WheelUpgrade.Result r = WheelUpgrade.rebuild(ConfigNormalizer.normalizeNodes(c.wheelSkyblock),
+						DefaultConfig.skyblockWheel(), V19Defaults.skyblock());
+				c.wheelSkyblock = r.wheel();
+				notes.add("Skyblock wheel: new layout (Hell island warps, Spawn's warps, Worlds with Skyblock's own places,"
+						+ " Templates, Bosses; no More ring)" + custom(r));
+			} else {
+				// A file from before Skyblock had its own wheel: the new default, with Survival's TPA friends.
+				c.wheelSkyblock = DefaultConfig.skyblockWheel();
+				if (c.wheel != null) WheelUpgrade.copyTpaFriends(c.wheel, c.wheelSkyblock);
+			}
+		}
+		c.configVersion = target;
 		return true;
+	}
+
+	private static String custom(WheelUpgrade.Result r) {
+		return r.moved().isEmpty() ? "" : "; your entries were moved to " + WheelUpgrade.CUSTOM + ": " + String.join(", ", r.moved());
 	}
 
 	/** {@code rules} with the default rule for {@code key} put first, unless the file already has that key. */
@@ -226,11 +267,11 @@ public final class ConfigStore {
 		}
 		for (WheelNode n : wheel) {
 			if (n != null && DefaultConfig.MORE.equals(n.label) && n.children != null && n.dynamic == null && n.children.size() < 8) {
-				n.children.add(DefaultConfig.settingsLeaf());
+				n.children.add(V19Defaults.settingsLeaf());
 				return true;
 			}
 		}
-		wheel.add(DefaultConfig.settingsLeaf());
+		wheel.add(V19Defaults.settingsLeaf());
 		return true;
 	}
 

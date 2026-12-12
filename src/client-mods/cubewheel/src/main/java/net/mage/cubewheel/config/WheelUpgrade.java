@@ -41,7 +41,7 @@ public final class WheelUpgrade {
 	static final Set<String> RETIRED_SKYBLOCK = Set.of("/warp tangleroots", "/is quests", "Jobs\t/jobs");
 
 	public static Result upgrade(List<WheelNode> old) {
-		return upgrade(old, DefaultConfig.wheel(), RETIRED);
+		return upgrade(old, V19Defaults.survival(), RETIRED);
 	}
 
 	/**
@@ -119,7 +119,7 @@ public final class WheelUpgrade {
 
 	/**
 	 * The version 10 upgrade (2026-10-08): an Isles slice that is a command leaf (the /isles menu, with the isle warps
-	 * as its arc) becomes {@link DefaultConfig#isles()}, a ring of the isles each with the places under it. Isle
+	 * as its arc) becomes {@link V19Defaults#isles()}, a ring of the isles each with the places under it. Isle
 	 * warps you added to the old arc that the ring lacks are kept, appended to the ring. Returns true if anything
 	 * changed.
 	 */
@@ -134,7 +134,7 @@ public final class WheelUpgrade {
 				WheelNode n = list.get(i);
 				// A bare /isles leaf (no arc) is left alone: the arc was removed on purpose, and the ring holds one itself.
 				if (n == null || n.command == null || !key(n.command).equals("isles") || n.arc == null || n.arc.isEmpty()) continue;
-				WheelNode ring = DefaultConfig.isles();
+				WheelNode ring = V19Defaults.isles();
 				Set<String> known = new HashSet<>();
 				for (WheelNode k : walk(List.of(ring))) if (k.command != null) known.add(key(k.command));
 				if (n.arc != null) {
@@ -152,14 +152,14 @@ public final class WheelUpgrade {
 
 	/**
 	 * Version 11 (2026-10-08, "we need at least the pond on sandara"): every isle in an Isles ring gains the places
-	 * {@link DefaultConfig#isles()} lists under that isle (matched by the isle's warp) that its arc lacks (matched by
+	 * {@link V19Defaults#isles()} lists under that isle (matched by the isle's warp) that its arc lacks (matched by
 	 * command), appended; places of your own and your order are kept. Returns true if anything changed.
 	 */
 	public static boolean isleArcs(List<WheelNode> wheel) {
 		if (wheel == null) return false;
 		boolean changed = false;
 		Map<String, WheelNode> defaults = new LinkedHashMap<>();
-		for (WheelNode d : DefaultConfig.isles().children) if (d.command != null) defaults.put(key(d.command), d);
+		for (WheelNode d : V19Defaults.isles().children) if (d.command != null) defaults.put(key(d.command), d);
 		for (WheelNode ring : walk(wheel)) {
 			if (ring.children == null || ring.dynamic != null || !"Isles".equalsIgnoreCase(ring.label == null ? "" : ring.label)) continue;
 			for (WheelNode isle : ring.children) {
@@ -365,9 +365,70 @@ public final class WheelUpgrade {
 	 * version 3. The Skyblock TPA slice takes the friends in Survival's TPA arc when it has none of its own.
 	 */
 	public static Result skyblockParity(List<WheelNode> old, List<WheelNode> survival) {
-		Result r = upgrade(old, DefaultConfig.skyblockWheel(), RETIRED_SKYBLOCK);
+		Result r = upgrade(old, V19Defaults.skyblock(), RETIRED_SKYBLOCK);
 		copyTpaFriends(survival, r.wheel());
 		return r;
+	}
+
+	/**
+	 * The version 20 rebuild of one wheel: {@code fresh} (the new default) with what is yours carried over from
+	 * {@code old}. Your TPA friends (the TPA slice's arc), the Commands bar's arc and your pinned homes stay where they
+	 * were. Every other command leaf of yours, one the new defaults and the version 19 ones ({@code previous}) do not
+	 * have (compared by command and follow-up clicks, {@link #entryKey}), goes to a top-level "Custom" ring at the end
+	 * (split into rings of eight), which is there only when something went into it. {@code old} null: just
+	 * {@code fresh}.
+	 */
+	public static Result rebuild(List<WheelNode> old, List<WheelNode> fresh, List<WheelNode> previous) {
+		if (old == null) return new Result(fresh, List.of());
+		java.util.Set<WheelNode> carried = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+		com.google.gson.Gson gson = new com.google.gson.Gson();
+		WheelNode oldTpa = tpaSlice(old), newTpa = tpaSlice(fresh);
+		if (oldTpa != null && oldTpa.arc != null && newTpa != null) {
+			newTpa.arc = copies(gson, oldTpa.arc);
+			carried.addAll(walk(oldTpa.arc));
+		}
+		WheelNode oldBar = topBar(old), newBar = topBar(fresh);
+		if (oldBar != null && oldBar.arc != null && !oldBar.arc.isEmpty() && newBar != null) {
+			newBar.arc = copies(gson, oldBar.arc);
+			carried.addAll(walk(oldBar.arc));
+		}
+		WheelNode oldHomes = dynamicOf(old, "homes"), newHomes = dynamicOf(fresh, "homes");
+		if (oldHomes != null && oldHomes.children != null && !oldHomes.children.isEmpty() && newHomes != null) {
+			newHomes.children = copies(gson, oldHomes.children);
+			carried.addAll(walk(oldHomes.children));
+		}
+		Set<String> known = new HashSet<>();
+		for (WheelNode n : walk(fresh)) if (n.command != null) known.add(entryKey(n));
+		for (WheelNode n : walk(previous)) if (n.command != null) known.add(entryKey(n));
+		Map<String, WheelNode> keep = new LinkedHashMap<>();
+		for (WheelNode n : walk(old)) {
+			if (carried.contains(n) || n.command == null || n.command.isBlank() || n.label == null || n.label.isBlank()) continue;
+			String k = entryKey(n);
+			if (known.contains(k) || keep.containsKey(k)) continue;
+			WheelNode leaf = WheelNode.leaf(n.label, n.icon, n.command);
+			if (n.thenClick != null && !n.thenClick.isEmpty()) leaf.thenClick = new ArrayList<>(n.thenClick);
+			keep.put(k, leaf);
+		}
+		List<String> moved = new ArrayList<>();
+		for (WheelNode n : keep.values()) moved.add(n.label + " (" + n.command.trim() + ")");
+		if (!keep.isEmpty()) fresh.add(custom(new ArrayList<>(keep.values())));
+		return new Result(fresh, moved);
+	}
+
+	private static List<WheelNode> copies(com.google.gson.Gson gson, List<WheelNode> nodes) {
+		List<WheelNode> out = new ArrayList<>();
+		for (WheelNode a : nodes) if (a != null) out.add(gson.fromJson(gson.toJson(a), WheelNode.class));
+		return out;
+	}
+
+	private static WheelNode topBar(List<WheelNode> wheel) {
+		for (WheelNode n : wheel) if (n != null && n.isBar()) return n;
+		return null;
+	}
+
+	private static WheelNode dynamicOf(List<WheelNode> wheel, String source) {
+		for (WheelNode n : wheel) if (n != null && source.equals(n.dynamic)) return n;
+		return null;
 	}
 
 	/** Copies the arc of {@code from}'s top-level TPA slice onto {@code to}'s when that has none; true if it did. */

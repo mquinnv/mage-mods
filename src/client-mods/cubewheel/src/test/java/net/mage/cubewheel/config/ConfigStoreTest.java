@@ -18,6 +18,7 @@ class ConfigStoreTest {
 
 	@TempDir Path dir;
 
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void outerEntriesAreKeptValidatedAndAtMostFourDeep() throws Exception {
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, """
@@ -27,7 +28,7 @@ class ConfigStoreTest {
 		      "outer":{"label":"Four","command":"/4","outer":{"label":"Too far","command":"/x"}}}}}},
 		    {"label":"Bad outer","command":"/a","outer":{"label":"","command":"/b"}}
 		  ]}""");
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 		WheelNode sell = s.current().wheel.get(0);
 		assertEquals("/sell", sell.command);
@@ -38,6 +39,7 @@ class ConfigStoreTest {
 		assertNull(s.current().wheel.get(1).outer);
 	}
 
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void aVersion5ChainLoadsAsAnArcAndIsWrittenBack() throws Exception {
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, """
@@ -45,12 +47,12 @@ class ConfigStoreTest {
 		    {"label":"Shop","command":"/shop","outer":{"label":"Kilton","command":"/kilton",
 		      "outer":{"label":"Auction house","command":"/ah"}}}
 		  ]}""");
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 		WheelNode shop = s.current().wheel.get(0);
 		assertNull(shop.outer);
 		assertEquals(List.of("/kilton", "/ah"), shop.arc.stream().map(n -> n.command).toList());
-		assertTrue(Files.readString(f).replaceAll("\\s", "").contains("\"configVersion\":" + DefaultConfig.CONFIG_VERSION));
+		assertTrue(Files.readString(f).replaceAll("\\s", "").contains("\"configVersion\":" + 19));
 	}
 
 	@Test void aVersion6FileGainsNewBossRulesAheadOfItsOwn() throws Exception {
@@ -86,6 +88,7 @@ class ConfigStoreTest {
 		assertEquals(Map.of("(?i)morend", "/warp morend"), s.current().events.bossWarps);
 	}
 
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void arcEntriesKeepOnlyPlainCommands() throws Exception {
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, """
@@ -96,7 +99,7 @@ class ConfigStoreTest {
 		      {"label":"","command":"/blank"}]},
 		    {"label":"Empty arc","command":"/a","arc":[{"label":"","command":"/b"}]}
 		  ]}""");
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 		WheelNode places = s.current().wheel.get(0);
 		assertEquals(1, places.arc.size());
@@ -148,6 +151,7 @@ class ConfigStoreTest {
 		assertEquals(4, s.current().vaultCount);
 	}
 
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void clampsNumbersAndDropsInvalidNodes() throws Exception {
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, """
@@ -157,7 +161,7 @@ class ConfigStoreTest {
 		    {"label":"none"},
 		    {"label":"ring","children":[{"label":"bad"},{"label":"sell","command":"sell"}]}
 		  ]}""");
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 		CubeWheelConfig c = s.current();
 		assertEquals(54, c.vaultCount);
@@ -174,7 +178,7 @@ class ConfigStoreTest {
 		List<String> all = new ArrayList<>();
 		Deque<WheelNode> q = new ArrayDeque<>(c.wheel);
 		while (!q.isEmpty()) { WheelNode n = q.pop(); if (n.command != null) all.add(n.command); if (n.children != null) q.addAll(n.children); if (n.outer != null) q.add(n.outer); if (n.arc != null) q.addAll(n.arc); }
-		for (String cmd : List.of("/sell", "/kilton", "/alchemist", "/enchanter", "/warp crops", "/warp spawners", "/warp wolfhaven", "/warp tangleroot", "/warp managolem", "/warp tanglerootoutside", "/warp morend", "/isles", "/warp boss", "/teleporter", "/back", "/jobs", "/pquests", "/prestige"))
+		for (String cmd : List.of("/sell", "/kilton", "/alchemist", "/enchanter", "/warp crops", "/warp spawners", "/warp Wolfhaven", "/warp Tangleroot", "/warp ManaGolem", "/warp TanglerootOutside", "/warp Morend", "/isles", "/warp Boss", "/teleporter", "/back", "/jobs", "/pquests", "/prestige", "/rtp", "/tasks", "/starshop", "/tinkerer", "/warp Dungeons"))
 			assertTrue(all.contains(cmd), cmd);
 		assertTrue(WheelUpgrade.walk(c.wheel).stream().anyMatch(n -> "homes".equals(n.dynamic)));
 		assertTrue(WheelUpgrade.walk(c.wheel).stream().anyMatch(n -> "vaults".equals(n.dynamic))); // PV 1…N
@@ -527,25 +531,27 @@ class ConfigStoreTest {
 	}
 
 	/** Version 15: Craft under Survival's Heal, Sell and Craft after Skyblock's Shop, written back once. */
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void aVersion14FileGainsCraftAndSkyblockSell() throws Exception {
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, """
 		  {"configVersion": 14,
 		   "wheel": [{"label":"Heal","command":"/heal","arc":[{"label":"Fly","command":"/fly"}]}],
 		   "wheelSkyblock": [{"label":"Shop","command":"/shop"},{"label":"Spawn","command":"/spawn"}]}""");
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 		// Version 15 put Craft under Heal; version 19 made that the Commands bar.
 		assertTrue(s.current().wheel.get(0).isBar());
 		assertEquals(List.of("/heal", "/fly", "/feed", "/craft"), s.current().wheel.get(0).arc.stream().map(n -> n.command).toList());
 		// Versions 15-17 grew the Skyblock wheel; version 19 rebuilt it as the default (nothing of its own to keep).
-		assertEquals(GSON.toJson(DefaultConfig.skyblockWheel()), GSON.toJson(s.current().wheelSkyblock));
-		ConfigStore again = new ConfigStore(f);
+		assertEquals(GSON.toJson(V19Defaults.skyblock()), GSON.toJson(s.current().wheelSkyblock));
+		ConfigStore again = new ConfigStore(f, 19);
 		assertNull(again.reload());
-		assertEquals(GSON.toJson(DefaultConfig.skyblockWheel()), GSON.toJson(again.current().wheelSkyblock));
+		assertEquals(GSON.toJson(V19Defaults.skyblock()), GSON.toJson(again.current().wheelSkyblock));
 		assertEquals(4, again.current().wheel.get(0).arc.size());
 	}
 
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void aVersion7FileGainsTheSettingsLeafUnderMoreOnce() throws Exception {
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, """
@@ -553,19 +559,20 @@ class ConfigStoreTest {
 		    {"label":"Sell","command":"/sell"},
 		    {"label":"More","icon":"minecraft:chest","children":[{"label":"Ender chest","command":"/ec"}]}
 		  ]}""");
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 		List<WheelNode> more = s.current().wheel.get(1).children;
 		assertEquals(List.of("Ender chest", "Settings"), more.stream().map(n -> n.label).toList());
 		assertEquals("cubewheel:settings", more.get(1).command);
 		assertEquals("minecraft:comparator", more.get(1).icon);
 		assertEquals(3, s.current().wheel.size()); // plus version 15's Craft (no Heal slice to put it under)
-		assertTrue(Files.readString(f).replaceAll("\\s", "").contains("\"configVersion\":" + DefaultConfig.CONFIG_VERSION));
-		ConfigStore again = new ConfigStore(f);
+		assertTrue(Files.readString(f).replaceAll("\\s", "").contains("\"configVersion\":" + 19));
+		ConfigStore again = new ConfigStore(f, 19);
 		assertNull(again.reload());
 		assertEquals(1, settingsNodes(again.current().wheel));
 	}
 
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void aVersion7FileThatAlreadyHasASettingsNodeIsLeftAlone() throws Exception {
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, """
@@ -573,26 +580,28 @@ class ConfigStoreTest {
 		    {"label":"Tools","children":[{"label":"Mine","command":"CubeWheel:Settings"}]},
 		    {"label":"More","icon":"minecraft:chest","children":[{"label":"Ender chest","command":"/ec"}]}
 		  ]}""");
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 		assertEquals(1, settingsNodes(s.current().wheel));
 		assertEquals(1, s.current().wheel.get(1).children.size());
 	}
 
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void aVersion7FileWithoutAMoreRingGetsSettingsAtTheTopLevel() throws Exception {
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, "{\"configVersion\": 7, \"wheel\": [{\"label\":\"Sell\",\"command\":\"/sell\"}]}");
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 		assertEquals(List.of("Sell", "Settings", "Craft"), s.current().wheel.stream().map(n -> n.label).toList());
 	}
 
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void aFullMoreRingSendsSettingsToTheTopLevel() throws Exception {
 		Path f = dir.resolve("cubewheel.json");
 		StringBuilder kids = new StringBuilder();
 		for (int i = 0; i < 8; i++) kids.append(i > 0 ? "," : "").append("{\"label\":\"c").append(i).append("\",\"command\":\"/c").append(i).append("\"}");
 		Files.writeString(f, "{\"configVersion\": 7, \"wheel\": [{\"label\":\"More\",\"children\":[" + kids + "]}]}");
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 		assertEquals(8, s.current().wheel.get(0).children.size());
 		assertEquals("Settings", s.current().wheel.get(1).label);
@@ -604,8 +613,8 @@ class ConfigStoreTest {
 		Files.writeString(f, "{\"configVersion\": 17}");
 		ConfigStore s = new ConfigStore(f);
 		assertNull(s.reload());
-		assertEquals(19, DefaultConfig.CONFIG_VERSION);
-		assertEquals(19, s.current().configVersion);
+		assertEquals(20, DefaultConfig.CONFIG_VERSION);
+		assertEquals(20, s.current().configVersion);
 		assertTrue(s.current().manaNames.jade);
 		assertTrue(s.current().manaNames.subtitles);
 		Files.writeString(f, "{\"configVersion\": 18, \"manaNames\": {\"jade\": false}}");
@@ -622,6 +631,7 @@ class ConfigStoreTest {
 	 * Version 19 on Michael's live file (2026-12-12): exactly the version 18 defaults plus a TPA friend. Both wheels come
 	 * out as the new defaults, the friend on both TPA slices, and nothing moved to More › Custom.
 	 */
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void michaelsLiveV18FileBecomesTheNewDefaultsWithHisFriendOnBothTpaSlices() throws Exception {
 		CubeWheelConfig live = DefaultConfig.create();
 		live.configVersion = 18;
@@ -630,12 +640,12 @@ class ConfigStoreTest {
 		live.wheelSkyblock = V18Wheels.skyblock();
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(live));
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 
-		List<WheelNode> survival = DefaultConfig.wheel();
+		List<WheelNode> survival = V19Defaults.survival();
 		tpa(survival).arc = new ArrayList<>(List.of(WheelNode.leaf("VetaPhoenix79", "minecraft:player_head", "/tpa VetaPhoenix79")));
-		List<WheelNode> skyblock = DefaultConfig.skyblockWheel();
+		List<WheelNode> skyblock = V19Defaults.skyblock();
 		tpa(skyblock).arc = new ArrayList<>(List.of(WheelNode.leaf("VetaPhoenix79", "minecraft:player_head", "/tpa VetaPhoenix79")));
 		assertEquals(GSON.toJson(survival), GSON.toJson(s.current().wheel));
 		assertEquals(GSON.toJson(skyblock), GSON.toJson(s.current().wheelSkyblock));
@@ -645,7 +655,7 @@ class ConfigStoreTest {
 		assertFalse(String.join("\n", s.warnings()).contains(WheelUpgrade.CUSTOM), s.warnings().toString());
 
 		// Written back once: a second load changes nothing.
-		ConfigStore again = new ConfigStore(f);
+		ConfigStore again = new ConfigStore(f, 19);
 		assertNull(again.reload());
 		assertEquals(GSON.toJson(survival), GSON.toJson(again.current().wheel));
 		assertEquals(GSON.toJson(skyblock), GSON.toJson(again.current().wheelSkyblock));
@@ -653,6 +663,7 @@ class ConfigStoreTest {
 	}
 
 	/** Version 19: Skyblock entries of your own survive the rebuild under More › Custom, and are reported. */
+	/** Checked as version 19 left it (version 20 then rebuilds both wheels). */
 	@Test void aV18SkyblockWheelKeepsYourOwnEntriesUnderCustom() throws Exception {
 		CubeWheelConfig old = DefaultConfig.create();
 		old.configVersion = 18;
@@ -661,7 +672,7 @@ class ConfigStoreTest {
 		old.wheelSkyblock.add(0, WheelNode.leaf("Mine", "minecraft:stone", "/warp mine"));
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, GSON.toJson(old));
-		ConfigStore s = new ConfigStore(f);
+		ConfigStore s = new ConfigStore(f, 19);
 		assertNull(s.reload());
 		List<WheelNode> sb = s.current().wheelSkyblock;
 		assertEquals("Island", sb.get(0).label);
@@ -670,5 +681,118 @@ class ConfigStoreTest {
 		assertEquals(WheelUpgrade.CUSTOM, custom.label);
 		assertEquals(List.of("/warp mine"), custom.children.stream().map(n -> n.command).toList());
 		assertTrue(s.warnings().stream().anyMatch(w -> w.contains("Mine (/warp mine)")), s.warnings().toString());
+	}
+
+	// Version 20 (beta.109): both wheels become the new fourteen-slice layouts.
+
+	private static WheelNode veta() {
+		return WheelNode.leaf("VetaPhoenix79", "minecraft:player_head", "/tpa VetaPhoenix79");
+	}
+
+	private static CubeWheelConfig v19Live() {
+		CubeWheelConfig live = DefaultConfig.create();
+		live.configVersion = 19;
+		live.wheel = V19Defaults.survival();
+		tpa(live.wheel).arc = new ArrayList<>(List.of(veta()));
+		live.wheelSkyblock = V19Defaults.skyblock();
+		tpa(live.wheelSkyblock).arc = new ArrayList<>(List.of(veta()));
+		return live;
+	}
+
+	private static List<WheelNode> withFriend(List<WheelNode> wheel) {
+		tpa(wheel).arc = new ArrayList<>(List.of(veta()));
+		return wheel;
+	}
+
+	/** Michael's live file (the version 19 defaults plus his friend) ends exactly at the new defaults plus his friend. */
+	@Test void michaelsLiveV19FileBecomesTheV20DefaultsWithHisFriend() throws Exception {
+		Path f = dir.resolve("cubewheel.json");
+		Files.writeString(f, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(v19Live()));
+		ConfigStore s = new ConfigStore(f);
+		assertNull(s.reload());
+		String survival = GSON.toJson(withFriend(DefaultConfig.wheel())), skyblock = GSON.toJson(withFriend(DefaultConfig.skyblockWheel()));
+		assertEquals(survival, GSON.toJson(s.current().wheel));
+		assertEquals(skyblock, GSON.toJson(s.current().wheelSkyblock));
+		assertEquals(20, s.current().configVersion);
+		assertTrue(s.warnings().stream().anyMatch(w -> w.startsWith("wheel: new layout")), s.warnings().toString());
+		assertTrue(s.warnings().stream().anyMatch(w -> w.startsWith("Skyblock wheel: new layout")), s.warnings().toString());
+		assertFalse(String.join("\n", s.warnings()).contains(WheelUpgrade.CUSTOM), s.warnings().toString());
+		assertTrue(s.current().wheel.stream().noneMatch(n -> WheelUpgrade.CUSTOM.equals(n.label)));
+		// Written back once: a second load changes nothing.
+		ConfigStore again = new ConfigStore(f);
+		assertNull(again.reload());
+		assertEquals(survival, GSON.toJson(again.current().wheel));
+		assertEquals(skyblock, GSON.toJson(again.current().wheelSkyblock));
+		assertTrue(again.warnings().isEmpty(), again.warnings().toString());
+	}
+
+	/** The same from his version 18 file: every upgrade in turn, to the same place. */
+	@Test void michaelsLiveV18FileAlsoEndsAtTheV20Defaults() throws Exception {
+		CubeWheelConfig live = DefaultConfig.create();
+		live.configVersion = 18;
+		live.wheel = V18Wheels.survival();
+		tpa(live.wheel).arc = new ArrayList<>(List.of(veta()));
+		live.wheelSkyblock = V18Wheels.skyblock();
+		Path f = dir.resolve("cubewheel.json");
+		Files.writeString(f, GSON.toJson(live));
+		ConfigStore s = new ConfigStore(f);
+		assertNull(s.reload());
+		assertEquals(GSON.toJson(withFriend(DefaultConfig.wheel())), GSON.toJson(s.current().wheel));
+		assertEquals(GSON.toJson(withFriend(DefaultConfig.skyblockWheel())), GSON.toJson(s.current().wheelSkyblock));
+	}
+
+	/** Entries of your own (by command and follow-up clicks) go to a top-level Custom ring after the fourteen slices. */
+	@Test void yourOwnEntriesGoToATopLevelCustomRing() throws Exception {
+		CubeWheelConfig old = v19Live();
+		WheelNode more = old.wheel.get(old.wheel.size() - 1);
+		more.children.add(WheelNode.ring(WheelUpgrade.CUSTOM, null, WheelNode.leaf("Mine", "minecraft:stone", "/warp mine")));
+		old.wheel.get(0).arc.add(WheelNode.leaf("Farm", null, "/home farm"));
+		old.wheelSkyblock.get(9).arc.add(WheelNode.leaf("Quests page 2", null, "/quests").thenClicking("Island Team Quests", "Next"));
+		Path f = dir.resolve("cubewheel.json");
+		Files.writeString(f, GSON.toJson(old));
+		ConfigStore s = new ConfigStore(f);
+		assertNull(s.reload());
+		List<WheelNode> w = s.current().wheel;
+		assertEquals(15, w.size());
+		WheelNode custom = w.get(14);
+		assertEquals(WheelUpgrade.CUSTOM, custom.label);
+		assertEquals(List.of("/home farm", "/warp mine"), custom.children.stream().map(n -> n.command).toList());
+		List<WheelNode> sb = s.current().wheelSkyblock;
+		assertEquals(15, sb.size());
+		assertEquals(List.of("Island Team Quests", "Next"), sb.get(14).children.get(0).thenClick);
+		assertTrue(s.warnings().stream().anyMatch(x -> x.contains("Mine (/warp mine)") && x.contains("Farm (/home farm)")), s.warnings().toString());
+		// The new defaults themselves are untouched by it.
+		List<WheelNode> fourteen = new ArrayList<>(w.subList(0, 14));
+		assertEquals(GSON.toJson(withFriend(DefaultConfig.wheel())), GSON.toJson(fourteen));
+	}
+
+	/** The Commands bar's arc and pinned homes are yours: they stay where they were, not in Custom. */
+	@Test void theCommandsBarsArcAndPinnedHomesStay() throws Exception {
+		CubeWheelConfig old = v19Live();
+		WheelNode bar = old.wheel.stream().filter(WheelNode::isBar).findFirst().orElseThrow();
+		bar.arc.add(WheelNode.leaf("Repair", null, "/fix"));
+		WheelNode homes = old.wheel.stream().filter(n -> "homes".equals(n.dynamic)).findFirst().orElseThrow();
+		homes.children = new ArrayList<>(List.of(WheelNode.leaf("Base", null, "/home base")));
+		Path f = dir.resolve("cubewheel.json");
+		Files.writeString(f, GSON.toJson(old));
+		ConfigStore s = new ConfigStore(f);
+		assertNull(s.reload());
+		List<WheelNode> w = s.current().wheel;
+		assertEquals(14, w.size());
+		assertEquals(List.of("/heal", "/fly", "/feed", "/craft", "/fix"), w.get(7).arc.stream().map(n -> n.command).toList());
+		assertEquals(List.of("/home base"), w.get(1).children.stream().map(n -> n.command).toList());
+	}
+
+	/** A file from before Skyblock had its own wheel gets the new Skyblock default, with Survival's TPA friends. */
+	@Test void aFileWithoutASkyblockWheelGetsTheNewOneWithTheFriends() throws Exception {
+		CubeWheelConfig old = v19Live();
+		old.configVersion = 13;
+		old.wheelSkyblock = null;
+		Path f = dir.resolve("cubewheel.json");
+		Files.writeString(f, GSON.toJson(old));
+		ConfigStore s = new ConfigStore(f);
+		assertNull(s.reload());
+		assertEquals(GSON.toJson(withFriend(DefaultConfig.skyblockWheel())), GSON.toJson(s.current().wheelSkyblock));
+		assertTrue(s.warnings().stream().noneMatch(x -> x.startsWith("Skyblock wheel")), s.warnings().toString());
 	}
 }

@@ -18,35 +18,61 @@ class SkyblockWheelTest {
 
 	@Test void theSkyblockWheelHoldsTheIslandWorldsAndProgressCommands() {
 		List<String> cmds = commands(DefaultConfig.skyblockWheel());
-		for (String c : List.of("/is go", "/is home", "/is homes", "/is vault", "/is upgrades", "/is team",
-				"/worlds", "/warp wolfhaven", "/warp tangleroot", "/warp sandara", "/warp morend", "/warp icehaven",
-				"/warp burninglands", "/warp managolem", "/warp greatwolf", "/warp tanglerootoutside", "/warp volcanogolem",
-				"/warp sandarapond", "/warp cursedwitch",
-				"/spawn", "/back", "/warp boss", "/warp pond", "/warp quests", "/warp enchanter", "/warp crates",
-				"/tasks", "/jobs", "/taskshop", "/prestige", "/prestigeshop", "/challenges", "/challengeshop", "/collection", "/lb",
+		for (String c : List.of("/is warp Hell", "/is warp Casino", "/is go", "/is home", "/is homes", "/is", "/is vault",
+				"/is upgrades", "/is warps", "/is team",
+				"/worlds", "/warp Wolfhaven", "/warp Tangleroot", "/warp Sandara", "/warp Morend", "/warp Icehaven",
+				"/warp Burninglands", "/warp ManaGolem", "/warp GreatWolf", "/warp Volcano", "/warp LavaBeast",
+				"/warp TangleDungeon", "/warp sandarapond", "/warp DesertDungeon", "/warp FrozenDungeon", "/warp CursedWitch",
+				"/spawn", "/back", "/warp Fishing", "/warp PVP", "/warp Leaderboard", "/warp Tutorial", "/warp Boss",
+				"/warp KiltonBoss", "/warp ShadowSorcerer", "/warp Dragon", "/warp Island-Classic", "/warp Island-OldSchool",
+				"/tasks", "/quests", "/prestige", "/prestigeshop", "/challenges", "/challengeshop",
 				"/cow", "/crates", "/heal", "/fly", "/feed", "/craft",
-				"/pv", "/vault", "/ec", "/ah", "/shop", "/cubitshop", "/trade", "cubewheel:settings")) {
+				"/pv", "/ec", "/ah", "/shop", "/cubitshop", "/warp Markets", "/enchanter", "/forge", "/warp AdamantForge",
+				"/kilton", "/sell")) {
 			assertTrue(cmds.contains(c), "missing " + c);
 		}
 	}
 
-	@Test void everyLeafCommandIsAServerCommandOrAClientAction() {
+	@Test void everyLeafCommandIsAServerCommand() {
 		for (WheelNode n : WheelUpgrade.walk(DefaultConfig.skyblockWheel())) {
-			if (n.command != null) {
-				assertTrue(n.command.startsWith("/") || n.command.equals("cubewheel:settings"), n.command);
-			}
+			if (n.command != null) assertTrue(n.command.startsWith("/"), n.command);
 		}
 	}
 
-	@Test void theSkyblockWheelKeepsTheVaultsNodeAndSettingsLeaf() {
+	/** Version 20: no More ring and no Settings leaf (the centre dot opens the settings); one Vaults node. */
+	@Test void theSkyblockWheelKeepsTheVaultsNodeAndHasNoSettingsLeaf() {
 		List<WheelNode> all = WheelUpgrade.walk(DefaultConfig.skyblockWheel());
 		assertEquals(1, all.stream().filter(n -> "vaults".equals(n.dynamic)).count());
-		assertEquals(1, all.stream().filter(n -> "cubewheel:settings".equals(n.command)).count());
+		assertEquals(0, all.stream().filter(n -> "cubewheel:settings".equals(n.command)).count());
+		assertEquals(0, all.stream().filter(n -> DefaultConfig.MORE.equals(n.label)).count());
+	}
+
+	/** Skyblock has no TanglerootOutside or VolcanoGolem warp (the /warp list, capture 2026-12-12). */
+	@Test void skyblockWorldsHaveOnlySkyblocksOwnPlaces() {
+		Set<String> cmds = Set.copyOf(commands(DefaultConfig.skyblockWheel()));
+		for (String c : List.of("/warp TanglerootOutside", "/warp tanglerootoutside", "/warp VolcanoGolem", "/warp volcanogolem",
+				"/warp Pond", "/warp pond", "/jobs")) {
+			assertFalse(cmds.contains(c), c);
+		}
+	}
+
+	/** Team › Templates: a click goes to Classic; its own arc fans the five templates out one band further. */
+	@Test void templatesIsAnArcEntryWithItsOwnArc() {
+		WheelNode team = DefaultConfig.skyblockWheel().get(9);
+		assertEquals("Team", team.label);
+		WheelNode templates = team.arc.get(team.arc.size() - 1);
+		assertEquals("/warp Island-Classic", templates.command);
+		assertEquals(List.of("Classic", "Aztec", "Moon", "Oasis", "OldSchool"), templates.arc.stream().map(n -> n.label).toList());
+		CubeWheelConfig c = DefaultConfig.create();
+		ConfigNormalizer.normalize(c, new ArrayList<>());
+		assertEquals(GSON.toJson(DefaultConfig.skyblockWheel()), GSON.toJson(c.wheelSkyblock)); // saving keeps it
+		assertEquals(List.of("Island Team Quests"), team.arc.get(0).thenClick);
+		assertEquals("/quests", team.arc.get(0).command);
 	}
 
 	@Test void theSkyblockWheelHasNoSurvivalOnlyCommands() {
 		Set<String> cmds = Set.copyOf(commands(DefaultConfig.skyblockWheel()));
-		for (String c : List.of("/pquests", "/isles", "/warp crops", "/warp tangleroots")) assertFalse(cmds.contains(c), c);
+		for (String c : List.of("/pquests", "/isles", "/warp crops", "/warp tangleroots", "/teleporter", "/rtp")) assertFalse(cmds.contains(c), c);
 	}
 
 	@Test void aFreshConfigCarriesBothWheels() {

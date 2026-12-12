@@ -133,19 +133,26 @@ class WheelUpgradeTest {
 	@Test void newDefaultTopLevelOrder() {
 		List<WheelNode> w = DefaultConfig.wheel();
 		assertEquals(List.of("Sushi", "Homes", "Teleporter", "Jobs", "Shop", "Sell", "Vaults", "Commands",
-				"Isles", "Party", "Daily reward", "Boss event", "TPA", "More"), labels(w));
+				"Isles", "Party", "Daily reward", "Boss event", "TPA", "Bosses"), labels(w));
 		for (WheelNode n : w) assertNull(n.outer, n.label + " still sticks out"); // every second entry is an arc now
-		assertEquals(List.of("Back"), labels(w.get(2).arc));
+		assertEquals(List.of("Back", "Spawn", "Overworld", "The End", "Resource World", "Resource Nether", "Mana Pond", "PvP",
+				"Tutorial"), labels(w.get(2).arc));
+		assertEquals("/rtp", w.get(2).arc.get(2).command);
+		assertEquals(List.of("WORLDS=Overworld"), w.get(2).arc.get(2).thenClick);
+		assertEquals(List.of("WORLDS=Resource World Nether"), w.get(2).arc.get(5).thenClick);
+		assertEquals("/teleporter", w.get(2).arc.get(5).command);
+		assertEquals(List.of("/tasks"), w.get(3).arc.stream().map(n -> n.command).toList());
 		assertTrue(w.get(7).isBar());
 		assertNull(w.get(7).command);
 		assertEquals(List.of("/heal", "/fly", "/feed", "/craft"), w.get(7).arc.stream().map(n -> n.command).toList());
 		assertEquals("minecraft:golden_apple", w.get(7).icon);
 		assertEquals("/party", w.get(9).command);
-		assertEquals(List.of("Party quests", "Prestige", "Challenges"), labels(w.get(9).arc));
+		assertEquals(List.of("/pquests", "/prestige", "/prestigeshop", "/challenges", "/challengeshop", "/p home", "/p warps",
+				"/p claim", "/p map"), w.get(9).arc.stream().map(n -> n.command).toList());
 		assertEquals("vaults", w.get(6).dynamic);
 		assertTrue(w.get(6).asArc);
-		assertEquals(List.of("Party vault", "All vaults"), labels(w.get(6).children));
-		assertEquals(List.of("PV 1", "PV 2", "PV 3", "PV 4", "Party vault", "All vaults"),
+		assertEquals(List.of("Party vault", "All vaults", "Ender chest"), labels(w.get(6).children));
+		assertEquals(List.of("PV 1", "PV 2", "PV 3", "PV 4", "Party vault", "All vaults", "Ender chest"),
 				labels(net.mage.cubewheel.wheel.WheelResolver.children(w.get(6), 4, List.of())));
 		assertEquals("/warp spawners", w.get(0).arc.get(0).command);
 		assertEquals(List.of("/sell hand", "/sell all"), w.get(5).arc.stream().map(n -> n.command).toList());
@@ -154,7 +161,8 @@ class WheelUpgradeTest {
 		assertTrue(w.get(1).asArc);
 		assertEquals("/sell", w.get(5).command);
 		assertEquals("/shop", w.get(4).command);
-		assertEquals(List.of("/kilton", "/ah"), w.get(4).arc.stream().map(n -> n.command).toList());
+		assertEquals(List.of("/kilton", "/ah", "/warp Market", "/enchanter", "/alchemist", "/forge", "/fish", "/starshop", "/tinkerer"),
+				w.get(4).arc.stream().map(n -> n.command).toList());
 		assertNull(w.get(8).command); // Isles is a ring since version 10 (its children fan out as the arc)
 		assertEquals(List.of("Wolfhaven", "Tangleroot", "Sandara", "Icehaven", "Morend", "Burninglands", "Isles menu"), labels(w.get(8).children));
 		assertEquals("/cow", w.get(10).command);
@@ -162,15 +170,14 @@ class WheelUpgradeTest {
 		assertTrue(w.get(11).isSlice());
 		assertEquals("boss", w.get(11).dynamic);
 		assertEquals("tpa", w.get(12).dynamic);
-		WheelNode more = w.get(13);
-		assertEquals(List.of("Shops", "Warps", "Party", "Ender chest", "Settings"), labels(more.children));
-		assertEquals(List.of("Alchemist", "Enchanter", "Shop", "Auction house", "Forge", "Fish shop"),
-				labels(child(more.children, "Shops").children));
-		assertEquals(List.of("Server warps", "Bosses"), labels(child(more.children, "Warps").children));
-		assertEquals(List.of("Party menu", "Party home", "Party warps", "Claim", "Map", "Party vault"),
-				labels(child(more.children, "Party").children));
+		WheelNode bosses = w.get(13);
+		assertEquals("/warp Boss", bosses.command);
+		assertEquals(List.of("Cursed Witch", "Great Wolf", "Mana Golem", "Volcano Golem", "Lava Beast", "Kilton Sr",
+				"Shadow Sorcerer", "Dragon", "Dungeons"), labels(bosses.arc));
+		assertEquals("/teleporter", bosses.arc.get(4).command); // no /warp LavaBeast on Survival
+		assertEquals(List.of("BOSS WARPS=Lava Beast Lair"), bosses.arc.get(4).thenClick);
+		assertTrue(WheelUpgrade.walk(w).stream().noneMatch(n -> "cubewheel:settings".equals(n.command)));
 	}
-
 	@Test void chainsBecomeArcsInOrderKeepingAnyArcAlreadyThere() {
 		List<WheelNode> w = new java.util.ArrayList<>();
 		w.add(WheelNode.leaf("Sell", null, "/sell")
@@ -196,7 +203,7 @@ class WheelUpgradeTest {
 	@Test void oldDefaultBecomesNewDefaultWithNothingMoved() {
 		WheelUpgrade.Result r = WheelUpgrade.upgrade(DefaultConfig.wheelV2());
 		assertTrue(r.moved().isEmpty(), r.moved().toString());
-		assertEquals(new Gson().toJson(DefaultConfig.wheel()), new Gson().toJson(r.wheel()));
+		assertEquals(new Gson().toJson(V19Defaults.survival()), new Gson().toJson(r.wheel())); // the step's own target
 	}
 
 	@Test void userLeavesAreKeptUnderMoreCustom() {
@@ -244,13 +251,13 @@ class WheelUpgradeTest {
 	@Test void bossSliceSurvivesNormalisationButNotWithACommand() throws Exception {
 		Path f = dir.resolve("cubewheel.json");
 		Files.writeString(f, """
-		  {"configVersion": 3, "wheel": [
+		  {"configVersion": 20, "wheel": [
 		    {"label":"Boss","dynamic":"boss","children":[{"label":"x","command":"/x"}]},
 		    {"label":"Bad","dynamic":"boss","command":"/warp boss"}
 		  ]}""");
 		ConfigStore s = new ConfigStore(f);
 		assertNull(s.reload());
-		assertEquals(List.of("Boss", "Settings", "Craft"), labels(s.current().wheel));
+		assertEquals(List.of("Boss"), labels(s.current().wheel));
 		assertTrue(s.current().wheel.get(0).isSlice());
 		assertNull(s.current().wheel.get(0).children);
 	}
@@ -287,16 +294,16 @@ class WheelUpgradeTest {
 		assertEquals(List.of("Wolfhaven", "Tangleroot", "Sandara", "Icehaven", "Morend", "Burninglands", "Isles menu"),
 				labels(isles.children));
 		assertEquals(List.of("Mana Golem", "Great Wolf"), labels(isles.children.get(0).arc));
-		assertEquals("/warp managolem", isles.children.get(0).arc.get(0).command);
-		assertEquals(List.of("Outside", "Volcano Golem"), labels(isles.children.get(1).arc));
-		assertEquals("/warp tangleroot", isles.children.get(1).command); // singular on the server
-		assertEquals("/warp tanglerootoutside", isles.children.get(1).arc.get(0).command);
+		assertEquals("/warp ManaGolem", isles.children.get(0).arc.get(0).command);
+		assertEquals(List.of("Outside", "Volcano Golem", "Volcano rail", "Tangle dungeon"), labels(isles.children.get(1).arc));
+		assertEquals("/warp Tangleroot", isles.children.get(1).command); // singular on the server
+		assertEquals(List.of("/warp TanglerootOutside", "/warp VolcanoGolem", "/warp Volcano", "/warp TangleDungeon"),
+				isles.children.get(1).arc.stream().map(n -> n.command).toList());
 		assertEquals(List.of("Sandara Pond"), labels(isles.children.get(2).arc)); // "we need at least the pond on sandara"
-		assertEquals("/warp sandarapond", isles.children.get(2).arc.get(0).command); // not the main /warp pond
+		assertEquals("/warp sandarapond", isles.children.get(2).arc.get(0).command); // not the main /warp Pond
 		assertEquals(List.of("Cursed Witch"), labels(isles.children.get(4).arc));
 		assertEquals("/isles", isles.children.get(6).command);
 	}
-
 	@Test void aVersion10IslesRingGainsTheMissingPlacesKeepingItsOwn() {
 		List<WheelNode> w = new java.util.ArrayList<>();
 		WheelNode ring = WheelNode.ring("Isles", "minecraft:filled_map",
@@ -376,7 +383,7 @@ class WheelUpgradeTest {
 		ConfigStore s = new ConfigStore(f);
 		assertNull(s.reload());
 		assertEquals(DefaultConfig.CONFIG_VERSION, s.current().configVersion);
-		WheelNode isles = s.current().wheel.get(0);
+		WheelNode isles = child(s.current().wheel, "Isles");
 		assertTrue(isles.isRing());
 		assertEquals("Tangleroot", isles.children.get(1).label);
 		assertEquals(Map.of("(?i)great ?wolf", "/warp greatwolf", "(?i)tangleroot", "/warp tangleroot", "(?i)morend", "/warp morend"),
@@ -419,7 +426,7 @@ class WheelUpgradeTest {
 		old.add(WheelNode.leaf("My jobs", null, "/jobs"));
 		old.add(WheelNode.leaf("Quests again", null, "/JOBS").thenClicking(" island team  QUESTS ")); // same as default
 		old.add(WheelNode.leaf("Leaderboard jobs", null, "/jobs").thenClicking("Top"));
-		WheelUpgrade.Result r = WheelUpgrade.upgrade(old, DefaultConfig.skyblockWheel(), WheelUpgrade.RETIRED_SKYBLOCK);
+		WheelUpgrade.Result r = WheelUpgrade.upgrade(old, V19Defaults.skyblock(), WheelUpgrade.RETIRED_SKYBLOCK);
 		assertEquals(List.of("My jobs (/jobs)", "Leaderboard jobs (/jobs)"), r.moved());
 		WheelNode custom = child(child(r.wheel(), "More").children, "Custom");
 		assertNull(custom.children.get(0).thenClick);
@@ -447,32 +454,43 @@ class WheelUpgradeTest {
 		WheelNode isles = DefaultConfig.isles(), worlds = DefaultConfig.skyblockWorlds();
 		assertEquals("Worlds", worlds.label);
 		assertTrue(worlds.asArc);
-		int last = worlds.children.size() - 1;
-		assertEquals("/worlds", worlds.children.get(last).command);
-		assertEquals("Worlds menu", worlds.children.get(last).label);
-		worlds.label = isles.label;
-		worlds.children.set(last, isles.children.get(last));
-		com.google.gson.Gson gson = new com.google.gson.Gson();
-		assertEquals(gson.toJson(isles), gson.toJson(worlds));
+		// The same worlds in the same order; under each, what that gamemode has (version 20, Michael 2026-12-12).
+		assertEquals(List.of("Wolfhaven", "Tangleroot", "Sandara", "Icehaven", "Morend", "Burninglands", "Worlds menu"),
+				labels(worlds.children));
+		for (int i = 0; i < 6; i++) assertEquals(isles.children.get(i).command, worlds.children.get(i).command);
+		assertEquals("/worlds", worlds.children.get(6).command);
+		assertEquals(List.of("Volcano rail", "Lava Beast", "Tangle dungeon"), labels(worlds.children.get(1).arc));
+		assertEquals(List.of("Sandara pond", "Desert dungeon"), labels(worlds.children.get(2).arc));
+		assertEquals(List.of("Frozen dungeon"), labels(worlds.children.get(3).arc));
+		assertEquals(labels(isles.children.get(0).arc), labels(worlds.children.get(0).arc));
+		assertEquals(labels(isles.children.get(4).arc), labels(worlds.children.get(4).arc));
 	}
 
 	/** The Skyblock wheel mirrors Survival's slot order (Michael 2026-12-12). */
 	@Test void skyblockTopLevelMirrorsSurvival() {
-		assertEquals(List.of("Island", "Island home", "Spawn", "Tasks", "Shop", "Sell all", "Vaults", "Commands",
-				"Worlds", "Team", "Daily reward", "Boss event", "TPA", "More"), labels(DefaultConfig.skyblockWheel()));
-		assertEquals(labels(DefaultConfig.wheel()).size(), DefaultConfig.skyblockWheel().size());
-		List<WheelNode> sb = DefaultConfig.skyblockWheel();
-		assertEquals(List.of("/jobs", "/prestige", "/prestigeshop", "/challenges", "/challengeshop"),
+		List<WheelNode> sb = DefaultConfig.skyblockWheel(), sv = DefaultConfig.wheel();
+		assertEquals(List.of("Hell", "Island", "Spawn", "Tasks", "Shop", "Sell all", "Vaults", "Commands",
+				"Worlds", "Team", "Daily reward", "Boss event", "TPA", "Bosses"), labels(sb));
+		assertEquals(14, sv.size());
+		assertEquals(14, sb.size());
+		// The same kind of thing in each slot.
+		for (int i = 0; i < 14; i++) {
+			WheelNode a = sv.get(i), b = sb.get(i);
+			assertEquals(a.isBar(), b.isBar(), "slot " + i);
+			assertEquals(a.isSlice(), b.isSlice(), "slot " + i);
+			assertEquals(a.dynamic != null && a.isSlice() ? a.dynamic : null, b.dynamic != null && b.isSlice() ? b.dynamic : null, "slot " + i);
+		}
+		assertEquals("vaults", sb.get(6).dynamic);
+		assertEquals(List.of("/quests", "/prestige", "/prestigeshop", "/challenges", "/challengeshop", "/warp Island-Classic"),
 				sb.get(9).arc.stream().map(n -> n.command).toList());
 		assertEquals("Island quests", sb.get(9).arc.get(0).label);
 		assertEquals(List.of("Island Team Quests"), sb.get(9).arc.get(0).thenClick);
-		WheelNode island = WheelUpgrade.walk(sb).stream().filter(n -> "Island".equals(n.label) && n.children != null).findFirst().orElseThrow();
-		WheelNode quests = island.children.stream().filter(n -> "Quests".equals(n.label)).findFirst().orElseThrow();
-		assertEquals("/jobs", quests.command);
-		assertEquals(List.of("Island Team Quests"), quests.thenClick);
-		WheelNode progress = WheelUpgrade.walk(sb).stream().filter(n -> "Progress".equals(n.label)).findFirst().orElseThrow();
-		assertEquals(List.of("/tasks", "/taskshop", "/prestige", "/prestigeshop", "/challenges", "/challengeshop", "/collection", "/lb"),
-				progress.children.stream().map(n -> n.command).toList());
+		assertEquals(List.of("/is warp Hellshop", "/is warp hellcubit", "/is warp sedona", "/is warp Spider", "/is warp MobGrinder",
+				"/is warp Spawner", "/is warp HeadFarm", "/is warp Casino"), sb.get(0).arc.stream().map(n -> n.command).toList());
+		assertEquals(List.of("/back", "/warp Fishing", "/warp PVP", "/warp Leaderboard", "/warp Tutorial"),
+				sb.get(2).arc.stream().map(n -> n.command).toList());
+		assertEquals(List.of("/warp CursedWitch", "/warp GreatWolf", "/warp ManaGolem", "/warp KiltonBoss", "/warp ShadowSorcerer",
+				"/warp Dragon", "/warp LavaBeast"), sb.get(13).arc.stream().map(n -> n.command).toList());
 		for (WheelNode n : WheelUpgrade.walk(sb)) {
 			if (n.children != null) assertTrue(n.children.size() <= 8, n.label + ": " + n.children.size());
 		}

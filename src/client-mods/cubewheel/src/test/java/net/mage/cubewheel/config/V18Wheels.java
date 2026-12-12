@@ -12,9 +12,9 @@ import java.util.List;
 final class V18Wheels {
 	private V18Wheels() {}
 
-	/** Survival's: today's default with the Heal slice where the Commands bar now is. */
+	/** Survival's: version 19's default with the Heal slice where its Commands bar is. */
 	static List<WheelNode> survival() {
-		List<WheelNode> w = DefaultConfig.wheel();
+		List<WheelNode> w = V19Defaults.survival();
 		int bar = -1;
 		for (int i = 0; i < w.size(); i++) if (w.get(i).isBar()) bar = i;
 		w.set(bar, DefaultConfig.healSlice());
