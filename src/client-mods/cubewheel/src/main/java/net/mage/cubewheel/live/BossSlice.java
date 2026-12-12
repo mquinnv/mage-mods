@@ -7,11 +7,17 @@ import net.mage.cubewheel.wheel.SliceViews;
 
 /**
  * The latest boss spawn and the "Boss event" slice built from it: "Mana Golem · 2m" (gold) that sends the
- * warp mapped from its location, or an inert "No boss". Nothing is ever sent automatically. Pure: no
+ * warp mapped from its location, or "No boss", which sends {@link #ARENA}. Its arc holds the boss warps. Nothing is
+ * ever sent automatically. Pure: no
  * Minecraft/Fabric imports.
  */
 public final class BossSlice {
 	public static final String NONE = "No boss";
+	/**
+	 * What "No boss" sends: the Boss Arena, the old Bosses slice's own click, so the slice is never a dead click
+	 * (Michael 2026-12-12). Still one command for one click.
+	 */
+	public static final String ARENA = "/warp Boss";
 
 	private BossParser.Spawn latest;
 	private long at;
@@ -129,7 +135,7 @@ public final class BossSlice {
 	 */
 	public SliceViews.View view(Map<String, String> warps, long maxAgeMs, long now) {
 		if (latest == null || dead || now - aliveAt > maxAgeMs || now < at - 60_000) {
-			return new SliceViews.View(NONE, SliceViews.DIM, null, true);
+			return new SliceViews.View(NONE, SliceViews.DIM, ARENA, false);
 		}
 		String label = latest.boss() + " · " + LiveFormat.compact(now - at);
 		String cmd = warpFor(latest, warps);

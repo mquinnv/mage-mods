@@ -92,9 +92,9 @@ class BossTest {
 		Map<String, String> w = DefaultConfig.bossWarps();
 		SliceViews.View none = s.view(w, 15 * MIN, 0);
 		assertEquals(BossSlice.NONE, none.label());
-		assertTrue(none.inert());
+		assertFalse(none.inert());
 		WheelNode node = WheelNode.slice("Boss event", null, "boss");
-		assertNull(SliceViews.command(node, none)); // placeholder: nothing to send
+		assertEquals("/warp Boss", SliceViews.command(node, none)); // "No boss" goes to the Boss Arena (version 21)
 		s.spawned(BossParser.parse(GOLEM).orElseThrow(), 1_000_000);
 		SliceViews.View v = s.view(w, 15 * MIN, 1_000_000 + 2 * MIN + 5_000);
 		assertEquals("Mana Golem · 2m", v.label());
@@ -145,5 +145,29 @@ class BossTest {
 		assertEquals("/warp boss", s.view(w, 5 * MIN, MIN).command());
 		assertTrue(s.onChat("\nBOSSES \u00BB 26 teamed up to take down a SAHUAGIN BOSS\n", 2 * MIN));
 		assertEquals(BossSlice.NONE, s.view(w, 5 * MIN, 2 * MIN).label());
+	}
+
+	/** Version 21: one click, one command; "No boss" goes to the Boss Arena, a live boss to its own warp. */
+	@Test void theSliceClickSendsTheLiveWarpOrTheBossArena() {
+		BossSlice s = new BossSlice();
+		Map<String, String> w = DefaultConfig.bossWarps();
+		WheelNode node = DefaultConfig.bossSlice();
+		SliceViews.View none = s.view(w, 15 * MIN, 0);
+		assertEquals("No boss", none.label());
+		assertEquals("/warp Boss", SliceViews.command(node, none));
+		s.spawned(BossParser.parse(GOLEM).orElseThrow(), 1_000_000);
+		SliceViews.View live = s.view(w, 15 * MIN, 1_000_000 + MIN);
+		assertEquals(BossSlice.warpFor(s.latest(), w), SliceViews.command(node, live));
+		assertNotEquals("/warp Boss", SliceViews.command(node, live));
+	}
+
+	/** The boss warps fan out from the slice whatever it reads: "No boss" too. */
+	@Test void theArcOpensWhileNoBossIsUp() {
+		WheelNode survival = DefaultConfig.wheel().stream().filter(n -> n.isSlice() && "boss".equals(n.dynamic)).findFirst().orElseThrow();
+		SliceViews.View none = new BossSlice().view(DefaultConfig.bossWarps(), 15 * MIN, 0);
+		assertEquals(BossSlice.NONE, none.label());
+		assertEquals(9, SliceViews.ownArc(survival).size());
+		assertEquals("Cursed Witch", SliceViews.ownArc(survival).get(0).label);
+		assertFalse(SliceViews.opens(survival)); // a click sends, it never opens a ring
 	}
 }

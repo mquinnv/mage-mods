@@ -151,3 +151,13 @@ Michael approved this layout (2026-12-12). Separate commits.
   Older steps target `V19Defaults`, so their tests run through a version-19 store.
 - **Not verifiable from the captures:** `/is` subcommands (`/is warps`, `/is upgrades`, `/is warp <x>`): the
   command trees carry no sub-literals. Sushi's `/warp crops`/`spawners` are player warps (not in the list).
+
+## 12. beta.110 / config v21
+
+- Labels keep off an open depth-3 fan (pure `LabelPlacer`): parent label inward or sideways, dimmed siblings'
+  labels left out where they cross the fan, fan labels nudged outward.
+- Quests panel: timed entries (live deadline) lead each unpinned group, soonest first.
+- Focus: a title with no " · " is the objective (heading "Task" for task-board tasks); dim lines wrap (pure
+  `TextWrap`, up to 3 rows) instead of being cut.
+- The Bosses slice merges into the Boss event slice (13 slices on both wheels): its arc holds the boss warps,
+  "No boss" sends /warp Boss, a live boss its own warp. v21 migration only when both slices exist.

@@ -64,7 +64,7 @@ Any key or mouse button can be used for the wheel. Each press does its action on
 
 ### Default layout
 
-Fourteen slices, in fan order (slice 0 at the top, then clockwise), each with the entries that fan out in its arc
+Thirteen slices, in fan order (slice 0 at the top, then clockwise), each with the entries that fan out in its arc
 while it is hovered. There is no More ring: the top ring's centre dot opens the settings. Warps are spelt as the
 server lists them (`/warp` tab completion); the server does not mind the case.
 
@@ -87,11 +87,11 @@ server lists them (`/warp` tab completion); the server does not mind the case.
 9. Party `/party` (Party quests, Prestige, Prestige shop `/prestigeshop`, Challenges, Challenge shop
    `/challengeshop`, Party home, Party warps, Claim, Map).
 10. Daily reward `/cow` (Crates; live badge, see [Daily reward badge](#daily-reward-badge)).
-11. Boss event (live, see [Boss event slice](#boss-event-slice)).
+11. Boss event (live, see [Boss event slice](#boss-event-slice)): the boss that is up, or "No boss", which
+    sends `/warp Boss` (the Boss Arena). Its arc holds the boss warps: Cursed Witch, Great Wolf, Mana Golem,
+    Volcano Golem, Lava Beast, Kilton Sr `/warp KiltonBoss`, Shadow Sorcerer, Dragon, Dungeons. Survival has no
+    Lava Beast warp: that entry opens /teleporter and picks "Lava Beast Lair" on its BOSS WARPS selector.
 12. TPA (live, see [Teleport requests](#teleport-requests)).
-13. Bosses `/warp Boss` (Cursed Witch, Great Wolf, Mana Golem, Volcano Golem, Lava Beast, Kilton Sr
-    `/warp KiltonBoss`, Shadow Sorcerer, Dragon, Dungeons). Survival has no Lava Beast warp: that entry opens
-    /teleporter and picks "Lava Beast Lair" on its BOSS WARPS selector.
 
 Every ring below the top level has at most 8 entries, so none of them turns into a list. All of it is editable,
 see below. Skyblock's wheel has the same kind of thing in each slot, see [Skyblock](#skyblock).
@@ -103,6 +103,10 @@ version 19 one has, compared by command and follow-up clicks) goes to a **Custom
 reload key's chat lines, list what was moved. Everything outside the wheels is kept as it was. (Older upgrades, from
 version 3 on, first bring a file up to the version 19 layout, More › Custom included, and version 20 then takes it
 from there.)
+
+Config version 21 then moves the Bosses slice's arc, with your edits to it, into the Boss event slice and removes
+the Bosses slice, so both wheels have thirteen slices in the same order. It only does so when the wheel has both;
+if you removed either, the wheel is left alone. The log says "Bosses moved into the Boss event slice".
 
 ### Commands bar
 
@@ -171,7 +175,8 @@ for `events.bossMinutes` (15) minutes. Clicking it sends the warp for its locati
 | `(?i)burning ?lands` | `/warp burninglands` |
 
 A location with no match shows `<Boss> · 2m (no warp)` and does nothing. With no recent spawn the slice
-reads `No boss event` (grey) and does nothing. Only the latest spawn is kept, in memory. Chat is read only
+reads `No boss` (grey) and a click sends `/warp Boss`, the Boss Arena. Either way, pointing at it fans out
+the boss warps in its arc (version 21; before, they were a separate Bosses slice). Only the latest spawn is kept, in memory. Chat is read only
 in ManaCube Survival.
 
 ### Homes
@@ -953,8 +958,8 @@ On Skyblock the mod keeps a separate tracker, wheel and SVA catalog. Survival's 
   warp), Team `/is team` (Party; arc: Island quests, which sends `/quests` and clicks the hub's "Island Team
   Quests" button, Prestige, Prestige shop, Challenges, Challenge shop, and Templates `/warp Island-Classic`, whose
   own arc fans out Classic, Aztec, Moon, Oasis and OldSchool), Daily reward `/cow` (arc: Crates; a plain `/cow`,
-  without Survival's badge), Boss event, TPA, Bosses `/warp Boss` (Cursed Witch, Great Wolf, Mana Golem, Kilton
-  Sr, Shadow Sorcerer, Dragon, Lava Beast). Config version 20 rebuilds it as described under
+  without Survival's badge), Boss event (arc: Cursed Witch, Great Wolf, Mana Golem, Kilton Sr, Shadow Sorcerer,
+  Dragon, Lava Beast `/warp LavaBeast`; "No boss" sends `/warp Boss`), TPA. Config version 20 rebuilds it as described under
   [Default layout](#default-layout). The /heal cooldown countdown is still Survival-only (command cooldowns are
   not kept per gamemode).
 - **TPA**: teleport requests are read on Skyblock too, so its TPA slice reads `Accept <name>` the same way.

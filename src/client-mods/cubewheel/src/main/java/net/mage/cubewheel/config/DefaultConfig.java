@@ -14,7 +14,7 @@ public final class DefaultConfig {
 	private DefaultConfig() {}
 
 	/** Current config format; see ConfigStore.migrate. */
-	public static final int CONFIG_VERSION = 20;
+	public static final int CONFIG_VERSION = 21;
 	/** Default HUD lines; files from before version 2 with an old default (6 or 8) are upgraded to it. */
 	public static final int HUD_MAX_LINES = 10;
 	/** The progress popup's visible time and the bounds ConfigNormalizer clamps it to. */
@@ -114,7 +114,7 @@ public final class DefaultConfig {
 	}
 
 	/**
-	 * Survival's wheel, version 20 (Michael 2026-12-12): fourteen slices, each with the entries that fan out in its
+	 * Survival's wheel, version 21 (Michael 2026-12-12): thirteen slices, each with the entries that fan out in its
 	 * arc, and no More ring (the top ring's centre dot opens the settings). Skyblock's has the same kind of thing in
 	 * each slot. Warps are spelt as the server lists them (/warp tab completion, capture 2026-12-12).
 	 */
@@ -174,11 +174,10 @@ public final class DefaultConfig {
 		// Rewards: the daily reward (/cow) on a click, crates (virtual keys) beside it.
 		w.add(leaf("Daily reward", "minecraft:milk_bucket", "/cow")
 			.withArc(leaf("Crates", "minecraft:tripwire_hook", "/crates")));
-		w.add(bossSlice());
-		// TPA: "Accept <name>" (/tpaccept <name>) while a teleport request is pending; friends to /tpa in its arc.
-		w.add(slice("TPA", "minecraft:player_head", "tpa"));
-		// Survival has no /warp LavaBeast: the Lava Beast is BOSS WARPS' "Lava Beast Lair" on /teleporter.
-		w.add(leaf("Bosses", "minecraft:dragon_head", "/warp Boss").withArc(
+		// Boss event: the live boss ("Mana Golem · 2m", its warp) or "No boss" (/warp Boss), with the boss warps in
+		// its arc (version 21: the Bosses slice moved in here). Survival has no /warp LavaBeast: the Lava Beast is
+		// BOSS WARPS' "Lava Beast Lair" on /teleporter.
+		w.add(bossSlice().withArc(
 			leaf("Cursed Witch", "minecraft:cauldron", "/warp CursedWitch"),
 			leaf("Great Wolf", "minecraft:wolf_armor", "/warp GreatWolf"),
 			leaf("Mana Golem", "minecraft:iron_block", "/warp ManaGolem"),
@@ -188,6 +187,8 @@ public final class DefaultConfig {
 			leaf("Shadow Sorcerer", "minecraft:wither_rose", "/warp ShadowSorcerer"),
 			leaf("Dragon", "minecraft:dragon_egg", "/warp Dragon"),
 			leaf("Dungeons", "minecraft:mossy_cobblestone", "/warp Dungeons")));
+		// TPA: "Accept <name>" (/tpaccept <name>) while a teleport request is pending; friends to /tpa in its arc.
+		w.add(slice("TPA", "minecraft:player_head", "tpa"));
 		return w;
 	}
 
@@ -257,16 +258,15 @@ public final class DefaultConfig {
 		// The daily reward is a plain /cow here: the live /cow state the Survival slice shows is Survival's.
 		w.add(leaf("Daily reward", "minecraft:milk_bucket", "/cow")
 			.withArc(leaf("Crates", "minecraft:tripwire_hook", "/crates")));
-		w.add(bossSlice()); // Skyblock announces bosses like Survival (capture 2026-11-06)
-		w.add(slice("TPA", "minecraft:player_head", "tpa"));
-		w.add(leaf("Bosses", "minecraft:dragon_head", "/warp Boss").withArc(
+		w.add(bossSlice().withArc(
 			leaf("Cursed Witch", "minecraft:cauldron", "/warp CursedWitch"),
 			leaf("Great Wolf", "minecraft:wolf_armor", "/warp GreatWolf"),
 			leaf("Mana Golem", "minecraft:iron_block", "/warp ManaGolem"),
 			leaf("Kilton Sr", "minecraft:skeleton_skull", "/warp KiltonBoss"),
 			leaf("Shadow Sorcerer", "minecraft:wither_rose", "/warp ShadowSorcerer"),
 			leaf("Dragon", "minecraft:dragon_egg", "/warp Dragon"),
-			leaf("Lava Beast", "minecraft:lava_bucket", "/warp LavaBeast")));
+			leaf("Lava Beast", "minecraft:lava_bucket", "/warp LavaBeast"))); // Skyblock announces bosses like Survival (capture 2026-11-06)
+		w.add(slice("TPA", "minecraft:player_head", "tpa"));
 		return w;
 	}
 

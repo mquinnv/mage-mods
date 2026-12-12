@@ -113,7 +113,7 @@ class ConfigStoreTest {
 		assertNull(s.reload());
 		assertTrue(Files.exists(f));
 		assertEquals(3, s.current().vaultCount);
-		assertEquals(14, s.current().wheel.size()); // top level incl. Homes, Shops, Sell, Isles and TPA
+		assertEquals(13, s.current().wheel.size()); // top level incl. Homes, Shops, Sell, Isles and TPA
 	}
 
 	@Test void localCountingDefaultsAndNormalisation() throws Exception {
@@ -178,7 +178,7 @@ class ConfigStoreTest {
 		List<String> all = new ArrayList<>();
 		Deque<WheelNode> q = new ArrayDeque<>(c.wheel);
 		while (!q.isEmpty()) { WheelNode n = q.pop(); if (n.command != null) all.add(n.command); if (n.children != null) q.addAll(n.children); if (n.outer != null) q.add(n.outer); if (n.arc != null) q.addAll(n.arc); }
-		for (String cmd : List.of("/sell", "/kilton", "/alchemist", "/enchanter", "/warp crops", "/warp spawners", "/warp Wolfhaven", "/warp Tangleroot", "/warp ManaGolem", "/warp TanglerootOutside", "/warp Morend", "/isles", "/warp Boss", "/teleporter", "/back", "/jobs", "/pquests", "/prestige", "/rtp", "/tasks", "/starshop", "/tinkerer", "/warp Dungeons"))
+		for (String cmd : List.of("/sell", "/kilton", "/alchemist", "/enchanter", "/warp crops", "/warp spawners", "/warp Wolfhaven", "/warp Tangleroot", "/warp ManaGolem", "/warp TanglerootOutside", "/warp Morend", "/isles", "/teleporter", "/back", "/jobs", "/pquests", "/prestige", "/rtp", "/tasks", "/starshop", "/tinkerer", "/warp Dungeons"))
 			assertTrue(all.contains(cmd), cmd);
 		assertTrue(WheelUpgrade.walk(c.wheel).stream().anyMatch(n -> "homes".equals(n.dynamic)));
 		assertTrue(WheelUpgrade.walk(c.wheel).stream().anyMatch(n -> "vaults".equals(n.dynamic))); // PV 1…N
@@ -613,8 +613,8 @@ class ConfigStoreTest {
 		Files.writeString(f, "{\"configVersion\": 17}");
 		ConfigStore s = new ConfigStore(f);
 		assertNull(s.reload());
-		assertEquals(20, DefaultConfig.CONFIG_VERSION);
-		assertEquals(20, s.current().configVersion);
+		assertEquals(21, DefaultConfig.CONFIG_VERSION);
+		assertEquals(21, s.current().configVersion);
 		assertTrue(s.current().manaNames.jade);
 		assertTrue(s.current().manaNames.subtitles);
 		Files.writeString(f, "{\"configVersion\": 18, \"manaNames\": {\"jade\": false}}");
@@ -713,7 +713,7 @@ class ConfigStoreTest {
 		String survival = GSON.toJson(withFriend(DefaultConfig.wheel())), skyblock = GSON.toJson(withFriend(DefaultConfig.skyblockWheel()));
 		assertEquals(survival, GSON.toJson(s.current().wheel));
 		assertEquals(skyblock, GSON.toJson(s.current().wheelSkyblock));
-		assertEquals(20, s.current().configVersion);
+		assertEquals(DefaultConfig.CONFIG_VERSION, s.current().configVersion);
 		assertTrue(s.warnings().stream().anyMatch(w -> w.startsWith("wheel: new layout")), s.warnings().toString());
 		assertTrue(s.warnings().stream().anyMatch(w -> w.startsWith("Skyblock wheel: new layout")), s.warnings().toString());
 		assertFalse(String.join("\n", s.warnings()).contains(WheelUpgrade.CUSTOM), s.warnings().toString());
@@ -753,16 +753,16 @@ class ConfigStoreTest {
 		ConfigStore s = new ConfigStore(f);
 		assertNull(s.reload());
 		List<WheelNode> w = s.current().wheel;
-		assertEquals(15, w.size());
-		WheelNode custom = w.get(14);
+		assertEquals(14, w.size());
+		WheelNode custom = w.get(13);
 		assertEquals(WheelUpgrade.CUSTOM, custom.label);
 		assertEquals(List.of("/home farm", "/warp mine"), custom.children.stream().map(n -> n.command).toList());
 		List<WheelNode> sb = s.current().wheelSkyblock;
-		assertEquals(15, sb.size());
-		assertEquals(List.of("Island Team Quests", "Next"), sb.get(14).children.get(0).thenClick);
+		assertEquals(14, sb.size());
+		assertEquals(List.of("Island Team Quests", "Next"), sb.get(13).children.get(0).thenClick);
 		assertTrue(s.warnings().stream().anyMatch(x -> x.contains("Mine (/warp mine)") && x.contains("Farm (/home farm)")), s.warnings().toString());
 		// The new defaults themselves are untouched by it.
-		List<WheelNode> fourteen = new ArrayList<>(w.subList(0, 14));
+		List<WheelNode> fourteen = new ArrayList<>(w.subList(0, 13));
 		assertEquals(GSON.toJson(withFriend(DefaultConfig.wheel())), GSON.toJson(fourteen));
 	}
 
@@ -778,7 +778,7 @@ class ConfigStoreTest {
 		ConfigStore s = new ConfigStore(f);
 		assertNull(s.reload());
 		List<WheelNode> w = s.current().wheel;
-		assertEquals(14, w.size());
+		assertEquals(13, w.size());
 		assertEquals(List.of("/heal", "/fly", "/feed", "/craft", "/fix"), w.get(7).arc.stream().map(n -> n.command).toList());
 		assertEquals(List.of("/home base"), w.get(1).children.stream().map(n -> n.command).toList());
 	}
@@ -794,5 +794,71 @@ class ConfigStoreTest {
 		assertNull(s.reload());
 		assertEquals(GSON.toJson(withFriend(DefaultConfig.skyblockWheel())), GSON.toJson(s.current().wheelSkyblock));
 		assertTrue(s.warnings().stream().noneMatch(x -> x.startsWith("Skyblock wheel")), s.warnings().toString());
+	}
+
+	// Version 21 (beta.110): the Bosses slice moves into the Boss event slice.
+
+	/** A version 20 wheel: today's default with the boss warps back on a Bosses slice after TPA. */
+	static List<WheelNode> v20(List<WheelNode> now) {
+		List<WheelNode> w = new ArrayList<>(now);
+		WheelNode boss = w.stream().filter(n -> n.isSlice() && "boss".equals(n.dynamic)).findFirst().orElseThrow();
+		WheelNode bosses = WheelNode.leaf("Bosses", "minecraft:dragon_head", "/warp Boss").withArc(boss.arc.toArray(new WheelNode[0]));
+		boss.arc = null;
+		w.add(bosses);
+		return w;
+	}
+
+	private ConfigStore loadV20(List<WheelNode> survival, List<WheelNode> skyblock) throws Exception {
+		CubeWheelConfig c = DefaultConfig.create();
+		c.configVersion = 20;
+		c.wheel = survival;
+		c.wheelSkyblock = skyblock;
+		Path f = dir.resolve("cubewheel.json");
+		Files.writeString(f, GSON.toJson(c));
+		ConfigStore s = new ConfigStore(f);
+		assertNull(s.reload());
+		return s;
+	}
+
+	@Test void aStockV20FileGetsBossesInTheBossEventSlice() throws Exception {
+		List<WheelNode> sv = v20(withFriend(DefaultConfig.wheel())), sb = v20(withFriend(DefaultConfig.skyblockWheel()));
+		assertEquals(14, sv.size());
+		assertEquals("Bosses", sv.get(13).label);
+		ConfigStore s = loadV20(sv, sb);
+		assertEquals(GSON.toJson(withFriend(DefaultConfig.wheel())), GSON.toJson(s.current().wheel));
+		assertEquals(GSON.toJson(withFriend(DefaultConfig.skyblockWheel())), GSON.toJson(s.current().wheelSkyblock));
+		assertEquals(13, s.current().wheel.size());
+		assertEquals(21, s.current().configVersion);
+		assertTrue(s.warnings().contains("wheel: Bosses moved into the Boss event slice"), s.warnings().toString());
+		assertTrue(s.warnings().contains("Skyblock wheel: Bosses moved into the Boss event slice"), s.warnings().toString());
+		ConfigStore again = new ConfigStore(dir.resolve("cubewheel.json"));
+		assertNull(again.reload());
+		assertTrue(again.warnings().isEmpty(), again.warnings().toString());
+	}
+
+	@Test void yourEditsToTheBossesArcComeAlong() throws Exception {
+		List<WheelNode> sv = v20(DefaultConfig.wheel());
+		WheelNode bosses = sv.get(13);
+		bosses.arc.remove(8); // no Dungeons
+		bosses.arc.add(0, WheelNode.leaf("Golden Knight", "minecraft:gold_block", "/warp GoldenKnight"));
+		ConfigStore s = loadV20(sv, v20(DefaultConfig.skyblockWheel()));
+		WheelNode boss = s.current().wheel.get(11);
+		assertEquals("boss", boss.dynamic);
+		assertEquals(List.of("/warp GoldenKnight", "/warp CursedWitch", "/warp GreatWolf", "/warp ManaGolem", "/warp VolcanoGolem",
+				"/teleporter", "/warp KiltonBoss", "/warp ShadowSorcerer", "/warp Dragon"), boss.arc.stream().map(n -> n.command).toList());
+		assertEquals(List.of("BOSS WARPS=Lava Beast Lair"), boss.arc.get(5).thenClick);
+		assertTrue(s.current().wheel.stream().noneMatch(n -> "Bosses".equals(n.label)));
+	}
+
+	@Test void aWheelWithoutEitherSliceIsLeftAlone() throws Exception {
+		List<WheelNode> noBossSlice = v20(DefaultConfig.wheel());
+		noBossSlice.removeIf(n -> n.isSlice() && "boss".equals(n.dynamic));
+		List<WheelNode> noBosses = DefaultConfig.skyblockWheel();
+		noBosses.stream().filter(n -> n.isSlice() && "boss".equals(n.dynamic)).findFirst().orElseThrow().arc = null;
+		String sv = GSON.toJson(noBossSlice), sb = GSON.toJson(noBosses);
+		ConfigStore s = loadV20(noBossSlice, noBosses);
+		assertEquals(sv, GSON.toJson(s.current().wheel));
+		assertEquals(sb, GSON.toJson(s.current().wheelSkyblock));
+		assertTrue(s.warnings().stream().noneMatch(w -> w.contains("Bosses moved")), s.warnings().toString());
 	}
 }

@@ -517,4 +517,42 @@ public final class WheelUpgrade {
 		String c = command.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
 		return c.startsWith("/") ? c.substring(1) : c;
 	}
+
+	/**
+	 * Version 21: the Bosses slice's boss warps move into the Boss event slice's arc and the Bosses slice goes, so
+	 * "No boss" is no longer a dead slice (it sends {@code /warp Boss}, the old Bosses click). Only when the top
+	 * level has both: a wheel where you removed either is left alone. Your edits to the Bosses arc (or ring) come
+	 * along; a click of your own on it (not /warp Boss) becomes the first arc entry. True when it moved.
+	 */
+	public static boolean bossesIntoBossSlice(List<WheelNode> wheel) {
+		if (wheel == null) return false;
+		WheelNode boss = null, bosses = null;
+		for (WheelNode n : wheel) {
+			if (n == null) continue;
+			if (boss == null && n.isSlice() && "boss".equals(n.dynamic)) boss = n;
+			else if (bosses == null && !n.isSlice() && isBosses(n)) bosses = n;
+		}
+		if (boss == null || bosses == null) return false;
+		List<WheelNode> moved = new ArrayList<>();
+		if (bosses.command != null && !bosses.command.trim().equalsIgnoreCase("/warp boss")) {
+			moved.add(WheelNode.leaf(bosses.label, bosses.icon, bosses.command));
+		}
+		if (bosses.arc != null) moved.addAll(bosses.arc);
+		else if (bosses.children != null) for (WheelNode c : bosses.children) if (c != null && c.isLeaf()) moved.add(c);
+		List<WheelNode> arc = boss.arc == null ? new ArrayList<>() : new ArrayList<>(boss.arc);
+		java.util.Set<String> have = new java.util.HashSet<>();
+		for (WheelNode a : arc) have.add(entryKey(a));
+		for (WheelNode m : moved) if (have.add(entryKey(m))) arc.add(m);
+		boss.arc = arc.isEmpty() ? null : arc;
+		wheel.remove(bosses);
+		return true;
+	}
+
+	/** The Bosses slice: labelled "Bosses" or sending /warp Boss, with boss warps in an arc or ring. */
+	private static boolean isBosses(WheelNode n) {
+		boolean named = "Bosses".equalsIgnoreCase(n.label == null ? "" : n.label.trim())
+				|| (n.command != null && n.command.trim().equalsIgnoreCase("/warp boss"));
+		boolean holds = (n.arc != null && !n.arc.isEmpty()) || (n.isRing() && n.children != null && !n.children.isEmpty());
+		return named && holds;
+	}
 }

@@ -133,7 +133,7 @@ class WheelUpgradeTest {
 	@Test void newDefaultTopLevelOrder() {
 		List<WheelNode> w = DefaultConfig.wheel();
 		assertEquals(List.of("Sushi", "Homes", "Teleporter", "Jobs", "Shop", "Sell", "Vaults", "Commands",
-				"Isles", "Party", "Daily reward", "Boss event", "TPA", "Bosses"), labels(w));
+				"Isles", "Party", "Daily reward", "Boss event", "TPA"), labels(w));
 		for (WheelNode n : w) assertNull(n.outer, n.label + " still sticks out"); // every second entry is an arc now
 		assertEquals(List.of("Back", "Spawn", "Overworld", "The End", "Resource World", "Resource Nether", "Mana Pond", "PvP",
 				"Tutorial"), labels(w.get(2).arc));
@@ -170,8 +170,10 @@ class WheelUpgradeTest {
 		assertTrue(w.get(11).isSlice());
 		assertEquals("boss", w.get(11).dynamic);
 		assertEquals("tpa", w.get(12).dynamic);
-		WheelNode bosses = w.get(13);
-		assertEquals("/warp Boss", bosses.command);
+		WheelNode bosses = w.get(11); // version 21: the boss warps are the Boss event slice's arc
+		assertTrue(bosses.isSlice());
+		assertNull(bosses.command);
+		assertEquals(net.mage.cubewheel.live.BossSlice.ARENA, "/warp Boss"); // what "No boss" sends
 		assertEquals(List.of("Cursed Witch", "Great Wolf", "Mana Golem", "Volcano Golem", "Lava Beast", "Kilton Sr",
 				"Shadow Sorcerer", "Dragon", "Dungeons"), labels(bosses.arc));
 		assertEquals("/teleporter", bosses.arc.get(4).command); // no /warp LavaBeast on Survival
@@ -470,11 +472,11 @@ class WheelUpgradeTest {
 	@Test void skyblockTopLevelMirrorsSurvival() {
 		List<WheelNode> sb = DefaultConfig.skyblockWheel(), sv = DefaultConfig.wheel();
 		assertEquals(List.of("Hell", "Island", "Spawn", "Tasks", "Shop", "Sell all", "Vaults", "Commands",
-				"Worlds", "Team", "Daily reward", "Boss event", "TPA", "Bosses"), labels(sb));
-		assertEquals(14, sv.size());
-		assertEquals(14, sb.size());
+				"Worlds", "Team", "Daily reward", "Boss event", "TPA"), labels(sb));
+		assertEquals(13, sv.size());
+		assertEquals(13, sb.size());
 		// The same kind of thing in each slot.
-		for (int i = 0; i < 14; i++) {
+		for (int i = 0; i < 13; i++) {
 			WheelNode a = sv.get(i), b = sb.get(i);
 			assertEquals(a.isBar(), b.isBar(), "slot " + i);
 			assertEquals(a.isSlice(), b.isSlice(), "slot " + i);
@@ -490,7 +492,7 @@ class WheelUpgradeTest {
 		assertEquals(List.of("/back", "/warp Fishing", "/warp PVP", "/warp Leaderboard", "/warp Tutorial"),
 				sb.get(2).arc.stream().map(n -> n.command).toList());
 		assertEquals(List.of("/warp CursedWitch", "/warp GreatWolf", "/warp ManaGolem", "/warp KiltonBoss", "/warp ShadowSorcerer",
-				"/warp Dragon", "/warp LavaBeast"), sb.get(13).arc.stream().map(n -> n.command).toList());
+				"/warp Dragon", "/warp LavaBeast"), sb.get(11).arc.stream().map(n -> n.command).toList());
 		for (WheelNode n : WheelUpgrade.walk(sb)) {
 			if (n.children != null) assertTrue(n.children.size() <= 8, n.label + ": " + n.children.size());
 		}

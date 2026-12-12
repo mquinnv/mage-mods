@@ -83,6 +83,14 @@ public final class SliceViews {
 		return node.isLeaf() ? node.command : null;
 	}
 
+	/**
+	 * {@code node}'s own arc, or null: whatever its live view says, so the Boss event slice fans its boss warps out
+	 * while it reads "No boss" just as while a boss is up.
+	 */
+	public static List<WheelNode> ownArc(WheelNode node) {
+		return node == null || node.arc == null || node.arc.isEmpty() ? null : node.arc;
+	}
+
 	/** True if activating {@code node} opens a ring (not a leaf, slice or placeholder). */
 	public static boolean opens(WheelNode node) {
 		return node != null && !node.isLeaf() && !node.isSlice() && (node.isRing() || node.isDynamic());

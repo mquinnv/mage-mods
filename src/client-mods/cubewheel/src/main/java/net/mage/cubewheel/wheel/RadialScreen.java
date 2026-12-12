@@ -697,7 +697,8 @@ public final class RadialScreen extends Screen {
 	 */
 	private static List<WheelNode> arcOf(WheelNode node) {
 		if (node == null) return null;
-		if (node.arc != null) return node.arc.isEmpty() ? null : node.arc;
+		List<WheelNode> own = SliceViews.ownArc(node);
+		if (own != null) return own;
 		if (!node.asArc || node.isLeaf()) return null;
 		List<WheelNode> out = new java.util.ArrayList<>();
 		for (WheelNode c : resolve(node, false)) {

@@ -165,11 +165,19 @@ class WheelEditsTest {
 		assertSaveStable(more.wheel());
 	}
 
+	/** Version 21: the Boss event slice holds the boss warps in its arc, so a live slice takes arc entries too. */
+	@Test void addToArcAppendsToALiveSlice() {
+		Result r = WheelEdits.addToArc(wheel(), BOSS, WheelNode.leaf("Golden Knight", null, "/warp GoldenKnight"));
+		assertNull(r.error(), r.error());
+		WheelNode boss = r.wheel().get(11);
+		assertEquals("/warp GoldenKnight", boss.arc.get(boss.arc.size() - 1).command);
+		assertEquals(BOSS.arcEntry(boss.arc.size() - 1), r.selected());
+	}
+
 	@Test void addToArcIsRefusedForEverythingButACommandLeaf() {
 		WheelNode leaf = WheelNode.leaf("L", null, "/l");
 		assertNotNull(WheelEdits.addToArc(wheel(), MORE, leaf).error(), "ring");
 		assertNotNull(WheelEdits.addToArc(wheel(), HOMES, leaf).error(), "live ring");
-		assertNotNull(WheelEdits.addToArc(wheel(), BOSS, leaf).error(), "live slice");
 		assertNotNull(WheelEdits.addToArc(wheel(), SUSHI.arcEntry(0), leaf).error(), "arc entry");
 		assertNotNull(WheelEdits.addToArc(wheel(), JOBS, WheelNode.ring("R", null)).error(), "ring into an arc");
 		assertNotNull(WheelEdits.addToArc(wheel(), JOBS, WheelNode.slice("B", null, "boss")).error(), "slice into an arc");

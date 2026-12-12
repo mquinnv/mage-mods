@@ -46,12 +46,17 @@ public final class WheelEdits {
 		return insertAfter(wheel, at, ring);
 	}
 
-	/** Appends {@code leaf} to the arc of the command leaf (or command bar) at {@code slice}. */
+	/**
+	 * Appends {@code leaf} to the arc of the command leaf, command bar or live slice (the Boss event's boss warps, the
+	 * TPA slice's friends) at {@code slice}.
+	 */
 	public static Result addToArc(List<WheelNode> wheel, Path slice, WheelNode leaf) {
 		List<WheelNode> w = copy(wheel);
 		Loc at = locate(w, slice);
 		if (at == null) return fail(wheel, "That entry no longer exists.");
-		if (kind(at) != Kind.LEAF && kind(at) != Kind.BAR) return fail(wheel, "Only a command entry or a command bar can have an arc.");
+		if (kind(at) != Kind.LEAF && kind(at) != Kind.BAR && kind(at) != Kind.LIVE_SLICE) {
+			return fail(wheel, "Only a command entry, a command bar or a live slice can have an arc.");
+		}
 		WheelNode entry = prepared(leaf);
 		String problem = WheelNodeCheck.problem(entry, true);
 		if (problem != null) return fail(wheel, problem);

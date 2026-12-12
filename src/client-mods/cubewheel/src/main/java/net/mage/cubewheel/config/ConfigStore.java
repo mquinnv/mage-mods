@@ -131,7 +131,8 @@ public final class ConfigStore {
 	 * is rebuilt in Survival's slot order with your own entries under More › Custom and Survival's TPA friends copied
 	 * onto its TPA slice ({@link WheelUpgrade#skyblockParity}). Version 20: both wheels become the new fourteen-slice
 	 * layouts with no More ring ({@link WheelUpgrade#rebuild}); the upgrades before it build on the frozen version 19
-	 * defaults ({@link V19Defaults}).
+	 * defaults ({@link V19Defaults}). Version 21: the Bosses slice moves into the Boss event slice's arc
+	 * ({@link WheelUpgrade#bossesIntoBossSlice}).
 	 */
 	private static boolean migrate(CubeWheelConfig c, List<String> notes, int target) {
 		if (c.configVersion >= target) return false;
@@ -240,6 +241,12 @@ public final class ConfigStore {
 				c.wheelSkyblock = DefaultConfig.skyblockWheel();
 				if (c.wheel != null) WheelUpgrade.copyTpaFriends(c.wheel, c.wheelSkyblock);
 			}
+		}
+		if (c.configVersion < 21 && target >= 21) {
+			// The Bosses slice's arc moves into the Boss event slice: "No boss" now sends /warp Boss. Fourteen slices
+			// become thirteen on both wheels, still in the same order.
+			if (WheelUpgrade.bossesIntoBossSlice(c.wheel)) notes.add("wheel: Bosses moved into the Boss event slice");
+			if (WheelUpgrade.bossesIntoBossSlice(c.wheelSkyblock)) notes.add("Skyblock wheel: Bosses moved into the Boss event slice");
 		}
 		c.configVersion = target;
 		return true;

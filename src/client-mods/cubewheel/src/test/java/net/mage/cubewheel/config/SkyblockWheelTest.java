@@ -23,7 +23,7 @@ class SkyblockWheelTest {
 				"/worlds", "/warp Wolfhaven", "/warp Tangleroot", "/warp Sandara", "/warp Morend", "/warp Icehaven",
 				"/warp Burninglands", "/warp ManaGolem", "/warp GreatWolf", "/warp Volcano", "/warp LavaBeast",
 				"/warp TangleDungeon", "/warp sandarapond", "/warp DesertDungeon", "/warp FrozenDungeon", "/warp CursedWitch",
-				"/spawn", "/back", "/warp Fishing", "/warp PVP", "/warp Leaderboard", "/warp Tutorial", "/warp Boss",
+				"/spawn", "/back", "/warp Fishing", "/warp PVP", "/warp Leaderboard", "/warp Tutorial",
 				"/warp KiltonBoss", "/warp ShadowSorcerer", "/warp Dragon", "/warp Island-Classic", "/warp Island-OldSchool",
 				"/tasks", "/quests", "/prestige", "/prestigeshop", "/challenges", "/challengeshop",
 				"/cow", "/crates", "/heal", "/fly", "/feed", "/craft",
