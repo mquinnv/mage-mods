@@ -189,6 +189,25 @@ class CaptureLogTest {
 		assertEquals(0, out.get(2).getAsJsonArray("lines").size());
 	}
 
+	/** An in-place change keeps afterCommand, says inPlace, and carries each item's lore with its formatting. */
+	@Test void inPlaceContainerLinesCarryStyledLore() throws Exception {
+		CaptureLog log = new CaptureLog(dir);
+		log.toggle();
+		log.noteCommand("/teleporter", 1_000);
+		ItemView worlds = new ItemView(4, "minecraft:grass_block", "WORLDS", List.of("◎ Overworld", "◎ The End"));
+		log.container("Teleporter", List.of(worlds), List.of(List.of("§7◎ Overworld", "§a§l◎ The End")), true, 3_000);
+		log.container("Teleporter", List.of(worlds), 3_100); // the plain form: no loreRaw, no inPlace
+		List<JsonObject> out = lines(dir.resolve("1970-01-01.jsonl"));
+		assertTrue(out.get(0).get("inPlace").getAsBoolean());
+		assertEquals("/teleporter", out.get(0).get("afterCommand").getAsString());
+		assertEquals(2_000, out.get(0).get("afterCommandMs").getAsLong());
+		JsonObject item = out.get(0).getAsJsonArray("items").get(0).getAsJsonObject();
+		assertEquals("◎ The End", item.getAsJsonArray("lore").get(1).getAsString());
+		assertEquals("§a§l◎ The End", item.getAsJsonArray("loreRaw").get(1).getAsString());
+		assertFalse(out.get(1).has("inPlace"));
+		assertFalse(out.get(1).getAsJsonArray("items").get(0).getAsJsonObject().has("loreRaw"));
+	}
+
 	@Test void containerRecordsTheLastCommandSentBeforeIt() throws Exception {
 		CaptureLog log = new CaptureLog(dir);
 		log.toggle();

@@ -1008,7 +1008,11 @@ menu capture keep working.
 Each line is JSON with a kind:
 
 - `chat`: a chat/game message (JSON and plain text); `"overlay": true` for action-bar game messages.
-- `container`: menu title, and per slot the item id, name and lore.
+- `container`: menu title, and per slot the item id, name and lore, plus `loreRaw`: the same lore lines with their
+  formatting as legacy codes (`§a` green, `§l` bold, `§#FFA04D` for other colours), so a line marked only by its
+  colour (the selected world on /teleporter's WORLDS selector) can be told apart. A menu whose contents change while
+  it stays open (no new menu, e.g. right-clicking that selector) gets another line with `"inPlace": true` once the
+  change has held 5 ticks; numbers alone changing (a countdown) do not count.
 - `actionbar`: action-bar text, when it changes.
 - `bossbars`: boss bar names and progress, when they change.
 - `sidebar`: the scoreboard sidebar title and lines as drawn, when they change.

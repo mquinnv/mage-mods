@@ -3,6 +3,8 @@ package net.mage.cubewheel.tracker;
 import net.mage.cubewheel.CubeWheelClient;
 import net.mage.cubewheel.ServerGate;
 import net.mage.cubewheel.capture.CaptureLog;
+import net.mage.cubewheel.capture.MenuChange;
+import net.mage.cubewheel.capture.StyledText;
 import net.mage.cubewheel.config.CubeWheelConfig;
 import net.mage.cubewheel.live.LiveWatcher;
 import net.mage.cubewheel.sidebar.Gamemode;
@@ -18,6 +20,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +28,8 @@ import net.minecraft.world.item.component.ItemLore;
 
 /**
  * Minecraft adapter for the tracker: reads the top-container slots of server GUIs a few ticks after
- * they open (servers fill slots after the screen appears) and once more when they close. Passive (never
+ * they open (servers fill slots after the screen appears) and once more when they close. While capture is on it
+ * also logs a menu whose contents change in place afterwards (see {@link MenuChange}). Passive (never
  * sends anything) except for a wheel entry's one armed follow-up click ({@link net.mage.cubewheel.wheel.ThenClick}). While a tracker refresh runs, the menus it opens take no
  * mouse input and no keys but Esc, so nothing can be clicked in a menu the player cannot see.
  */
@@ -93,10 +97,36 @@ public final class ContainerHook {
 		return out;
 	}
 
+	/** Each non-empty slot's lore lines with their formatting as legacy codes, in the order of {@link #views}. */
+	static List<List<String>> rawLore(AbstractContainerScreen<?> screen) {
+		List<List<String>> out = new ArrayList<>();
+		for (Slot slot : screen.getMenu().slots) {
+			if (slot.container instanceof Inventory) continue;
+			ItemStack stack = slot.getItem();
+			if (stack.isEmpty()) continue;
+			ItemLore lore = stack.get(DataComponents.LORE);
+			List<String> lines = new ArrayList<>();
+			if (lore != null) for (Component line : lore.lines()) lines.add(styled(line));
+			out.add(lines);
+		}
+		return out;
+	}
+
+	private static String styled(Component line) {
+		List<StyledText.Run> runs = new ArrayList<>();
+		line.visit((style, text) -> {
+			runs.add(new StyledText.Run(text, style.getColor() == null ? null : style.getColor().serialize(), style.isBold(),
+					style.isItalic(), style.isUnderlined(), style.isStrikethrough(), style.isObfuscated()));
+			return Optional.empty();
+		}, Style.EMPTY);
+		return StyledText.encode(runs);
+	}
+
 	private static final class Session {
 		private final AbstractContainerScreen<?> screen;
 		private int ticks;
-		private List<ItemView> lastCaptured;
+		/** What was last written to the capture log for this menu, so a change in place is written once. */
+		private final MenuChange change = new MenuChange();
 
 		Session(AbstractContainerScreen<?> screen) {
 			this.screen = screen;
@@ -108,6 +138,26 @@ public final class ContainerHook {
 		void tick() {
 			ticks++;
 			if (ticks == FIRST_SCAN_TICK || ticks == SECOND_SCAN_TICK) scan();
+			else if (ticks > SECOND_SCAN_TICK) watchInPlace();
+		}
+
+		/**
+		 * After the scans, while capture is on: a menu whose items change without a new menu opening (the
+		 * /teleporter WORLDS selector's lore as you right-click it) gets a container line marked inPlace, once the
+		 * change has held a few ticks.
+		 */
+		private void watchInPlace() {
+			try {
+				CaptureLog capture = CubeWheelClient.capture();
+				if (capture == null || !capture.enabled() || !ServerGate.active(CubeWheelClient.config().current())) return;
+				List<ItemView> items = views(screen);
+				List<List<String>> raw = rawLore(screen);
+				if (!change.due(items, raw, ticks)) return;
+				capture.container(screen.getTitle().getString(), items, raw, true, System.currentTimeMillis());
+				change.captured(items, raw);
+			} catch (RuntimeException e) {
+				CubeWheelClient.LOG.error("[cubewheel] in-place capture failed", e);
+			}
 		}
 
 		void closeScan() {
@@ -126,9 +176,12 @@ public final class ContainerHook {
 				// on the first menu after the entry was taken, and only while that menu is open.
 				if (!closing) net.mage.cubewheel.wheel.ThenClick.onMenu(screen, items);
 				CaptureLog capture = CubeWheelClient.capture();
-				if (capture != null && capture.enabled() && !items.equals(lastCaptured)) {
-					capture.container(title, items, now);
-					lastCaptured = items;
+				if (capture != null && capture.enabled()) {
+					List<List<String>> raw = rawLore(screen);
+					if (!change.isCaptured(items, raw)) {
+						capture.container(title, items, raw, false, now);
+						change.captured(items, raw);
+					}
 				}
 				// Parkour, hub and the rest have look-alike menus: Survival and Skyblock only.
 				if (!ServerGate.tracks(cfg)) return;

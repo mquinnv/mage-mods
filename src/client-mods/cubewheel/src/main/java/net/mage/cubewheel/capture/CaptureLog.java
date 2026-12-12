@@ -394,18 +394,29 @@ public final class CaptureLog {
 	}
 
 	public void container(String title, List<ItemView> items, long now) {
+		container(title, items, null, false, now);
+	}
+
+	/**
+	 * A container line. {@code loreRaw} (per item, in the order of {@code items}; may be null) is each item's lore with
+	 * its formatting kept as legacy codes ({@link StyledText}), written as {@code loreRaw} beside the plain
+	 * {@code lore}. {@code inPlace}: the open menu's contents changed without a new menu opening ({@link MenuChange}).
+	 */
+	public void container(String title, List<ItemView> items, List<List<String>> loreRaw, boolean inPlace, long now) {
 		if (!enabled) return;
 		JsonObject o = new JsonObject();
 		o.addProperty("t", now);
 		o.addProperty("kind", "container");
 		o.addProperty("title", title);
+		if (inPlace) o.addProperty("inPlace", true);
 		if (lastCommand != null) {
 			o.addProperty("afterCommand", lastCommand);
 			o.addProperty("afterCommandMs", now - lastCommandAt);
 		}
 		JsonArray arr = new JsonArray();
 		if (items != null) {
-			for (ItemView item : items) {
+			for (int n = 0; n < items.size(); n++) {
+				ItemView item = items.get(n);
 				if (item == null) continue;
 				JsonObject i = new JsonObject();
 				i.addProperty("slot", item.slot());
@@ -414,6 +425,12 @@ public final class CaptureLog {
 				JsonArray lore = new JsonArray();
 				if (item.lore() != null) item.lore().forEach(lore::add);
 				i.add("lore", lore);
+				List<String> raw = loreRaw != null && n < loreRaw.size() ? loreRaw.get(n) : null;
+				if (raw != null) {
+					JsonArray r = new JsonArray();
+					raw.forEach(r::add);
+					i.add("loreRaw", r);
+				}
 				arr.add(i);
 			}
 		}
