@@ -619,6 +619,11 @@ Tracker
 - `tracker.hudVisible` and the "Toggle tracker HUD" key show or hide it; `hudMaxLines`, `worldFilter`, pins and
   hidden entries work as before. While the Jobs panel is on, job entries are left out.
 - Loading a config older than version 5 gives the panel the Jobs panel's corner and offset.
+- The scoreboard sidebar: where the panel shares the sidebar's column (placed at the right edge) and would run into
+  it, it shows only the rows that fit above the sidebar's top (2 px gap) and a grey "+N more" row for the rest. The
+  sidebar's place is worked out as vanilla draws it (its lines and title, 9 px each, centred a third of its height
+  below the screen's middle; its width from the widest line). With no sidebar, or a panel elsewhere, nothing
+  changes. The Jobs panel does the same.
 
 ### Progress popup
 

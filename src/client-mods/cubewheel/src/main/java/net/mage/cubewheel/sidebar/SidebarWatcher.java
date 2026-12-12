@@ -132,6 +132,45 @@ public final class SidebarWatcher {
 		}
 	}
 
+	/**
+	 * Where vanilla draws the sidebar right now, as Hud.displayScoreboardSidebar (26.2) measures it: the entry count
+	 * and the widest of the title and each "name: score" (the ": " and score only when the score is not blank); null
+	 * when no sidebar is shown.
+	 */
+	public static net.mage.cubewheel.hud.SidebarArea area(Minecraft mc, int guiWidth, int guiHeight) {
+		if (mc.level == null || mc.player == null) return null;
+		Objective objective = displayed(mc);
+		if (objective == null) return null;
+		Scoreboard scoreboard = objective.getScoreboard();
+		net.minecraft.client.gui.Font font = mc.font;
+		net.minecraft.network.chat.numbers.NumberFormat format =
+				objective.numberFormatOrDefault(net.minecraft.network.chat.numbers.StyledFormat.SIDEBAR_DEFAULT);
+		List<PlayerScoreEntry> entries = scoreboard.listPlayerScores(objective).stream()
+				.filter(e -> !e.isHidden()).sorted(ORDER).limit(MAX_LINES).toList();
+		int width = font.width(objective.getDisplayName());
+		int spacer = font.width(": ");
+		for (PlayerScoreEntry e : entries) {
+			int name = font.width(PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(e.owner()), e.ownerName()));
+			int score = font.width(e.formatValue(format));
+			width = Math.max(width, name + (score > 0 ? spacer + score : 0));
+		}
+		return net.mage.cubewheel.hud.SidebarArea.of(guiWidth, guiHeight, entries.size(), width);
+	}
+
+	/** The objective vanilla shows in the sidebar: your team colour's slot first, else the sidebar slot; null if none. */
+	private static Objective displayed(Minecraft mc) {
+		Scoreboard scoreboard = mc.level.getScoreboard();
+		PlayerTeam own = scoreboard.getPlayersTeam(mc.player.getScoreboardName());
+		if (own != null) {
+			Optional<TeamColor> color = own.getColor();
+			if (color.isPresent() && color.get().displaySlot() != null) {
+				Objective o = scoreboard.getDisplayObjective(color.get().displaySlot());
+				if (o != null) return o;
+			}
+		}
+		return scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
+	}
+
 	/** Mirrors Hud.extractScoreboardSidebar/displayScoreboardSidebar (26.2) without drawing. */
 	static Snapshot read(Minecraft mc) {
 		Scoreboard scoreboard = mc.level.getScoreboard();

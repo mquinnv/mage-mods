@@ -154,8 +154,10 @@ public final class CubeWheelClient implements ClientModInitializer {
 		// Quests above Jobs in the left column (Michael 2026-10-08).
 		PanelsHud.add(PanelsHud.perTick(TrackerPanel::panel, c -> c.tracker.position), c -> c.tracker.position,
 				DefaultConfig::trackerPosition);
+		PanelsHud.clearsSidebar(); // the Tracker stops above the scoreboard sidebar when it shares its column
 		PanelsHud.add(PanelsHud.perTick(JobsPanel::panel, c -> c.tracker.jobsPanel.position), c -> c.tracker.jobsPanel.position,
 				DefaultConfig::jobsPanelPosition); // under the Quests panel
+		PanelsHud.clearsSidebar(); // the Jobs panel too, when it is moved into that column
 		PanelsHud.add(PanelsHud.perTick(net.mage.cubewheel.tracker.FocusPanel::panel, c -> c.focus.position), c -> c.focus.position,
 				DefaultConfig::focusPosition); // bottom left: the entry you last made progress on
 		PanelsHud.add(BoosterWatcher::panel, c -> c.boosters.position, DefaultConfig::boostersPosition);

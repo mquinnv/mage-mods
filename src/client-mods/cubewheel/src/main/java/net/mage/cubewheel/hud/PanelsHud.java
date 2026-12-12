@@ -66,6 +66,9 @@ public final class PanelsHud implements HudElement {
 	/** Per source: its position in the live config, and its default (for the arrange screen). */
 	private static final List<Function<net.mage.cubewheel.config.CubeWheelConfig, net.mage.cubewheel.config.CubeWheelConfig.Position>> POSITIONS = new ArrayList<>();
 	private static final List<java.util.function.Supplier<net.mage.cubewheel.config.CubeWheelConfig.Position>> DEFAULTS = new ArrayList<>();
+	/** Sources whose panel stops above the scoreboard sidebar when it shares the sidebar's column (the Tracker). */
+	private static final java.util.Set<Integer> CLEARS_SIDEBAR = new java.util.HashSet<>();
+	private static final int MORE_COLOR = 0xFFAAAAAA;
 
 	/** Where a source's panel was drawn last frame (for dragging it). */
 	public record Placed(int source, String title, HudLayout.Box box) {}
@@ -103,6 +106,15 @@ public final class PanelsHud implements HudElement {
 			net.mage.cubewheel.config.CubeWheelConfig.Position p = position.apply(CubeWheelClient.config().current());
 			return Optional.of(built.get().at(HudLayout.Corner.parse(p.corner), p.x, p.y));
 		};
+	}
+
+	/**
+	 * Marks the most recently added source: where its panel would run into the scoreboard sidebar (same column), it
+	 * shows only the rows that fit above it, then "+N more" (Michael 2026-12-12: the Tracker grew into ManaCube's
+	 * sidebar).
+	 */
+	public static void clearsSidebar() {
+		if (!SOURCES.isEmpty()) CLEARS_SIDEBAR.add(SOURCES.size() - 1);
 	}
 
 	public static List<Placed> lastPlaced() {
@@ -171,16 +183,45 @@ public final class PanelsHud implements HudElement {
 			if (p.corner() != HudLayout.Corner.CUSTOM) cornerWidth.merge(p.corner(), widths[k], Math::max);
 		}
 		List<Placed> placed = new ArrayList<>();
+		SidebarArea sidebar = null;
+		boolean sidebarRead = false;
 		for (int k = 0; k < panels.size(); k++) {
 			Panel p = panels.get(k);
 			try {
 				int w = p.corner() == HudLayout.Corner.CUSTOM ? widths[k] : cornerWidth.get(p.corner());
+				if (CLEARS_SIDEBAR.contains(sources.get(k)) && p.grid() == null) {
+					if (!sidebarRead) {
+						sidebarRead = true;
+						sidebar = net.mage.cubewheel.sidebar.SidebarWatcher.area(mc, g.guiWidth(), g.guiHeight());
+					}
+					if (sidebar != null) p = clear(mc.font, layout, p, Math.max(w, width(mc.font, p, null)), sidebar);
+				}
 				placed.add(new Placed(sources.get(k), p.title(), draw(g, mc.font, layout, p, w, columns.get(k))));
 			} catch (RuntimeException e) {
 				CubeWheelClient.LOG.error("[cubewheel] HUD panel draw failed", e);
 			}
 		}
 		lastPlaced = List.copyOf(placed);
+	}
+
+	/**
+	 * {@code p} cut to the rows that fit above {@code sidebar} when, placed where {@code layout} would put it, it shares
+	 * the sidebar's column and reaches into it; then a grey "+N more" row. Otherwise {@code p} itself.
+	 */
+	private static Panel clear(Font font, HudLayout layout, Panel p, int w, SidebarArea sidebar) {
+		int lh = font.lineHeight + 1;
+		int[] rows = new int[p.lines().size()];
+		int linesH = 0;
+		for (int i = 0; i < rows.length; i++) linesH += rows[i] = rowHeight(p.lines().get(i), lh);
+		int head = p.title().isEmpty() ? 0 : lh;
+		HudLayout.Box box = layout.peek(p.corner(), p.x(), p.y(), w + 2 * PAD, head + linesH + 2 * PAD);
+		if (!sidebar.overlapsColumn(box.x(), box.w()) || !sidebar.reaches(box.y(), box.h())) return p;
+		int available = sidebar.top() - SidebarArea.GAP - box.y() - 2 * PAD - head;
+		int keep = SidebarArea.rowsToKeep(rows, available, lh);
+		if (keep >= rows.length) return p;
+		List<Panel.Line> lines = new ArrayList<>(p.lines().subList(0, keep));
+		lines.add(new Panel.Line("+" + (rows.length - keep) + " more", MORE_COLOR));
+		return new Panel(p.title(), lines, p.corner(), p.x(), p.y(), p.grid());
 	}
 
 	/** A row's height: text rows {@code lh}, rows of pieces with an item picture a full-size icon. */
