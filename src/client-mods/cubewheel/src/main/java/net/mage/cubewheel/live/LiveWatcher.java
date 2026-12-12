@@ -118,6 +118,33 @@ public final class LiveWatcher {
 		return true;
 	}
 
+	/** A teleport request line; a new one from a friend pops up with the accept key. True if it was a TPA line. */
+	private static boolean readTpa(CubeWheelConfig cfg, Gamemode mode, String text, long now) {
+		if (!tpa.onChat(text, now)) return false;
+		String who = tpa.pending(now);
+		if (who != null && tpa.requestedAt() == now && TpaFriends.isFriend(who, TpaFriends.of(cfg.wheelFor(mode)))) {
+			net.mage.cubewheel.hud.ProgressToastHud.notice(
+					TpaFriends.notice(who, net.mage.cubewheel.hud.KeyHint.name(net.mage.cubewheel.Keybinds.tpaAccept)),
+					SliceViews.GREEN, now);
+		}
+		return true;
+	}
+
+	/**
+	 * The "Accept teleport request" key: sends /tpaccept when the pending request is a friend's (a name the current
+	 * wheel's TPA slice sends /tpa to); otherwise only says so.
+	 */
+	public static void acceptFriend(Minecraft mc) {
+		CubeWheelConfig cfg = CubeWheelClient.config().current();
+		String who = tpa.pending(System.currentTimeMillis());
+		if (TpaFriends.isFriend(who, TpaFriends.of(cfg.wheelFor(ServerGate.gamemode(cfg))))) {
+			net.mage.cubewheel.CommandSender.send("/tpaccept");
+		} else if (mc.player != null) {
+			mc.player.sendOverlayMessage(Component.literal("No teleport request from a friend")
+					.withStyle(net.minecraft.ChatFormatting.GRAY));
+		}
+	}
+
 	/** The boss of the gamemode we are in: Skyblock's own, else Survival's. */
 	private static BossSlice currentBoss() {
 		return isSkyblock() ? bossSkyblock : boss;
@@ -140,12 +167,12 @@ public final class LiveWatcher {
 			// a request belongs to the connection, and switching gamemode is a server switch whose stale request times
 			// out). Everything else here is Survival's.
 			if (mode == Gamemode.SKYBLOCK) {
-				if (tpa.onChat(text, now)) return true;
+				if (readTpa(cfg, mode, text, now)) return true;
 				readBoss(bossSkyblock, bossSkyblockFile, text, now);
 				return true;
 			}
 			if (mode != Gamemode.SURVIVAL) return true;
-			if (tpa.onChat(text, now)) return true;
+			if (readTpa(cfg, mode, text, now)) return true;
 			if (readBoss(boss, bossFile, text, now)) return true;
 			Optional<CowParser.Claim> claim = CowParser.claim(text);
 			String me = player();

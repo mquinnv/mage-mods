@@ -256,6 +256,12 @@ public final class CubeWheelClient implements ClientModInitializer {
 			LOG.error("[cubewheel] arrange key handler failed", e);
 		}
 		try {
+			// One press, at most one /tpaccept, and only for a friend's pending request.
+			if (pressed(Keybinds.tpaAccept) && mc.gui.screen() == null) LiveWatcher.acceptFriend(mc);
+		} catch (RuntimeException e) {
+			LOG.error("[cubewheel] teleport accept key handler failed", e);
+		}
+		try {
 			if (pressed(Keybinds.settings) && mc.gui.screen() == null) mc.gui.setScreen(SettingsScreens.root(null));
 		} catch (RuntimeException e) {
 			LOG.error("[cubewheel] settings key handler failed", e);

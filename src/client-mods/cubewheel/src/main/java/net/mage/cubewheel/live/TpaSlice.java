@@ -52,6 +52,11 @@ public final class TpaSlice {
 		return false;
 	}
 
+	/** When the current (or last) request arrived. */
+	public long requestedAt() {
+		return at;
+	}
+
 	/** Who asked, while the request is still pending; null otherwise. */
 	public String pending(long now) {
 		if (from == null || now - at > timeoutMs || now < at - 60_000) return null;

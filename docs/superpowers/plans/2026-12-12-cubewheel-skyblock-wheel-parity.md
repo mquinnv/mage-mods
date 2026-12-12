@@ -115,3 +115,11 @@ gamemode, literals: {"warp": [child literals], ...}}` with whether arguments use
 ClientPacketListener / ClientSuggestionProvider, pure formatting tested. Nothing when capture is off. README capture
 section. Note: More is to be removed from both wheels in a later release once the /warp lists are in; keep it in v19.
 
+## 10. One-key TPA accept for friends
+
+Friends = the names the current wheel's TPA slice arc sends /tpa to, any case. New keybind "Accept teleport
+request" (`key.cubewheel.tpa_accept`, unbound): sends /tpaccept only when `TpaSlice.pending(now)` is a friend;
+otherwise a grey "No teleport request from a friend". A friend's new request shows a green popup notice
+"VetaPhoenix79 wants to teleport · press [key]" ("· bind Accept teleport request" when unbound); non-friends get
+none. Survival and Skyblock. Pure logic (`TpaFriends`) tested; README TPA section and keybinds.
+
