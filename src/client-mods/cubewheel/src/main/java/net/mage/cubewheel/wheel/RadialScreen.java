@@ -832,7 +832,7 @@ public final class RadialScreen extends Screen {
 
 	/**
 	 * Labels while arc entry {@code open}'s depth-3 fan is up (see {@link LabelPlacer}): the parent's moves off its
-	 * outward side, where the fan is; a dimmed sibling's is left out where it would cross the fan or the parent's;
+	 * outward side, where the fan is; the other entries show only their dots;
 	 * the fan's own step outward rather than overlap. Returns {arc places, fan places}; a null place: no label.
 	 */
 	private LabelPlacer.Rect[][] placeAroundFan(int cx, int cy, List<WheelNode> arc, List<WheelNode> sub, int open, int pinned) {
@@ -853,15 +853,10 @@ public final class RadialScreen extends Screen {
 		LabelPlacer.Spec parent = spec(cx, cy, arcAngles[open], arcRadii[open], labelOf(arc, open, pinned, now));
 		LabelPlacer.Rect parentLabel = LabelPlacer.parent(parent, h, reach, SIDEWAYS, cx, cy, renderedEdge, obstacles, dots);
 		LabelPlacer.Rect[] fanLabels = LabelPlacer.fan(fan, h, reach, SIDEWAYS, List.of(parentLabel), FAN_NUDGE, FAN_NUDGES);
-		List<LabelPlacer.Rect> taken = new java.util.ArrayList<>();
-		for (LabelPlacer.Spec f : fan) taken.add(LabelPlacer.Rect.icon(f.x(), f.y()));
-		taken.addAll(java.util.Arrays.asList(fanLabels));
-		taken.add(parentLabel);
+		// The other entries' labels are left out while a fan is open (their dots stay): placed around the fan and the
+		// moved parent label they landed crammed against it ("Sandara" under "Tangleroot", Michael 2026-12-12).
 		LabelPlacer.Rect[] arcLabels = new LabelPlacer.Rect[arc.size()];
-		for (int j = 0; j < arc.size() && j < arcAngles.length; j++) {
-			arcLabels[j] = j == open ? parentLabel
-					: LabelPlacer.sibling(spec(cx, cy, arcAngles[j], arcRadii[j], labelOf(arc, j, pinned, now)), h, reach, SIDEWAYS, taken);
-		}
+		if (open >= 0 && open < arcLabels.length) arcLabels[open] = parentLabel;
 		return new LabelPlacer.Rect[][] { arcLabels, fanLabels };
 	}
 
