@@ -97,4 +97,19 @@ class CommandBarTest {
 		assertEquals("/fly", again.get("survival:commands"));
 		assertEquals(List.of("/fly"), List.of(again.get("survival:commands")));
 	}
+
+	/** A click on the bar arms the pinned entry's thenClick, the same as taking that entry from the arc. */
+	@Test void aBarClickActsOnItsPinnedEntry() {
+		install();
+		WheelNode bar = DefaultConfig.commandsBar();
+		bar.arc.add(WheelNode.leaf("Island quests", null, "/jobs").thenClicking("Island Team Quests"));
+		assertSame(bar.arc.get(0), CommandBar.sends(bar));
+		assertNull(CommandBar.sends(bar).thenClick);
+		CommandBar.taken(bar, bar.arc.get(bar.arc.size() - 1));
+		assertEquals("/jobs", CommandBar.command(bar));
+		assertEquals(List.of("Island Team Quests"), CommandBar.sends(bar).thenClick);
+		WheelNode leaf = WheelNode.leaf("Spawn", null, "/spawn");
+		assertSame(leaf, CommandBar.sends(leaf));
+		assertNull(CommandBar.sends(null));
+	}
 }

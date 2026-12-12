@@ -57,6 +57,14 @@ public final class CommandBar {
 		return current(bar, pinOf(bar));
 	}
 
+	/**
+	 * The entry whose settings a click on {@code node} acts on: for a command bar its pinned arc entry (so that entry's
+	 * thenClick follows, exactly as when it is taken from the arc), for anything else {@code node} itself.
+	 */
+	public static WheelNode sends(WheelNode node) {
+		return node != null && node.isBar() ? current(node) : node;
+	}
+
 	/** The command a click on {@code bar} sends now, or null. */
 	public static String command(WheelNode bar) {
 		WheelNode c = current(bar);

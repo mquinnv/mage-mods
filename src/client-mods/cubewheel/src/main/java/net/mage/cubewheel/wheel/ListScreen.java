@@ -199,7 +199,7 @@ public final class ListScreen extends Screen {
 			String command = SliceViews.command(node, SliceViews.view(node, System.currentTimeMillis()));
 			if (command != null) {
 				minecraft.gui.setScreen(null);
-				ThenClick.sent(node, CommandSender.send(command));
+				ThenClick.sent(CommandBar.sends(node), CommandSender.send(command));
 				return;
 			}
 			if (!SliceViews.opens(node)) return; // placeholder: not actionable

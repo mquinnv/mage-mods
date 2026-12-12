@@ -499,7 +499,7 @@ public final class RadialScreen extends Screen {
 			if (command != null) {
 				onClose();
 				// One command per activation; an entry with thenClick then clicks one item in the menu it opens.
-				ThenClick.sent(node, CommandSender.send(command));
+				ThenClick.sent(CommandBar.sends(node), CommandSender.send(command));
 				return;
 			}
 			if (!SliceViews.opens(node)) return; // e.g. "Loading…", "No boss": not actionable
