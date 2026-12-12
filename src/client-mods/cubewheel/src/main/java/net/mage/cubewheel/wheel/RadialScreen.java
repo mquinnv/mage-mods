@@ -53,6 +53,8 @@ public final class RadialScreen extends Screen {
 	private static final int DOT = 0xB0AAAAAA;
 	/** Background disc behind an outer entry. */
 	private static final int OUTER_DISC = 16;
+	/** A depth-3 fan's label that would overlap another steps outward this far, at most {@link #FAN_NUDGES} times. */
+	private static final int FAN_NUDGE = 4, FAN_NUDGES = 6;
 	/** Light dim over the world, so it stays visible behind the wheel. */
 	private static final int BACKDROP = 0x33000000;
 	/** Translucent charcoal band the slices sit on. */
@@ -813,12 +815,65 @@ public final class RadialScreen extends Screen {
 		if (sub != null) fanBand(g, cx, cy, subAngles, subStep, subInner, hoveredSub, SUB_BAND, -1);
 		// On a command bar the entry a click on the bar sends is marked ("▸ Heal").
 		int pinned = owner != null && owner.isBar() ? CommandBar.pinnedIndex(owner, arc) : -1;
-		fanEntries(g, cx, cy, arc, arcAngles, arcRadii, hot, only, pinned);
+		LabelPlacer.Rect[] arcPlaces = null, subPlaces = null;
+		if (sub != null && only < arc.size() && only < arcAngles.length) {
+			LabelPlacer.Rect[][] placed = placeAroundFan(cx, cy, arc, sub, only, pinned);
+			arcPlaces = placed[0];
+			subPlaces = placed[1];
+		}
+		fanEntries(g, cx, cy, arc, arcAngles, arcRadii, hot, only, pinned, arcPlaces);
 		// Dots past an entry that has places of its own: point further out to fan them.
 		for (int j = 0; j < arc.size() && j < arcAngles.length; j++) {
 			if (subArcOf(arc.get(j)) != null && j != subOpen) dots(g, cx, cy, arcAngles[j], subInner + 3, subArcOf(arc.get(j)).size());
 		}
-		if (sub != null) fanEntries(g, cx, cy, sub, subAngles, subRadii, hoveredSub, -1, -1);
+		if (sub != null) fanEntries(g, cx, cy, sub, subAngles, subRadii, hoveredSub, -1, -1, subPlaces);
+	}
+
+	/**
+	 * Labels while arc entry {@code open}'s depth-3 fan is up (see {@link LabelPlacer}): the parent's moves off its
+	 * outward side, where the fan is; a dimmed sibling's is left out where it would cross the fan or the parent's;
+	 * the fan's own step outward rather than overlap. Returns {arc places, fan places}; a null place: no label.
+	 */
+	private LabelPlacer.Rect[][] placeAroundFan(int cx, int cy, List<WheelNode> arc, List<WheelNode> sub, int open, int pinned) {
+		long now = System.currentTimeMillis();
+		int h = font.lineHeight, reach = OUTER_DISC + 2;
+		List<LabelPlacer.Spec> fan = new java.util.ArrayList<>();
+		for (int k = 0; k < sub.size() && k < subAngles.length; k++) fan.add(spec(cx, cy, subAngles[k], subRadii[k], labelOf(sub, k, -1, now)));
+		List<LabelPlacer.Rect> obstacles = new java.util.ArrayList<>();
+		for (LabelPlacer.Spec f : fan) obstacles.add(LabelPlacer.Rect.icon(f.x(), f.y()));
+		for (LabelPlacer.Rect r : LabelPlacer.fan(fan, h, reach, SIDEWAYS, List.of(), FAN_NUDGE, FAN_NUDGES)) obstacles.add(r);
+		List<LabelPlacer.Rect> dots = new java.util.ArrayList<>();
+		for (int j = 0; j < arc.size() && j < arcAngles.length; j++) {
+			if (j == open) continue;
+			double[] o = RadialMath.offset(arcAngles[j], arcRadii[j]);
+			int x = cx + (int) Math.round(o[0]), y = cy + (int) Math.round(o[1]);
+			dots.add(new LabelPlacer.Rect(x - 4, y - 4, x + 4, y + 4));
+		}
+		LabelPlacer.Spec parent = spec(cx, cy, arcAngles[open], arcRadii[open], labelOf(arc, open, pinned, now));
+		LabelPlacer.Rect parentLabel = LabelPlacer.parent(parent, h, reach, SIDEWAYS, cx, cy, renderedEdge, obstacles, dots);
+		LabelPlacer.Rect[] fanLabels = LabelPlacer.fan(fan, h, reach, SIDEWAYS, List.of(parentLabel), FAN_NUDGE, FAN_NUDGES);
+		List<LabelPlacer.Rect> taken = new java.util.ArrayList<>();
+		for (LabelPlacer.Spec f : fan) taken.add(LabelPlacer.Rect.icon(f.x(), f.y()));
+		taken.addAll(java.util.Arrays.asList(fanLabels));
+		taken.add(parentLabel);
+		LabelPlacer.Rect[] arcLabels = new LabelPlacer.Rect[arc.size()];
+		for (int j = 0; j < arc.size() && j < arcAngles.length; j++) {
+			arcLabels[j] = j == open ? parentLabel
+					: LabelPlacer.sibling(spec(cx, cy, arcAngles[j], arcRadii[j], labelOf(arc, j, pinned, now)), h, reach, SIDEWAYS, taken);
+		}
+		return new LabelPlacer.Rect[][] { arcLabels, fanLabels };
+	}
+
+	private LabelPlacer.Spec spec(int cx, int cy, double angle, double radius, String label) {
+		double[] o = RadialMath.offset(angle, radius);
+		return new LabelPlacer.Spec(cx + (int) Math.round(o[0]), cy + (int) Math.round(o[1]), angle, font.width(label));
+	}
+
+	/** Entry {@code j}'s label as {@link #fanEntries} draws it (live view; "▸ " on the pinned one). */
+	private static String labelOf(List<WheelNode> list, int j, int marked, long now) {
+		WheelNode a = list.get(j);
+		String label = SliceViews.label(a, SliceViews.view(a, now));
+		return j == marked ? CommandBar.MARK + label : label;
 	}
 
 	/**
@@ -842,7 +897,7 @@ public final class RadialScreen extends Screen {
 	 * none) is a command bar's pinned entry: "▸ " before its label, in white.
 	 */
 	private void fanEntries(GuiGraphicsExtractor g, int cx, int cy, List<WheelNode> list, double[] angles, double[] radii, int hot, int only,
-			int marked) {
+			int marked, LabelPlacer.Rect[] places) {
 		long now = System.currentTimeMillis();
 		for (int j = 0; j < list.size() && j < angles.length; j++) {
 			WheelNode a = list.get(j);
@@ -863,7 +918,8 @@ public final class RadialScreen extends Screen {
 				label = CommandBar.MARK + label;
 				if (!lit && !dim && (view == null || view.colour() == null)) colour = WHITE; // the pinned one reads lit
 			}
-			radialLabel(g, label, x, y, angles[j], colour);
+			if (places == null) radialLabel(g, label, x, y, angles[j], colour);
+			else if (j < places.length && places[j] != null) plated(g, label, places[j].textX(), places[j].textY(), colour);
 		}
 	}
 
