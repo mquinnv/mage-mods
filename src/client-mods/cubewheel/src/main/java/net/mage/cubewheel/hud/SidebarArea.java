@@ -39,6 +39,17 @@ public record SidebarArea(int left, int top, int right, int bottom) {
 	}
 
 	/**
+	 * The pixels a top-anchored panel at {@code y} has for its rows above the sidebar ({@code chrome}: its padding and
+	 * title), or -1 when it should not be cut at all: it starts at or below the sidebar's top, or there is no room even
+	 * for the "+N more" row ({@code moreHeight}), so a cut would only leave its title and "+N more" on the sidebar.
+	 */
+	public int roomAbove(int y, int chrome, int moreHeight) {
+		if (y >= top) return -1;
+		int available = top - GAP - y - chrome;
+		return available < moreHeight ? -1 : available;
+	}
+
+	/**
 	 * How many of the rows ({@code rowHeights}, top to bottom) to keep in {@code available} pixels: all when they fit,
 	 * else as many as fit together with a "+N more" row of {@code moreHeight} (possibly none).
 	 */

@@ -638,7 +638,8 @@ Tracker
   it, it shows only the rows that fit above the sidebar's top (2 px gap) and a grey "+N more" row for the rest. The
   sidebar's place is worked out as vanilla draws it (its lines and title, 9 px each, centred a third of its height
   below the screen's middle; its width from the widest line). With no sidebar, or a panel elsewhere, nothing
-  changes. The Jobs panel does the same.
+  changes. A panel that already starts on or just above the sidebar's top (no room for a row), or that sits in a
+  bottom corner, is drawn whole as before rather than shrunk to a title and "+N more". The Jobs panel does the same.
 
 ### Progress popup
 

@@ -35,4 +35,14 @@ class SidebarAreaTest {
 		assertEquals(0, SidebarArea.rowsToKeep(rows, -5, 10));
 		assertEquals(0, SidebarArea.rowsToKeep(new int[0], 0, 10));
 	}
+
+	/** A panel starting on or below the sidebar's top is not cut to a title and "+N more" drawn over the sidebar. */
+	@Test void roomAboveTheSidebar() {
+		SidebarArea a = new SidebarArea(300, 100, 400, 200);
+		assertEquals(100 - 2 - 10 - 14, a.roomAbove(10, 14, 10)); // 74 px for rows
+		assertEquals(-1, a.roomAbove(100, 14, 10)); // starts at the sidebar's top
+		assertEquals(-1, a.roomAbove(150, 14, 10)); // inside it
+		assertEquals(-1, a.roomAbove(80, 14, 10)); // 4 px left: not even the "+N more" row
+		assertEquals(10, a.roomAbove(74, 14, 10)); // exactly the "+N more" row
+	}
 }

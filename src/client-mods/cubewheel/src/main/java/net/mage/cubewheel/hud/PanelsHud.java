@@ -206,7 +206,8 @@ public final class PanelsHud implements HudElement {
 
 	/**
 	 * {@code p} cut to the rows that fit above {@code sidebar} when, placed where {@code layout} would put it, it shares
-	 * the sidebar's column and reaches into it; then a grey "+N more" row. Otherwise {@code p} itself.
+	 * the sidebar's column and reaches into it; then a grey "+N more" row. Otherwise {@code p} itself: also when it
+	 * starts on or below the sidebar's top, has no room for even the "+N more" row, or hangs from a bottom corner.
 	 */
 	private static Panel clear(Font font, HudLayout layout, Panel p, int w, SidebarArea sidebar) {
 		int lh = font.lineHeight + 1;
@@ -214,14 +215,22 @@ public final class PanelsHud implements HudElement {
 		int linesH = 0;
 		for (int i = 0; i < rows.length; i++) linesH += rows[i] = rowHeight(p.lines().get(i), lh);
 		int head = p.title().isEmpty() ? 0 : lh;
+		// Only top-anchored panels are cut: one stacked up from a bottom corner would move when it shrank.
+		if (!topAnchored(p.corner())) return p;
 		HudLayout.Box box = layout.peek(p.corner(), p.x(), p.y(), w + 2 * PAD, head + linesH + 2 * PAD);
 		if (!sidebar.overlapsColumn(box.x(), box.w()) || !sidebar.reaches(box.y(), box.h())) return p;
-		int available = sidebar.top() - SidebarArea.GAP - box.y() - 2 * PAD - head;
+		int available = sidebar.roomAbove(box.y(), 2 * PAD + head, lh);
+		if (available < 0) return p; // starts on or below the sidebar: drawn whole, as before
 		int keep = SidebarArea.rowsToKeep(rows, available, lh);
 		if (keep >= rows.length) return p;
 		List<Panel.Line> lines = new ArrayList<>(p.lines().subList(0, keep));
 		lines.add(new Panel.Line("+" + (rows.length - keep) + " more", MORE_COLOR));
 		return new Panel(p.title(), lines, p.corner(), p.x(), p.y(), p.grid());
+	}
+
+	/** Whether a panel in {@code corner} keeps its top edge when it gets shorter (a dragged panel's x/y is its top-left). */
+	static boolean topAnchored(HudLayout.Corner corner) {
+		return corner == HudLayout.Corner.TOP_LEFT || corner == HudLayout.Corner.TOP_RIGHT || corner == HudLayout.Corner.CUSTOM;
 	}
 
 	/** A row's height: text rows {@code lh}, rows of pieces with an item picture a full-size icon. */
