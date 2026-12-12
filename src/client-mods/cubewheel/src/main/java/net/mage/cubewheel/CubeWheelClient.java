@@ -226,6 +226,11 @@ public final class CubeWheelClient implements ClientModInitializer {
 
 	private static void onEndTick(Minecraft mc) {
 		try {
+			net.mage.cubewheel.wheel.ThenClick.tick(mc);
+		} catch (RuntimeException e) {
+			LOG.error("[cubewheel] follow-up click tick failed", e);
+		}
+		try {
 			handleWheelKey(mc);
 		} catch (RuntimeException e) {
 			LOG.error("[cubewheel] wheel key handler failed", e);

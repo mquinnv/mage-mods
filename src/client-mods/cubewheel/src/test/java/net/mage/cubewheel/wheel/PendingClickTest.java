@@ -92,4 +92,122 @@ class PendingClickTest {
 		p.arm(null, 0, SB);
 		assertFalse(p.waiting());
 	}
+
+	// Selector steps, from the 2026-12-12 /teleporter capture (TeleporterCapture).
+
+	private static final String SV = "manacube.com/SURVIVAL";
+	private final Object teleporter = new Object(), reopened = new Object();
+
+	private static PendingClick.Click left(int slot) {
+		return new PendingClick.Click(slot, PendingClick.LEFT);
+	}
+
+	private static PendingClick.Click right(int slot) {
+		return new PendingClick.Click(slot, PendingClick.RIGHT);
+	}
+
+	@Test void anAlreadySelectedOptionIsOneLeftClick() {
+		PendingClick p = new PendingClick();
+		p.arm(List.of("WORLDS=Overworld"), 0, SV);
+		assertEquals(left(4), p.onMenu(teleporter, TeleporterCapture.items(), TeleporterCapture.loreRaw(0, 0), 250, SV));
+		assertFalse(p.waiting());
+	}
+
+	/** In place: right click, wait for the lore to change, read again; then the left click. */
+	@Test void worldsTurnsInPlaceToResourceWorldNether() {
+		PendingClick p = new PendingClick();
+		p.arm(List.of("WORLDS=Resource World Nether"), 0, SV);
+		var items = TeleporterCapture.items();
+		assertEquals(right(4), p.onMenu(teleporter, items, TeleporterCapture.loreRaw(0, 0), 250, SV));
+		assertTrue(p.turning());
+		assertNull(p.onMenu(teleporter, items, TeleporterCapture.loreRaw(0, 0), 300, SV)); // not changed yet: no second click
+		assertNull(p.onMenu(teleporter, items, TeleporterCapture.loreRaw(0, 0), 350, SV));
+		assertEquals(right(4), p.onMenu(teleporter, items, TeleporterCapture.loreRaw(1, 0), 400, SV));
+		assertEquals(right(4), p.onMenu(teleporter, items, TeleporterCapture.loreRaw(2, 0), 600, SV));
+		assertNull(p.onMenu(teleporter, items, TeleporterCapture.loreRaw(2, 0), 700, SV));
+		assertEquals(left(4), p.onMenu(teleporter, items, TeleporterCapture.loreRaw(3, 0), 800, SV));
+		assertFalse(p.waiting());
+	}
+
+	/** The capture suggests the server reopens the menu on each click: the new menu with the selector takes over. */
+	@Test void bossWarpsTurnsAcrossReopenedMenusToLavaBeastLair() {
+		PendingClick p = new PendingClick();
+		p.arm(List.of("BOSS WARPS=Lava Beast Lair"), 0, SV);
+		var items = TeleporterCapture.items();
+		Object menu = teleporter;
+		for (int i = 0; i < 4; i++) {
+			assertEquals(right(6), p.onMenu(menu, items, TeleporterCapture.loreRaw(0, i), 250 + 500L * i, SV), "step " + i);
+			p.onMenuClosed(menu); // replaced by the server: still waiting
+			assertTrue(p.waiting());
+			menu = new Object();
+			assertNull(p.onMenu(menu, List.of(), null, 300 + 500L * i, SV)); // slots not filled yet
+		}
+		assertEquals(left(6), p.onMenu(menu, items, TeleporterCapture.loreRaw(0, 4), 2_400, SV));
+		assertFalse(p.waiting());
+	}
+
+	@Test void wrapsRoundButNeverMoreThanOnce() {
+		PendingClick p = new PendingClick();
+		p.arm(List.of("WORLDS=The End"), 0, SV);
+		var items = TeleporterCapture.items();
+		assertEquals(right(4), p.onMenu(teleporter, items, TeleporterCapture.loreRaw(2, 0), 100, SV));
+		assertEquals(right(4), p.onMenu(teleporter, items, TeleporterCapture.loreRaw(3, 0), 200, SV));
+		assertEquals(right(4), p.onMenu(teleporter, items, TeleporterCapture.loreRaw(0, 0), 300, SV)); // wrapped
+		assertEquals(left(4), p.onMenu(teleporter, items, TeleporterCapture.loreRaw(1, 0), 400, SV));
+
+		// A selector that never reaches the option (say it skips it): at most one right click per option.
+		p.arm(List.of("WORLDS=The End"), 0, SV);
+		int[] states = {0, 2, 3, 0, 2};
+		int clicks = 0;
+		for (int k = 0; k < states.length; k++) {
+			PendingClick.Click c = p.onMenu(teleporter, items, TeleporterCapture.loreRaw(states[k], 0), 100L * (k + 1), SV);
+			if (c != null) clicks++;
+		}
+		assertEquals(4, clicks);
+		assertFalse(p.waiting());
+	}
+
+	@Test void unknownOptionUnreadableSelectionTimeoutAndOtherMenusDropIt() {
+		var items = TeleporterCapture.items();
+		PendingClick p = new PendingClick();
+		p.arm(List.of("WORLDS=Mars"), 0, SV);
+		assertNull(p.onMenu(teleporter, items, TeleporterCapture.loreRaw(0, 0), 100, SV));
+		assertFalse(p.waiting());
+
+		p.arm(List.of("WORLDS=The End"), 0, SV);
+		assertNull(p.onMenu(teleporter, items, null, 100, SV)); // no styled lore: never guess
+		assertFalse(p.waiting());
+
+		p.arm(List.of("WORLDS=The End"), 0, SV);
+		assertEquals(right(4), p.onMenu(teleporter, items, TeleporterCapture.loreRaw(0, 0), 100, SV));
+		assertNull(p.onMenu(teleporter, items, TeleporterCapture.loreRaw(1, 0), 100 + PendingClick.TIMEOUT_MS + 1, SV));
+		assertFalse(p.waiting());
+
+		p.arm(List.of("WORLDS=The End"), 0, SV);
+		assertNull(p.onMenu(hub, HUB, null, 100, SV)); // a menu without WORLDS: bound to it, waits
+		assertNull(p.onMenu(teleporter, items, TeleporterCapture.loreRaw(0, 0), 200, SV)); // another menu: dropped
+		assertFalse(p.waiting());
+
+		p.arm(List.of("WORLDS=The End"), 0, SV);
+		assertNull(p.onMenu(teleporter, items, TeleporterCapture.loreRaw(1, 0), 100, "manacube.com/SKYBLOCK"));
+		assertFalse(p.waiting());
+	}
+
+	@Test void closingTheMenuBeforeAnyClickDropsIt() {
+		PendingClick p = new PendingClick();
+		p.arm(List.of("WORLDS=The End"), 0, SV);
+		assertNull(p.onMenu(teleporter, List.of(), null, 100, SV));
+		p.onMenuClosed(teleporter);
+		assertFalse(p.waiting());
+	}
+
+	@Test void aSelectorStepCanFollowAPlainOne() {
+		PendingClick p = new PendingClick();
+		p.arm(List.of("Teleporter", "BOSS WARPS=Boss Arena"), 0, SV);
+		assertEquals(left(1), p.onMenu(hub, List.of(item(1, "Teleporter")), null, 100, SV));
+		assertEquals("BOSS WARPS=Boss Arena", p.next());
+		assertNull(p.onMenu(hub, List.of(item(1, "Teleporter")), null, 150, SV)); // the clicked menu
+		assertEquals(left(6), p.onMenu(teleporter, TeleporterCapture.items(), TeleporterCapture.loreRaw(0, 0), 400, SV));
+		assertFalse(p.waiting());
+	}
 }

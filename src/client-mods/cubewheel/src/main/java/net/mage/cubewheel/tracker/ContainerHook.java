@@ -139,6 +139,23 @@ public final class ContainerHook {
 			ticks++;
 			if (ticks == FIRST_SCAN_TICK || ticks == SECOND_SCAN_TICK) scan();
 			else if (ticks > SECOND_SCAN_TICK) watchInPlace();
+			if (ticks >= FIRST_SCAN_TICK) followUp();
+		}
+
+		/**
+		 * A wheel entry's armed follow-up click (Island quests: /quests, then "Island Team Quests"; Lava Beast:
+		 * /teleporter, then the BOSS WARPS selector) looks at this menu every tick from the first scan on, so a
+		 * selector's new selection is seen as soon as it shows. It only ever acts on the menus right after the entry
+		 * was taken, and only while they are open.
+		 */
+		private void followUp() {
+			try {
+				if (!net.mage.cubewheel.wheel.ThenClick.waiting()) return;
+				if (!ServerGate.active(CubeWheelClient.config().current())) return;
+				net.mage.cubewheel.wheel.ThenClick.onMenu(screen, views(screen), rawLore(screen));
+			} catch (RuntimeException e) {
+				CubeWheelClient.LOG.error("[cubewheel] follow-up click failed", e);
+			}
 		}
 
 		/**
@@ -172,9 +189,6 @@ public final class ContainerHook {
 				String title = screen.getTitle().getString();
 				List<ItemView> items = views(screen);
 				long now = System.currentTimeMillis();
-				// A wheel entry's follow-up click (Island quests: /jobs, then "Island Team Quests"); it only ever acts
-				// on the first menu after the entry was taken, and only while that menu is open.
-				if (!closing) net.mage.cubewheel.wheel.ThenClick.onMenu(screen, items);
 				CaptureLog capture = CubeWheelClient.capture();
 				if (capture != null && capture.enabled()) {
 					List<List<String>> raw = rawLore(screen);

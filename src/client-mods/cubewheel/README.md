@@ -298,8 +298,21 @@ else on the wheel, a tracker refresh starting, or a server or gamemode change dr
 menu a tracker refresh is hiding. Nothing is ever retried or clicked twice.
 
 ```json
-{ "label": "Island quests", "icon": "minecraft:writable_book", "command": "/jobs",
+{ "label": "Island quests", "icon": "minecraft:writable_book", "command": "/quests",
   "thenClick": ["Island Team Quests"] }
+```
+
+A step written `"ITEM=Option"` is a **selector step**, for menu items that pick one of several options: /teleporter's
+WORLDS and BOSS WARPS list theirs as `◎ Name` lore lines, right-clicking the item moves the selection to the next
+one and left-clicking teleports to the selected one. The step reads which option is selected (the one whose name is
+not grey); if it is the one wanted, one left click; otherwise one right click, then it waits (3 s at most) for the
+menu to show the new selection, in place or as a reopened menu, and reads it again. It makes at most one right click
+per option, then the left click; an option the item does not list, a selection it cannot read, a timeout, another
+menu or closing the menu drops it.
+
+```json
+{ "label": "Lava Beast", "icon": "minecraft:magma_cream", "command": "/teleporter",
+  "thenClick": ["BOSS WARPS=Lava Beast Lair"] }
 ```
 
 A **command bar** has `"bar": true`, no `command` and no `children`; its `arc` holds the commands (see
