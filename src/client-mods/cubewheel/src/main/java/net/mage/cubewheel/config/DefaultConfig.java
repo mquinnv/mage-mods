@@ -151,12 +151,13 @@ public final class DefaultConfig {
 		w.add(leaf("Sell", "minecraft:gold_ingot", "/sell").withArc(
 			leaf("Sell hand", "minecraft:gold_nugget", "/sell hand"),
 			leaf("Sell all", "minecraft:gold_block", "/sell all")));
-		// Vaults: hover fans PV 1…N out in an arc (N read from the page buttons of any /pv page, else vaultCount),
-		// then the party vault, the full vault menu and the ender chest; click for the full ring.
+		// Vaults: hover fans PV 1…N out in an arc (N read from the page buttons of any /pv page, else vaultCount)
+		// either side of the party vault, the full vault menu and the SVA vault; click for the full ring. No ender
+		// chest: ManaCube folded /ec into /pv (Michael 2026-12-12).
 		w.add(dynamic("Vaults", "minecraft:ender_chest", "vaults",
 			leaf("Party vault", "minecraft:barrel", "/p vault"),
 			leaf("All vaults", "minecraft:chest", "/pv"),
-			leaf("Ender chest", "minecraft:ender_chest", "/ec")).shownAsArc());
+			svaVaultLeaf()).shownAsArc());
 		// The Commands bar: Heal, Fly, Feed, Craft in its arc; a click sends the one last taken (Michael 2026-12-12).
 		w.add(commandsBar());
 		w.add(isles());
@@ -219,7 +220,6 @@ public final class DefaultConfig {
 			leaf("Island home", "minecraft:oak_door", "/is home"),
 			leaf("Island homes", "minecraft:red_bed", "/is homes"),
 			islandMenuLeaf(),
-			leaf("Island vault", "minecraft:chest", "/is vault"),
 			leaf("Upgrades", "minecraft:anvil", "/is upgrades"),
 			leaf("Island warps", "minecraft:oak_sign", "/is warps"),
 			// The island's own team things live with the island (Michael 2026-12-12: "only one thing on [Team] is
@@ -249,11 +249,11 @@ public final class DefaultConfig {
 			leaf("Forge", "minecraft:anvil", "/forge"),
 			leaf("Adamant forge", "minecraft:smithing_table", "/warp AdamantForge")));
 		w.add(skyblockSellLeaf());
-		// Vaults: hover fans PV 1...N out in an arc, then the full vault menu, the island vault and the ender chest.
+		// Vaults: a click opens the all-vaults menu (/pv, a live view); hover fans the island vault and the SVA vault
+		// out nearest, with PV 1...N either side. No ender chest: ManaCube folded /ec into /pv (Michael 2026-12-12).
 		w.add(dynamic("Vaults", "minecraft:ender_chest", "vaults",
-			leaf("All vaults", "minecraft:chest", "/pv"),
 			leaf("Island vault", "minecraft:chest", "/is vault"),
-			leaf("Ender chest", "minecraft:ender_chest", "/ec")).shownAsArc());
+			svaVaultLeaf()).shownAsArc());
 		w.add(commandsBar());
 		w.add(skyblockWorlds());
 		// No slice in Party's slot since version 22: Team, Island quests and Templates are on Island, Prestige and
@@ -311,6 +311,11 @@ public final class DefaultConfig {
 
 	public static WheelNode challengeShopLeaf() {
 		return leaf("Challenge shop", "minecraft:emerald", "/challengeshop");
+	}
+
+	/** The vault for SVAs ({@code /manavault}, in both gamemodes' command lists). */
+	public static WheelNode svaVaultLeaf() {
+		return leaf("SVA vault", "minecraft:amethyst_cluster", "/manavault");
 	}
 
 	/** The prestige shop (like the challenge shop), beside Prestige on both wheels. */

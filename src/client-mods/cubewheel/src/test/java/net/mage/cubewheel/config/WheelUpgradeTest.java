@@ -151,8 +151,8 @@ class WheelUpgradeTest {
 				"/p claim", "/p map"), w.get(9).arc.stream().map(n -> n.command).toList());
 		assertEquals("vaults", w.get(6).dynamic);
 		assertTrue(w.get(6).asArc);
-		assertEquals(List.of("Party vault", "All vaults", "Ender chest"), labels(w.get(6).children));
-		assertEquals(List.of("PV 1", "PV 2", "PV 3", "PV 4", "Party vault", "All vaults", "Ender chest"),
+		assertEquals(List.of("Party vault", "All vaults", "SVA vault"), labels(w.get(6).children));
+		assertEquals(List.of("PV 1", "PV 2", "PV 3", "PV 4", "Party vault", "All vaults", "SVA vault"),
 				labels(net.mage.cubewheel.wheel.WheelResolver.children(w.get(6), 4, List.of())));
 		assertEquals("/warp spawners", w.get(0).arc.get(0).command);
 		assertEquals(List.of("/sell hand", "/sell all"), w.get(5).arc.stream().map(n -> n.command).toList());
@@ -519,6 +519,9 @@ class WheelUpgradeTest {
 		int n = island.arc.size();
 		List<WheelNode> moved = new java.util.ArrayList<>(island.arc.subList(n - 3, n)); // Team, Island quests, Templates
 		island.arc = new java.util.ArrayList<>(island.arc.subList(0, n - 3));
+		island.arc.add(3, WheelNode.leaf("Island vault", "minecraft:chest", "/is vault"));
+		w.get(6).children = new java.util.ArrayList<>(List.of(WheelNode.leaf("All vaults", "minecraft:chest", "/pv"),
+				WheelNode.leaf("Island vault", "minecraft:chest", "/is vault"), WheelNode.leaf("Ender chest", "minecraft:ender_chest", "/ec")));
 		WheelNode tasks = w.get(3);
 		tasks.arc = null;
 		WheelNode shop = w.get(4);
@@ -543,6 +546,7 @@ class WheelUpgradeTest {
 		assertEquals("/ah", w.get(4).arc.get(0).command);
 		assertTrue(WheelUpgrade.teamIntoIsland(w));
 		assertTrue(WheelUpgrade.shopAuctionInMiddle(w));
+		assertTrue(WheelUpgrade.vaultsTidy(w, true));
 		Gson gson = new Gson();
 		assertEquals(gson.toJson(DefaultConfig.skyblockWheel()), gson.toJson(w));
 		assertFalse(WheelUpgrade.teamIntoIsland(w)); // once
@@ -568,5 +572,20 @@ class WheelUpgradeTest {
 		String before = new Gson().toJson(w);
 		assertFalse(WheelUpgrade.teamIntoIsland(w));
 		assertEquals(before, new Gson().toJson(w));
+	}
+
+	@Test void vaultsLoseTheEnderChestAndGainTheSvaVault() {
+		List<WheelNode> sb = v21Skyblock();
+		WheelNode vaults = sb.get(6);
+		assertTrue(WheelUpgrade.vaultsTidy(sb, true));
+		assertEquals(List.of("/is vault", "/manavault"), vaults.children.stream().map(n -> n.command).toList());
+		assertTrue(sb.get(1).arc.stream().noneMatch(n -> "/is vault".equals(n.command)));
+		assertFalse(WheelUpgrade.vaultsTidy(sb, true));
+
+		List<WheelNode> sv = DefaultConfig.wheel();
+		sv.get(6).children.set(2, WheelNode.leaf("Ender chest", "minecraft:ender_chest", "/ec"));
+		assertTrue(WheelUpgrade.vaultsTidy(sv, false));
+		Gson gson = new Gson();
+		assertEquals(gson.toJson(DefaultConfig.wheel()), gson.toJson(sv));
 	}
 }

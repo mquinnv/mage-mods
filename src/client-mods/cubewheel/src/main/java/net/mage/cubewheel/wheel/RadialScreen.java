@@ -706,8 +706,9 @@ public final class RadialScreen extends Screen {
 			if (out.size() == MAX_ARC) break;
 		}
 		if (out.isEmpty()) return null;
-		// Homes' pins sit in the middle of the arc, under the pointer, not at its far end.
-		if (!"homes".equals(node.dynamic) || node.children == null) return out;
+		// Homes' pins, and Vaults' own entries (Island vault, SVA vault...), sit in the middle of the arc, under the
+		// pointer, with the numbered pages either side (Michael 2026-12-12).
+		if (!("homes".equals(node.dynamic) || "vaults".equals(node.dynamic)) || node.children == null) return out;
 		java.util.Set<WheelNode> pins = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 		for (WheelNode c : node.children) if (c != null) pins.add(c);
 		return pins.isEmpty() ? out : ArcLayout.centred(out, pins::contains);

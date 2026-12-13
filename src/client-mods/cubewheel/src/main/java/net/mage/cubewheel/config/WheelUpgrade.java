@@ -642,6 +642,42 @@ public final class WheelUpgrade {
 		return changed;
 	}
 
+	/**
+	 * Version 22, both wheels: the Vaults slice loses the ender chest (ManaCube folded /ec into /pv) and gains the SVA
+	 * vault ({@code /manavault}). On Skyblock ({@code skyblock}), whose Vaults click now opens /pv, the All vaults
+	 * entry goes too, and the island vault moves there from Island's arc. Your other entries stay. True when it changed.
+	 */
+	public static boolean vaultsTidy(List<WheelNode> wheel, boolean skyblock) {
+		if (wheel == null) return false;
+		WheelNode vaults = dynamicOf(wheel, "vaults");
+		if (vaults == null) return false;
+		List<WheelNode> kids = vaults.children == null ? new ArrayList<>() : new ArrayList<>(vaults.children);
+		int before = kids.size();
+		boolean changed = kids.removeIf(n -> n != null && n.arc == null
+				&& (isCommand(n, "ec") || isCommand(n, "echest") || isCommand(n, "enderchest") || (skyblock && isCommand(n, "pv"))));
+		if (skyblock) {
+			WheelNode island = topLevel(wheel, "is go");
+			WheelNode islandVault = null;
+			if (island != null && island.arc != null) {
+				for (WheelNode a : island.arc) if (isCommand(a, "is vault") && a.arc == null) { islandVault = a; break; }
+				if (islandVault != null) {
+					List<WheelNode> arc = new ArrayList<>(island.arc);
+					arc.remove(islandVault);
+					island.arc = arc.isEmpty() ? null : arc;
+					changed = true;
+				}
+			}
+			boolean has = false;
+			for (WheelNode n : kids) if (isCommand(n, "is vault")) has = true;
+			if (!has && islandVault != null) { kids.add(0, islandVault); changed = true; }
+		}
+		boolean hasSva = false;
+		for (WheelNode n : kids) if (isCommand(n, "manavault")) hasSva = true;
+		if (!hasSva) { kids.add(DefaultConfig.svaVaultLeaf()); changed = true; }
+		if (changed || kids.size() != before) vaults.children = kids;
+		return changed;
+	}
+
 	/** The first entry of {@code from} sending {@code command} (a key, no slash) with no arc of its own, removed. */
 	private static WheelNode take(List<WheelNode> from, String command) {
 		for (int i = 0; i < from.size(); i++) {

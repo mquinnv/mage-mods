@@ -27,7 +27,7 @@ class SkyblockWheelTest {
 				"/warp KiltonBoss", "/warp ShadowSorcerer", "/warp Dragon", "/warp Island-Classic", "/warp Island-OldSchool",
 				"/tasks", "/quests", "/prestige", "/prestigeshop", "/challenges", "/challengeshop",
 				"/cow", "/crates", "/heal", "/fly", "/feed", "/craft",
-				"/pv", "/ec", "/ah", "/shop", "/cubitshop", "/warp Markets", "/enchanter", "/forge", "/warp AdamantForge",
+				"/manavault", "/ah", "/shop", "/cubitshop", "/warp Markets", "/enchanter", "/forge", "/warp AdamantForge",
 				"/kilton", "/sell")) {
 			assertTrue(cmds.contains(c), "missing " + c);
 		}

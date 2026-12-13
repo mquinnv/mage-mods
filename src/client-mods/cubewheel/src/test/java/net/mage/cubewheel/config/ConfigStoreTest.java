@@ -182,7 +182,8 @@ class ConfigStoreTest {
 			assertTrue(all.contains(cmd), cmd);
 		assertTrue(WheelUpgrade.walk(c.wheel).stream().anyMatch(n -> "homes".equals(n.dynamic)));
 		assertTrue(WheelUpgrade.walk(c.wheel).stream().anyMatch(n -> "vaults".equals(n.dynamic))); // PV 1…N
-		assertTrue(all.containsAll(List.of("/p vault", "/pv", "/ec")));
+		assertTrue(all.containsAll(List.of("/p vault", "/pv", "/manavault")));
+		assertFalse(all.contains("/ec")); // folded into /pv
 	}
 
 	@Test void refreshAndSidebarDefaults() throws Exception {

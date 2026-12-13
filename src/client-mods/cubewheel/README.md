@@ -78,7 +78,8 @@ server lists them (`/warp` tab completion); the server does not mind the case.
 4. Shop `/shop` (Kilton, Auction house, Market `/warp Market`, Enchanter, Alchemist, Forge, Fish shop `/fish`,
    Star shop `/starshop`, Tinkerer `/tinkerer`).
 5. Sell `/sell` (hand, all).
-6. Vaults (live: PV 1..N, then Party vault, All vaults `/pv`, Ender chest `/ec`).
+6. Vaults (live: PV 1..N either side of Party vault, All vaults `/pv` and SVA vault `/manavault`, which sit
+   nearest; no ender chest, ManaCube folded `/ec` into `/pv`). On Skyblock each gamemode keeps its own vault count.
 7. The Commands bar (see [Commands bar](#commands-bar): Heal `/heal`, Fly `/fly`, shown as `Fly: on`/`off`, Feed
    `/feed`, Craft `/craft`; the heal cooldown shows in the Cooldowns panel, see [Command cooldowns](#command-cooldowns)).
 8. Isles (a ring of the six Mana worlds, each with the places under it: Mana Golem and Great Wolf under Wolfhaven;
@@ -108,7 +109,8 @@ Config version 21 then moves the Bosses slice's arc, with your edits to it, into
 the Bosses slice, so both wheels have thirteen slices in the same order. Config version 22 splits Skyblock's Team
 slice: Team, Island quests and Templates join Island's arc, Prestige and Challenges (each with its shop one band
 further) join Tasks' arc, anything else of yours follows them, and the slot goes (twelve slices); Shop's arc puts
-Auction house in the middle with Kilton beside it. It only does so when the wheel has both;
+Auction house in the middle with Kilton beside it; Vaults drops the ender chest and gains the SVA vault, and
+on Skyblock takes the island vault from Island's arc. It only does so when the wheel has both;
 if you removed either, the wheel is left alone. The log says "Bosses moved into the Boss event slice".
 
 ### Commands bar
@@ -305,7 +307,7 @@ entries appended after the generated ones:
 {
   "label": "Vaults", "icon": "minecraft:ender_chest", "dynamic": "vaults",
   "children": [
-    { "label": "Ender chest", "icon": "minecraft:ender_chest", "command": "/ec" }
+    { "label": "SVA vault", "icon": "minecraft:amethyst_cluster", "command": "/manavault" }
   ]
 }
 ```
@@ -952,14 +954,15 @@ On Skyblock the mod keeps a separate tracker, wheel and SVA catalog. Survival's 
   Spawner, HeadFarm, Casino, each `/is warp <name>`), Island `/is go` (Homes; on your own island the click opens the island menu `/is` instead, and off it Upgrades
   and the island menu are left out of the arc, since they only work there. Your island is learned from the
   sidebar's "World:" line just after you use `/is go` or `/is home`, and kept in `cubewheel-island.json`; arc: Island home, Island homes,
-  Island menu `/is`, Island vault, Upgrades, Island warps `/is warps`, Team `/is team`, Island quests, which sends
+  Island menu `/is`, Upgrades, Island warps `/is warps`, Team `/is team`, Island quests, which sends
   `/quests` and clicks the hub's "Island Team Quests" button, and Templates `/warp Island-Classic`, whose own arc
   fans out Classic, Aztec, Moon, Oasis and OldSchool), Spawn `/spawn` (Teleporter; arc: Back,
   Mana Pond `/warp Fishing`, which is the regular pond (`/warp Pond` goes to Sandara's), PvP `/warp PVP`,
   Leaderboard, Tutorial), Tasks `/tasks` (Jobs; arc: Prestige, with Prestige shop one band further, and Challenges,
   with Challenge shop), Shop (arc: Cubit shop, Markets `/warp Markets`, Kilton, Auction house, Enchanter, Forge,
   Adamant forge `/warp AdamantForge`; Auction house in the middle, the nearest entry, with Kilton beside it), Sell all `/sell` (Sell; on Skyblock /sell sells
-  everything, there is no hand/all form), Vaults (PV 1..N, All vaults, Island vault, Ender chest), the
+  everything, there is no hand/all form), Vaults (a click opens `/pv`; arc: Island vault and SVA vault `/manavault` nearest, PV 1..N either
+  side, counted separately from Survival's), the
   [Commands bar](#commands-bar), Worlds (Isles: the same Mana worlds, with Skyblock's own places: Mana Golem and
   Great Wolf; Volcano rail, Lava Beast `/warp LavaBeast` and Tangle dungeon; Sandara pond and Desert dungeon;
   Frozen dungeon; Cursed Witch; then the `/worlds` menu. Skyblock has no TanglerootOutside or VolcanoGolem

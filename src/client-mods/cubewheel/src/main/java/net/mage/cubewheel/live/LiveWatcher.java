@@ -76,6 +76,11 @@ public final class LiveWatcher {
 			CubeWheelConfig.Events e = CubeWheelClient.config().current().events;
 			return currentBoss().view(e.bossWarps, e.bossMinutes * 60_000L, now);
 		});
+		// Skyblock's Vaults: a click opens the all-vaults menu (/pv) rather than the ring of pages (Michael 2026-12-12).
+		SliceViews.register((node, now) -> {
+			if (!"vaults".equals(node.dynamic) || node.isSlice() || !isSkyblock()) return null;
+			return new SliceViews.View(node.label, null, "/pv", false);
+		});
 		SliceViews.register((node, now) -> {
 			if (!node.isSlice() || !"tpa".equals(node.dynamic)) return null;
 			return tpa.view(now);
@@ -85,11 +90,11 @@ public final class LiveWatcher {
 	/** Your vault count as last read from a /pv page, else {@code fallback} (the configured vaultCount). */
 	/** Used slots per vault page for you, as of each page's last open (pages never opened are absent). */
 	public static java.util.Map<Integer, Integer> vaultFill() {
-		return vaults == null ? java.util.Map.of() : vaults.fill(player());
+		return vaults == null ? java.util.Map.of() : vaults.fill(vaultOwner());
 	}
 
 	public static int vaultCount(int fallback) {
-		Integer n = vaults == null ? null : vaults.count(player());
+		Integer n = vaults == null ? null : vaults.count(vaultOwner());
 		return n == null ? fallback : n;
 	}
 
@@ -98,6 +103,15 @@ public final class LiveWatcher {
 	}
 
 	/** Your session username (ManaCube shows the Minecraft name in broadcasts); null before login. */
+	/**
+	 * Whose vault pages: you on Survival, "you@skyblock" on Skyblock, which has its own vaults (until 2026-12-12 both
+	 * shared one count, so Skyblock showed Survival's five pages).
+	 */
+	private static String vaultOwner() {
+		String me = player();
+		return me == null || !isSkyblock() ? me : me + "@skyblock";
+	}
+
 	private static String player() {
 		Minecraft mc = Minecraft.getInstance();
 		return mc.getUser() == null ? null : mc.getUser().getName();
@@ -221,7 +235,7 @@ public final class LiveWatcher {
 			OptionalInt open = VaultPages.current(items);
 			boolean afterPv = now >= pvSentAt && now - pvSentAt <= COW_MENU_WINDOW_MS;
 			if (vaults != null && (afterPv || open.isPresent())) {
-				String me = player();
+				String me = vaultOwner();
 				OptionalInt pages = VaultPages.unlocked(items);
 				boolean changed = false;
 				if (me != null && pages.isPresent() && vaults.set(me, pages.getAsInt())) {

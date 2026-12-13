@@ -253,6 +253,8 @@ public final class ConfigStore {
 			// Skyblock's Team slice goes: Team, Island quests and Templates join Island's arc, Prestige and Challenges
 			// (with their shops) Tasks' arc.
 			if (WheelUpgrade.teamIntoIsland(c.wheelSkyblock)) notes.add("Skyblock wheel: the Team slice is gone; Team, Island quests and Templates are on Island, Prestige and Challenges on Tasks");
+			if (WheelUpgrade.vaultsTidy(c.wheel, false)) notes.add("wheel: Vaults has the SVA vault; the ender chest is gone (it is part of /pv now)");
+			if (WheelUpgrade.vaultsTidy(c.wheelSkyblock, true)) notes.add("Skyblock wheel: Vaults opens /pv, with the island vault and SVA vault nearest; the ender chest is gone");
 			if (WheelUpgrade.shopAuctionInMiddle(c.wheelSkyblock)) notes.add("Skyblock wheel: Auction house is now the nearest Shop entry, Kilton beside it");
 		}
 		c.configVersion = target;
