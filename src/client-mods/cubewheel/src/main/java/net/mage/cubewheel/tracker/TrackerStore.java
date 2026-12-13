@@ -398,6 +398,7 @@ public final class TrackerStore {
 	 * if needed. No-op (false) for unknown or complete items and non-positive units.
 	 */
 	public boolean addEstimate(String id, long units, long now) {
+		rollWeek(now);
 		String base = baseId(id);
 		Trackable t = items.get(base);
 		if (t == null || t.complete() || units <= 0) return false;
@@ -409,6 +410,32 @@ public final class TrackerStore {
 				: new Estimate(old.count() + units, old.baseline(), old.since(), now));
 		progressed(id, units);
 		return true;
+	}
+
+	/** No weekly challenge read before this reset is seen again until the next one: {@link #rollWeek} skips to it. */
+	private long weekChecked = Long.MIN_VALUE;
+
+	/**
+	 * Starts each weekly challenge read before the last {@link WeeklyReset} over at 0, its estimates dropped, as the
+	 * server did: counting on from last week's value showed "Mining Master" done at 2,500 when the menu said 1,050
+	 * (Michael, 2026-12-13). The entry keeps its name, as ManaCube may run the same challenge again; a menu read
+	 * that shows another one forgets it ({@link ContainerScanner}). Returns how many entries were reset.
+	 */
+	public int rollWeek(long now) {
+		if (now < weekChecked) return 0;
+		long reset = WeeklyReset.lastAt(now);
+		weekChecked = WeeklyReset.nextAt(now);
+		int rolled = 0;
+		for (Map.Entry<String, Trackable> e : items.entrySet()) {
+			Trackable t = e.getValue();
+			if (!ContainerScanner.CHALLENGES.equals(t.source()) || t.seenAt() >= reset) continue;
+			e.setValue(new Trackable(t.id(), t.source(), t.name(), 0, t.max(), reset));
+			String id = t.id();
+			estimates.keySet().removeIf(k -> id.equals(baseId(k)));
+			rolled++;
+		}
+		if (rolled > 0) rulesDirty = true;
+		return rolled;
 	}
 
 	/** Takes back {@code units} (e.g. the server rejected a break); floors at 0, which removes the estimate. */
@@ -702,6 +729,8 @@ public final class TrackerStore {
 		accuracy.clear();
 		scopes.clear();
 		rulesDirty = true;
+		weekChecked = Long.MIN_VALUE;
+		rollWeek(System.currentTimeMillis()); // a challenge saved last week is shown as this week's 0
 	}
 
 	/**

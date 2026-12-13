@@ -929,7 +929,9 @@ On Skyblock the mod keeps a separate tracker, wheel and SVA catalog. Survival's 
   from the `/jobs` hub. Title patterns (`tracker.sources`) are not used on Skyblock.
   - `isquests`, Island Team Quests: read like `/pquests`. A quest needs a `Progress:` line, and
     `QUEST COMPLETED` marks it done. The weekly challenge in the bottom row ("Wart Grind", "Weekly
-    Farm Challenge") is filed under `challenges`, and last week's is forgotten. Tier headers
+    Farm Challenge") is filed under `challenges` with a ★, and last week's is forgotten. Weekly
+    challenges start over at Sunday 00:00 US Eastern, on both servers: one read before then is
+    shown at 0 from the reset on, and only what you mine after it is counted. Tier headers
     ("Beginner Quests") and locked quests are not entries.
   - `tasks`, the Task Board: one entry per task ("SLAYER TASK", "ADVENTURE TASK"), named after its
     objective ("Slay 76 Mana Slimes in Wolfhaven"). Progress comes from the `(0/76)` counter and the
