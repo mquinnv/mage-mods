@@ -555,4 +555,115 @@ public final class WheelUpgrade {
 		boolean holds = (n.arc != null && !n.arc.isEmpty()) || (n.isRing() && n.children != null && !n.children.isEmpty());
 		return named && holds;
 	}
+
+	/**
+	 * Version 22, Skyblock: the Team slice ({@code /is team} with an arc) stops being a slice. Its click becomes a Team
+	 * entry in Island's arc ({@code /is go}), and so do its island entries (Island quests, any {@code /quests} or
+	 * {@code /is ...} entry, and Templates). Prestige and Challenges go to Tasks' arc, each with its shop one band further,
+	 * followed by anything else of yours from the Team arc, and the slot goes (with no Tasks slice the rest stays in
+	 * the slot as Prestige). Only when the top level has
+	 * both slices: a wheel where you removed either is left alone. True when it moved.
+	 */
+	public static boolean teamIntoIsland(List<WheelNode> wheel) {
+		if (wheel == null) return false;
+		WheelNode team = null, island = null;
+		for (WheelNode n : wheel) {
+			if (n == null || n.isSlice() || n.command == null) continue;
+			if (team == null && isCommand(n, "is team") && n.arc != null && !n.arc.isEmpty()) team = n;
+			else if (island == null && isCommand(n, "is go")) island = n;
+		}
+		if (team == null || island == null) return false;
+		List<WheelNode> toIsland = new ArrayList<>();
+		toIsland.add(WheelNode.leaf(team.label == null || team.label.isBlank() ? "Team" : team.label, team.icon, team.command));
+		List<WheelNode> stay = new ArrayList<>();
+		for (WheelNode a : team.arc) {
+			if (a == null) continue;
+			if (islandEntry(a)) toIsland.add(a);
+			else stay.add(a);
+		}
+		List<WheelNode> arc = island.arc == null ? new ArrayList<>() : new ArrayList<>(island.arc);
+		java.util.Set<String> have = new java.util.HashSet<>();
+		for (WheelNode a : arc) if (a != null && a.command != null) have.add(entryKey(a));
+		for (WheelNode m : toIsland) if (m.command == null || have.add(entryKey(m))) arc.add(m);
+		island.arc = arc;
+		int at = wheel.indexOf(team);
+		WheelNode tasks = null;
+		for (WheelNode n : wheel) if (n != null && !n.isSlice() && isCommand(n, "tasks")) { tasks = n; break; }
+		if (tasks == null) {
+			// No Tasks slice to take them: the slot keeps what is left, as Prestige.
+			if (stay.isEmpty()) wheel.remove(at);
+			else wheel.set(at, WheelNode.leaf("Prestige", "minecraft:nether_star", "/prestige").withArc(stay.toArray(new WheelNode[0])));
+			return true;
+		}
+		// Prestige and Challenges go on Tasks' arc with their shops off them; anything else of yours follows them.
+		WheelNode prestige = take(stay, "prestige"), prestigeShop = take(stay, "prestigeshop");
+		WheelNode challenges = take(stay, "challenges"), challengeShop = take(stay, "challengeshop");
+		List<WheelNode> onTasks = new ArrayList<>();
+		if (prestige != null || prestigeShop != null) onTasks.add(withShop(prestige, prestigeShop, DefaultConfig.prestigeLeaf()));
+		if (challenges != null || challengeShop != null) onTasks.add(withShop(challenges, challengeShop, DefaultConfig.challengesLeaf()));
+		onTasks.addAll(stay);
+		List<WheelNode> tarc = tasks.arc == null ? new ArrayList<>() : new ArrayList<>(tasks.arc);
+		java.util.Set<String> seen = new java.util.HashSet<>();
+		for (WheelNode t : tarc) if (t != null && t.command != null) seen.add(entryKey(t));
+		for (WheelNode m : onTasks) if (m.command == null || seen.add(entryKey(m))) tarc.add(m);
+		tasks.arc = tarc.isEmpty() ? null : tarc;
+		wheel.remove(at);
+		return true;
+	}
+
+	/**
+	 * Version 22, Skyblock: in the Shop slice's arc ({@code /shop}), Auction house goes to the middle (an arc is
+	 * centred on its slice, so the middle entry is the nearest) with Kilton just before it; the others keep their
+	 * order. True when the order changed.
+	 */
+	public static boolean shopAuctionInMiddle(List<WheelNode> wheel) {
+		if (wheel == null) return false;
+		WheelNode shop = topLevel(wheel, "shop");
+		if (shop == null || shop.arc == null) return false;
+		List<WheelNode> rest = new ArrayList<>(shop.arc);
+		WheelNode ah = null, kilton = null;
+		for (WheelNode n : rest) {
+			if (ah == null && isCommand(n, "ah")) ah = n;
+			else if (kilton == null && isCommand(n, "kilton")) kilton = n;
+		}
+		if (ah == null) return false;
+		rest.remove(ah);
+		if (kilton != null) rest.remove(kilton);
+		int total = rest.size() + 1 + (kilton != null ? 1 : 0);
+		int mid = (total - 1) / 2; // where Auction house ends up
+		int before = kilton != null ? mid - 1 : mid; // entries of the rest before Kilton/Auction house
+		before = Math.max(0, Math.min(before, rest.size()));
+		List<WheelNode> out = new ArrayList<>(rest.subList(0, before));
+		if (kilton != null) out.add(kilton);
+		out.add(ah);
+		out.addAll(rest.subList(before, rest.size()));
+		boolean changed = !out.equals(shop.arc);
+		shop.arc = out;
+		return changed;
+	}
+
+	/** The first entry of {@code from} sending {@code command} (a key, no slash) with no arc of its own, removed. */
+	private static WheelNode take(List<WheelNode> from, String command) {
+		for (int i = 0; i < from.size(); i++) {
+			WheelNode n = from.get(i);
+			if (isCommand(n, command) && n.arc == null && n.thenClick == null) return from.remove(i);
+		}
+		return null;
+	}
+
+	/** {@code entry} (or the default when you had only its shop) with {@code shop} (when you kept it) one band further. */
+	private static WheelNode withShop(WheelNode entry, WheelNode shop, WheelNode fallback) {
+		WheelNode e = entry != null ? WheelNode.leaf(entry.label, entry.icon, entry.command) : WheelNode.leaf(fallback.label, fallback.icon, fallback.command);
+		if (shop != null) e.arc = new ArrayList<>(List.of(shop));
+		return e;
+	}
+
+	/** An entry that belongs with the island: island quests ({@code /quests}, {@code /jobs} with a click), an
+	 * {@code /is} command, or an island template warp. */
+	private static boolean islandEntry(WheelNode n) {
+		if (n.command == null) return false;
+		String k = key(n.command);
+		return k.equals("quests") || (k.equals("jobs") && n.thenClick != null) || k.equals("is") || k.startsWith("is ")
+				|| k.startsWith("warp island-");
+	}
 }

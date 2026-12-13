@@ -14,7 +14,7 @@ public final class DefaultConfig {
 	private DefaultConfig() {}
 
 	/** Current config format; see ConfigStore.migrate. */
-	public static final int CONFIG_VERSION = 21;
+	public static final int CONFIG_VERSION = 22;
 	/** Default HUD lines; files from before version 2 with an old default (6 or 8) are upgraded to it. */
 	public static final int HUD_MAX_LINES = 10;
 	/** The progress popup's visible time and the bounds ConfigNormalizer clamps it to. */
@@ -200,7 +200,7 @@ public final class DefaultConfig {
 	/**
 	 * ManaCube Skyblock's wheel, version 20: slot for slot where Survival's has the same kind of thing (Michael
 	 * 2026-12-12: "buttons in the same order as survival, as much as possible"): Hell, Island, Spawn, Tasks, Shop,
-	 * Sell all, Vaults, Commands, Worlds, Team, Daily reward, Boss event, TPA, Bosses (Survival: Sushi, Homes,
+	 * Sell all, Vaults, Commands, Worlds, Daily reward, Boss event, TPA, Bosses (Survival: Sushi, Homes,
 	 * Teleporter, Jobs, Shop, Sell, Vaults, Commands, Isles, Party, Daily reward, Boss event, TPA, Bosses).
 	 */
 	public static List<WheelNode> skyblockWheel() {
@@ -221,7 +221,12 @@ public final class DefaultConfig {
 			islandMenuLeaf(),
 			leaf("Island vault", "minecraft:chest", "/is vault"),
 			leaf("Upgrades", "minecraft:anvil", "/is upgrades"),
-			leaf("Island warps", "minecraft:oak_sign", "/is warps")));
+			leaf("Island warps", "minecraft:oak_sign", "/is warps"),
+			// The island's own team things live with the island (Michael 2026-12-12: "only one thing on [Team] is
+			// team related, that's the island quests. which should probably just be on the island menu").
+			islandTeamLeaf(),
+			islandQuestsLeaf("Island quests"),
+			templatesLeaf()));
 		// "/warp Fishing" is the regular Mana Pond; "/warp Pond" goes to Sandara's (Michael 2026-12-12).
 		w.add(leaf("Spawn", "minecraft:compass", "/spawn").withArc(
 			leaf("Back", "minecraft:arrow", "/back"),
@@ -230,15 +235,19 @@ public final class DefaultConfig {
 			leaf("Leaderboard", "minecraft:oak_hanging_sign", "/warp Leaderboard"),
 			leaf("Tutorial", "minecraft:book", "/warp Tutorial")));
 		// "jobs should really be tasks and run /tasks" (Michael 2026-12-12); the tracker still reads the /jobs hub.
-		w.add(leaf("Tasks", "minecraft:iron_pickaxe", "/tasks"));
+		// Prestige and Challenges hang off Tasks, each with its shop one band further (Michael 2026-12-12: "put
+		// prestige/challenges back under tasks menu and have their shops off of them again").
+		w.add(leaf("Tasks", "minecraft:iron_pickaxe", "/tasks").withArc(prestigeLeaf(), challengesLeaf()));
+		// An arc is centred on its slice, so the middle entry is the nearest: Auction house there, Kilton beside it
+		// (Michael 2026-12-12: "shop's closest one should be /ah", "and kilton should be close").
 		w.add(leaf("Shop", "minecraft:emerald", "/shop").withArc(
-			leaf("Auction house", "minecraft:gold_block", "/ah"),
 			leaf("Cubit shop", "minecraft:diamond", "/cubitshop"),
 			leaf("Markets", "minecraft:chest", "/warp Markets"),
+			leaf("Kilton", "minecraft:skeleton_skull", "/kilton"),
+			leaf("Auction house", "minecraft:gold_block", "/ah"),
 			leaf("Enchanter", "minecraft:enchanting_table", "/enchanter"),
 			leaf("Forge", "minecraft:anvil", "/forge"),
-			leaf("Adamant forge", "minecraft:smithing_table", "/warp AdamantForge"),
-			leaf("Kilton", "minecraft:skeleton_skull", "/kilton")));
+			leaf("Adamant forge", "minecraft:smithing_table", "/warp AdamantForge")));
 		w.add(skyblockSellLeaf());
 		// Vaults: hover fans PV 1...N out in an arc, then the full vault menu, the island vault and the ender chest.
 		w.add(dynamic("Vaults", "minecraft:ender_chest", "vaults",
@@ -247,14 +256,8 @@ public final class DefaultConfig {
 			leaf("Ender chest", "minecraft:ender_chest", "/ec")).shownAsArc());
 		w.add(commandsBar());
 		w.add(skyblockWorlds());
-		// Team, in Party's slot. /quests opens the same hub as /jobs (Island Team Quests, Task Board, ...).
-		w.add(leaf("Team", "minecraft:player_head", "/is team").withArc(
-			islandQuestsLeaf("Island quests"),
-			leaf("Prestige", "minecraft:nether_star", "/prestige"),
-			prestigeShopLeaf(),
-			leaf("Challenges", "minecraft:target", "/challenges"),
-			leaf("Challenge shop", "minecraft:emerald", "/challengeshop"),
-			templatesLeaf()));
+		// No slice in Party's slot since version 22: Team, Island quests and Templates are on Island, Prestige and
+		// Challenges on Tasks.
 		// The daily reward is a plain /cow here: the live /cow state the Survival slice shows is Survival's.
 		w.add(leaf("Daily reward", "minecraft:milk_bucket", "/cow")
 			.withArc(leaf("Crates", "minecraft:tripwire_hook", "/crates")));
@@ -289,6 +292,25 @@ public final class DefaultConfig {
 	 */
 	public static WheelNode islandQuestsLeaf(String label) {
 		return leaf(label, "minecraft:writable_book", "/quests").thenClicking("Island Team Quests");
+	}
+
+	/** The island team's menu ({@code /is team}), in Island's arc. */
+	public static WheelNode islandTeamLeaf() {
+		return leaf("Team", "minecraft:player_head", "/is team");
+	}
+
+	/** Prestige, with the prestige shop one band further. */
+	public static WheelNode prestigeLeaf() {
+		return leaf("Prestige", "minecraft:nether_star", "/prestige").withArc(prestigeShopLeaf());
+	}
+
+	/** Challenges, with the challenge shop one band further. */
+	public static WheelNode challengesLeaf() {
+		return leaf("Challenges", "minecraft:target", "/challenges").withArc(challengeShopLeaf());
+	}
+
+	public static WheelNode challengeShopLeaf() {
+		return leaf("Challenge shop", "minecraft:emerald", "/challengeshop");
 	}
 
 	/** The prestige shop (like the challenge shop), beside Prestige on both wheels. */

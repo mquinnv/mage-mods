@@ -613,8 +613,8 @@ class ConfigStoreTest {
 		Files.writeString(f, "{\"configVersion\": 17}");
 		ConfigStore s = new ConfigStore(f);
 		assertNull(s.reload());
-		assertEquals(21, DefaultConfig.CONFIG_VERSION);
-		assertEquals(21, s.current().configVersion);
+		assertEquals(22, DefaultConfig.CONFIG_VERSION);
+		assertEquals(22, s.current().configVersion);
 		assertTrue(s.current().manaNames.jade);
 		assertTrue(s.current().manaNames.subtitles);
 		Files.writeString(f, "{\"configVersion\": 18, \"manaNames\": {\"jade\": false}}");
@@ -758,8 +758,8 @@ class ConfigStoreTest {
 		assertEquals(WheelUpgrade.CUSTOM, custom.label);
 		assertEquals(List.of("/home farm", "/warp mine"), custom.children.stream().map(n -> n.command).toList());
 		List<WheelNode> sb = s.current().wheelSkyblock;
-		assertEquals(14, sb.size());
-		assertEquals(List.of("Island Team Quests", "Next"), sb.get(13).children.get(0).thenClick);
+		assertEquals(13, sb.size()); // twelve slices since version 22, then Custom
+		assertEquals(List.of("Island Team Quests", "Next"), sb.get(12).children.get(0).thenClick);
 		assertTrue(s.warnings().stream().anyMatch(x -> x.contains("Mine (/warp mine)") && x.contains("Farm (/home farm)")), s.warnings().toString());
 		// The new defaults themselves are untouched by it.
 		List<WheelNode> fourteen = new ArrayList<>(w.subList(0, 13));
@@ -828,7 +828,7 @@ class ConfigStoreTest {
 		assertEquals(GSON.toJson(withFriend(DefaultConfig.wheel())), GSON.toJson(s.current().wheel));
 		assertEquals(GSON.toJson(withFriend(DefaultConfig.skyblockWheel())), GSON.toJson(s.current().wheelSkyblock));
 		assertEquals(13, s.current().wheel.size());
-		assertEquals(21, s.current().configVersion);
+		assertEquals(DefaultConfig.CONFIG_VERSION, s.current().configVersion);
 		assertTrue(s.warnings().contains("wheel: Bosses moved into the Boss event slice"), s.warnings().toString());
 		assertTrue(s.warnings().contains("Skyblock wheel: Bosses moved into the Boss event slice"), s.warnings().toString());
 		ConfigStore again = new ConfigStore(dir.resolve("cubewheel.json"));

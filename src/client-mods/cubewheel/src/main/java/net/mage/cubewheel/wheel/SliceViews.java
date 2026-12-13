@@ -48,6 +48,7 @@ public final class SliceViews {
 	/** Tests only. */
 	static void clear() {
 		PROVIDERS.clear();
+		HIDERS.clear();
 	}
 
 	/** The first provider's view of {@code node}; null if none handles it. A throwing provider is skipped. */
@@ -88,7 +89,35 @@ public final class SliceViews {
 	 * while it reads "No boss" just as while a boss is up.
 	 */
 	public static List<WheelNode> ownArc(WheelNode node) {
-		return node == null || node.arc == null || node.arc.isEmpty() ? null : node.arc;
+		if (node == null || node.arc == null || node.arc.isEmpty()) return null;
+		if (HIDERS.isEmpty()) return node.arc;
+		List<WheelNode> shown = new java.util.ArrayList<>(node.arc.size());
+		for (WheelNode e : node.arc) if (!hidden(e)) shown.add(e);
+		return shown.isEmpty() ? null : shown;
+	}
+
+	/** Says whether an arc entry is left out right now (Island's Upgrades while you are off your island). */
+	@FunctionalInterface
+	public interface Hider {
+		boolean hides(WheelNode entry);
+	}
+
+	private static final List<Hider> HIDERS = new CopyOnWriteArrayList<>();
+
+	public static void hide(Hider h) {
+		if (h != null) HIDERS.add(h);
+	}
+
+	/** True when a registered hider leaves {@code entry} out; a throwing hider hides nothing. */
+	static boolean hidden(WheelNode entry) {
+		for (Hider h : HIDERS) {
+			try {
+				if (h.hides(entry)) return true;
+			} catch (RuntimeException e) {
+				// shown
+			}
+		}
+		return false;
 	}
 
 	/** True if activating {@code node} opens a ring (not a leaf, slice or placeholder). */

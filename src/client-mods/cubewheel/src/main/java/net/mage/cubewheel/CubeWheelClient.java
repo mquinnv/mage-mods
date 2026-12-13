@@ -125,6 +125,7 @@ public final class CubeWheelClient implements ClientModInitializer {
 		BoosterWatcher.init(configDir);
 		ClientReceiveMessageEvents.ALLOW_GAME.register(BoosterWatcher::onGameMessage);
 		LiveWatcher.init(configDir);
+		net.mage.cubewheel.island.IslandWatcher.init(configDir); // after LiveWatcher's slice providers
 		ClientReceiveMessageEvents.ALLOW_GAME.register(LiveWatcher::onGameMessage);
 		ClientSendMessageEvents.COMMAND.register(LiveWatcher::onCommand);
 		McmmoWatcher.init(configDir);

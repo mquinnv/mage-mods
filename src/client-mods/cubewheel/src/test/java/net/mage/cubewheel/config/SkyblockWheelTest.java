@@ -56,18 +56,29 @@ class SkyblockWheelTest {
 		}
 	}
 
-	/** Team › Templates: a click goes to Classic; its own arc fans the five templates out one band further. */
+	/** Island › Templates: a click goes to Classic; its own arc fans the five templates out one band further. */
 	@Test void templatesIsAnArcEntryWithItsOwnArc() {
-		WheelNode team = DefaultConfig.skyblockWheel().get(9);
-		assertEquals("Team", team.label);
-		WheelNode templates = team.arc.get(team.arc.size() - 1);
+		WheelNode island = DefaultConfig.skyblockWheel().get(1);
+		assertEquals("Island", island.label);
+		WheelNode templates = island.arc.get(island.arc.size() - 1);
 		assertEquals("/warp Island-Classic", templates.command);
 		assertEquals(List.of("Classic", "Aztec", "Moon", "Oasis", "OldSchool"), templates.arc.stream().map(n -> n.label).toList());
 		CubeWheelConfig c = DefaultConfig.create();
 		ConfigNormalizer.normalize(c, new ArrayList<>());
 		assertEquals(GSON.toJson(DefaultConfig.skyblockWheel()), GSON.toJson(c.wheelSkyblock)); // saving keeps it
-		assertEquals(List.of("Island Team Quests"), team.arc.get(0).thenClick);
-		assertEquals("/quests", team.arc.get(0).command);
+		WheelNode quests = island.arc.get(island.arc.size() - 2);
+		assertEquals(List.of("Island Team Quests"), quests.thenClick);
+		assertEquals("/quests", quests.command);
+		assertEquals("/is team", island.arc.get(island.arc.size() - 3).command);
+	}
+
+	/** Tasks › Prestige and Challenges, each with its shop one band further. */
+	@Test void prestigeAndChallengesHangOffTasks() {
+		WheelNode tasks = DefaultConfig.skyblockWheel().get(3);
+		assertEquals("/tasks", tasks.command);
+		assertEquals(List.of("/prestige", "/challenges"), tasks.arc.stream().map(n -> n.command).toList());
+		assertEquals(List.of("/prestigeshop"), tasks.arc.get(0).arc.stream().map(n -> n.command).toList());
+		assertEquals(List.of("/challengeshop"), tasks.arc.get(1).arc.stream().map(n -> n.command).toList());
 	}
 
 	@Test void theSkyblockWheelHasNoSurvivalOnlyCommands() {

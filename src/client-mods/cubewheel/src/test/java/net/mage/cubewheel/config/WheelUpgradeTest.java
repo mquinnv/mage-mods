@@ -472,27 +472,29 @@ class WheelUpgradeTest {
 	@Test void skyblockTopLevelMirrorsSurvival() {
 		List<WheelNode> sb = DefaultConfig.skyblockWheel(), sv = DefaultConfig.wheel();
 		assertEquals(List.of("Hell", "Island", "Spawn", "Tasks", "Shop", "Sell all", "Vaults", "Commands",
-				"Worlds", "Team", "Daily reward", "Boss event", "TPA"), labels(sb));
+				"Worlds", "Daily reward", "Boss event", "TPA"), labels(sb));
 		assertEquals(13, sv.size());
-		assertEquals(13, sb.size());
-		// The same kind of thing in each slot.
+		assertEquals(12, sb.size());
+		// The same kind of thing in each slot; Skyblock has nothing in Party's (slot 9) since version 22.
 		for (int i = 0; i < 13; i++) {
-			WheelNode a = sv.get(i), b = sb.get(i);
+			if (i == 9) continue;
+			WheelNode a = sv.get(i), b = sb.get(i < 9 ? i : i - 1);
 			assertEquals(a.isBar(), b.isBar(), "slot " + i);
 			assertEquals(a.isSlice(), b.isSlice(), "slot " + i);
 			assertEquals(a.dynamic != null && a.isSlice() ? a.dynamic : null, b.dynamic != null && b.isSlice() ? b.dynamic : null, "slot " + i);
 		}
 		assertEquals("vaults", sb.get(6).dynamic);
-		assertEquals(List.of("/quests", "/prestige", "/prestigeshop", "/challenges", "/challengeshop", "/warp Island-Classic"),
-				sb.get(9).arc.stream().map(n -> n.command).toList());
-		assertEquals("Island quests", sb.get(9).arc.get(0).label);
-		assertEquals(List.of("Island Team Quests"), sb.get(9).arc.get(0).thenClick);
+		assertEquals(List.of("/prestige", "/challenges"), sb.get(3).arc.stream().map(n -> n.command).toList());
+		assertEquals("/prestigeshop", sb.get(3).arc.get(0).arc.get(0).command);
+		assertEquals("/challengeshop", sb.get(3).arc.get(1).arc.get(0).command);
+		assertEquals("/ah", sb.get(4).arc.get(sb.get(4).arc.size() / 2).command); // the middle of the fan is nearest
+		assertEquals("/kilton", sb.get(4).arc.get(sb.get(4).arc.size() / 2 - 1).command);
 		assertEquals(List.of("/is warp Hellshop", "/is warp hellcubit", "/is warp sedona", "/is warp Spider", "/is warp MobGrinder",
 				"/is warp Spawner", "/is warp HeadFarm", "/is warp Casino"), sb.get(0).arc.stream().map(n -> n.command).toList());
 		assertEquals(List.of("/back", "/warp Fishing", "/warp PVP", "/warp Leaderboard", "/warp Tutorial"),
 				sb.get(2).arc.stream().map(n -> n.command).toList());
 		assertEquals(List.of("/warp CursedWitch", "/warp GreatWolf", "/warp ManaGolem", "/warp KiltonBoss", "/warp ShadowSorcerer",
-				"/warp Dragon", "/warp LavaBeast"), sb.get(11).arc.stream().map(n -> n.command).toList());
+				"/warp Dragon", "/warp LavaBeast"), sb.get(10).arc.stream().map(n -> n.command).toList());
 		for (WheelNode n : WheelUpgrade.walk(sb)) {
 			if (n.children != null) assertTrue(n.children.size() <= 8, n.label + ": " + n.children.size());
 		}
@@ -508,5 +510,63 @@ class WheelUpgradeTest {
 		assertNull(gson.fromJson("{\"label\":\"Q\",\"command\":\"/jobs\"}", WheelNode.class).thenClick);
 		assertTrue(gson.toJson(one).contains("\"thenClick\":[\"Island Team Quests\"]"), gson.toJson(one));
 		assertFalse(gson.toJson(WheelNode.leaf("A", null, "/a")).contains("thenClick"));
+	}
+
+	/** Skyblock's wheel as version 21 had it: Team in slot 9, Tasks with no arc, Auction house first in Shop. */
+	static List<WheelNode> v21Skyblock() {
+		List<WheelNode> w = DefaultConfig.skyblockWheel();
+		WheelNode island = w.get(1);
+		int n = island.arc.size();
+		List<WheelNode> moved = new java.util.ArrayList<>(island.arc.subList(n - 3, n)); // Team, Island quests, Templates
+		island.arc = new java.util.ArrayList<>(island.arc.subList(0, n - 3));
+		WheelNode tasks = w.get(3);
+		tasks.arc = null;
+		WheelNode shop = w.get(4);
+		List<WheelNode> shopArc = new java.util.ArrayList<>(shop.arc);
+		WheelNode ah = shopArc.remove(3), kilton = shopArc.remove(2);
+		shopArc.add(0, ah);
+		shopArc.add(kilton);
+		shop.arc = shopArc;
+		w.add(9, WheelNode.leaf("Team", "minecraft:player_head", "/is team").withArc(
+				moved.get(1),
+				WheelNode.leaf("Prestige", "minecraft:nether_star", "/prestige"),
+				DefaultConfig.prestigeShopLeaf(),
+				WheelNode.leaf("Challenges", "minecraft:target", "/challenges"),
+				DefaultConfig.challengeShopLeaf(),
+				moved.get(2)));
+		return w;
+	}
+
+	@Test void aStockV21SkyblockWheelBecomesTheDefault() {
+		List<WheelNode> w = v21Skyblock();
+		assertEquals("Team", w.get(9).label);
+		assertEquals("/ah", w.get(4).arc.get(0).command);
+		assertTrue(WheelUpgrade.teamIntoIsland(w));
+		assertTrue(WheelUpgrade.shopAuctionInMiddle(w));
+		Gson gson = new Gson();
+		assertEquals(gson.toJson(DefaultConfig.skyblockWheel()), gson.toJson(w));
+		assertFalse(WheelUpgrade.teamIntoIsland(w)); // once
+		assertFalse(WheelUpgrade.shopAuctionInMiddle(w));
+	}
+
+	@Test void yourOwnTeamEntriesFollowToTheirPlaces() {
+		List<WheelNode> w = v21Skyblock();
+		w.get(9).arc.add(WheelNode.leaf("Is top", null, "/is top"));
+		w.get(9).arc.add(WheelNode.leaf("Baltop", null, "/baltop"));
+		w.get(9).arc.removeIf(n -> "/prestige".equals(n.command)); // only its shop is left
+		assertTrue(WheelUpgrade.teamIntoIsland(w));
+		assertEquals(12, w.size());
+		WheelNode tasks = w.get(3);
+		assertEquals(List.of("/prestige", "/challenges", "/baltop"), tasks.arc.stream().map(n -> n.command).toList());
+		assertEquals("/prestigeshop", tasks.arc.get(0).arc.get(0).command);
+		assertEquals("/is top", w.get(1).arc.get(w.get(1).arc.size() - 1).command);
+	}
+
+	@Test void withoutIslandTheTeamSliceIsLeftAlone() {
+		List<WheelNode> w = v21Skyblock();
+		w.remove(1);
+		String before = new Gson().toJson(w);
+		assertFalse(WheelUpgrade.teamIntoIsland(w));
+		assertEquals(before, new Gson().toJson(w));
 	}
 }

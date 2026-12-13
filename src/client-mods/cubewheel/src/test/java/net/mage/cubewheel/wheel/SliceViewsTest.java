@@ -46,4 +46,16 @@ class SliceViewsTest {
 		assertFalse(SliceViews.opens(loading));
 		assertEquals("Spawn", SliceViews.label(leaf, null));
 	}
+
+	/** A hider leaves arc entries out (Island's Upgrades while you are off your island); the node itself is untouched. */
+	@Test void hiddenArcEntriesAreLeftOut() {
+		WheelNode island = WheelNode.leaf("Island", null, "/is go").withArc(
+				WheelNode.leaf("Island home", null, "/is home"), WheelNode.leaf("Upgrades", null, "/is upgrades"));
+		assertEquals(2, SliceViews.ownArc(island).size());
+		SliceViews.hide(e -> SliceViews.sends(e, "/is upgrades"));
+		assertEquals(java.util.List.of("/is home"), SliceViews.ownArc(island).stream().map(n -> n.command).toList());
+		assertEquals(2, island.arc.size());
+		SliceViews.hide(e -> { throw new IllegalStateException(); });
+		assertEquals(1, SliceViews.ownArc(island).size());
+	}
 }

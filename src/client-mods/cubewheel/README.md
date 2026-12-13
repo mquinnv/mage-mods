@@ -105,7 +105,10 @@ version 3 on, first bring a file up to the version 19 layout, More › Custom in
 from there.)
 
 Config version 21 then moves the Bosses slice's arc, with your edits to it, into the Boss event slice and removes
-the Bosses slice, so both wheels have thirteen slices in the same order. It only does so when the wheel has both;
+the Bosses slice, so both wheels have thirteen slices in the same order. Config version 22 splits Skyblock's Team
+slice: Team, Island quests and Templates join Island's arc, Prestige and Challenges (each with its shop one band
+further) join Tasks' arc, anything else of yours follows them, and the slot goes (twelve slices); Shop's arc puts
+Auction house in the middle with Kilton beside it. It only does so when the wheel has both;
 if you removed either, the wheel is left alone. The log says "Bosses moved into the Boss event slice".
 
 ### Commands bar
@@ -342,7 +345,7 @@ menu or closing the menu drops it.
 ```
 
 Any command entry may have an **`arc`**: commands fanned out around it while it is hovered. An arc entry may have an
-`arc` of its own, fanned out one band further while you point at it (Skyblock's Team › Templates: its click is
+`arc` of its own, fanned out one band further while you point at it (Skyblock's Island › Templates: its click is
 Classic, its own arc holds Classic, Aztec, Moon, Oasis, OldSchool); those entries are plain commands with nothing of
 their own, and anything deeper is dropped when saved.
 
@@ -944,20 +947,23 @@ On Skyblock the mod keeps a separate tracker, wheel and SVA catalog. Survival's 
   `/challenges`. A run stops if the gamemode changes.
 - **Wheel**: `wheelSkyblock` is a separate wheel used on Skyblock. The wheel editor and "reset wheel"
   act on the current gamemode's wheel. It mirrors Survival's slot for slot, so the same direction does the
-  same sort of thing on both (Survival's slot in brackets):
+  same sort of thing on both (Survival's slot in brackets), except that it has nothing in Party's slot:
   Hell `/is warp Hell` (Sushi; arc: the Hell island's warps Hellshop, hellcubit, sedona, Spider, MobGrinder,
-  Spawner, HeadFarm, Casino, each `/is warp <name>`), Island `/is go` (Homes; arc: Island home, Island homes,
-  Island menu `/is`, Island vault, Upgrades, Island warps `/is warps`), Spawn `/spawn` (Teleporter; arc: Back,
+  Spawner, HeadFarm, Casino, each `/is warp <name>`), Island `/is go` (Homes; on your own island the click opens the island menu `/is` instead, and off it Upgrades
+  and the island menu are left out of the arc, since they only work there. Your island is learned from the
+  sidebar's "World:" line just after you use `/is go` or `/is home`, and kept in `cubewheel-island.json`; arc: Island home, Island homes,
+  Island menu `/is`, Island vault, Upgrades, Island warps `/is warps`, Team `/is team`, Island quests, which sends
+  `/quests` and clicks the hub's "Island Team Quests" button, and Templates `/warp Island-Classic`, whose own arc
+  fans out Classic, Aztec, Moon, Oasis and OldSchool), Spawn `/spawn` (Teleporter; arc: Back,
   Mana Pond `/warp Fishing`, which is the regular pond (`/warp Pond` goes to Sandara's), PvP `/warp PVP`,
-  Leaderboard, Tutorial), Tasks `/tasks` (Jobs), Shop (arc: Auction house, Cubit shop, Markets `/warp Markets`,
-  Enchanter, Forge, Adamant forge `/warp AdamantForge`, Kilton), Sell all `/sell` (Sell; on Skyblock /sell sells
+  Leaderboard, Tutorial), Tasks `/tasks` (Jobs; arc: Prestige, with Prestige shop one band further, and Challenges,
+  with Challenge shop), Shop (arc: Cubit shop, Markets `/warp Markets`, Kilton, Auction house, Enchanter, Forge,
+  Adamant forge `/warp AdamantForge`; Auction house in the middle, the nearest entry, with Kilton beside it), Sell all `/sell` (Sell; on Skyblock /sell sells
   everything, there is no hand/all form), Vaults (PV 1..N, All vaults, Island vault, Ender chest), the
   [Commands bar](#commands-bar), Worlds (Isles: the same Mana worlds, with Skyblock's own places: Mana Golem and
   Great Wolf; Volcano rail, Lava Beast `/warp LavaBeast` and Tangle dungeon; Sandara pond and Desert dungeon;
   Frozen dungeon; Cursed Witch; then the `/worlds` menu. Skyblock has no TanglerootOutside or VolcanoGolem
-  warp), Team `/is team` (Party; arc: Island quests, which sends `/quests` and clicks the hub's "Island Team
-  Quests" button, Prestige, Prestige shop, Challenges, Challenge shop, and Templates `/warp Island-Classic`, whose
-  own arc fans out Classic, Aztec, Moon, Oasis and OldSchool), Daily reward `/cow` (arc: Crates; a plain `/cow`,
+  warp), Daily reward `/cow` (arc: Crates; a plain `/cow`,
   without Survival's badge), Boss event (arc: Cursed Witch, Great Wolf, Mana Golem, Kilton Sr, Shadow Sorcerer,
   Dragon, Lava Beast `/warp LavaBeast`; "No boss" sends `/warp Boss`), TPA. Config version 20 rebuilds it as described under
   [Default layout](#default-layout). The /heal cooldown countdown is still Survival-only (command cooldowns are

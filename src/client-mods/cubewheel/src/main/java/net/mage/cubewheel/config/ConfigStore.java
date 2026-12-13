@@ -132,7 +132,8 @@ public final class ConfigStore {
 	 * onto its TPA slice ({@link WheelUpgrade#skyblockParity}). Version 20: both wheels become the new fourteen-slice
 	 * layouts with no More ring ({@link WheelUpgrade#rebuild}); the upgrades before it build on the frozen version 19
 	 * defaults ({@link V19Defaults}). Version 21: the Bosses slice moves into the Boss event slice's arc
-	 * ({@link WheelUpgrade#bossesIntoBossSlice}).
+	 * ({@link WheelUpgrade#bossesIntoBossSlice}). Version 22: Skyblock's Team slice splits between Island's and Tasks'
+	 * arcs ({@link WheelUpgrade#teamIntoIsland}).
 	 */
 	private static boolean migrate(CubeWheelConfig c, List<String> notes, int target) {
 		if (c.configVersion >= target) return false;
@@ -247,6 +248,12 @@ public final class ConfigStore {
 			// become thirteen on both wheels, still in the same order.
 			if (WheelUpgrade.bossesIntoBossSlice(c.wheel)) notes.add("wheel: Bosses moved into the Boss event slice");
 			if (WheelUpgrade.bossesIntoBossSlice(c.wheelSkyblock)) notes.add("Skyblock wheel: Bosses moved into the Boss event slice");
+		}
+		if (c.configVersion < 22 && target >= 22) {
+			// Skyblock's Team slice goes: Team, Island quests and Templates join Island's arc, Prestige and Challenges
+			// (with their shops) Tasks' arc.
+			if (WheelUpgrade.teamIntoIsland(c.wheelSkyblock)) notes.add("Skyblock wheel: the Team slice is gone; Team, Island quests and Templates are on Island, Prestige and Challenges on Tasks");
+			if (WheelUpgrade.shopAuctionInMiddle(c.wheelSkyblock)) notes.add("Skyblock wheel: Auction house is now the nearest Shop entry, Kilton beside it");
 		}
 		c.configVersion = target;
 		return true;
