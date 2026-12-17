@@ -27,7 +27,8 @@ import net.minecraft.world.item.component.ItemLore;
  * main- and off-hand items, then the set you wear, "Phoenix 4/4") and under it what the set bonus does (an effect
  * that only applies "in Resource World" dimmed while you are not there), or "⚠ no set bonus" when too few pieces
  * are worn. A piece wearing out gets Minecraft's thin durability bar on its
- * icon. Then a feather with "Fly: on" (green) or "Fly: off" (red): whether the server lets you fly; and sugar with "Sprint: on"/"off" (toggle sprint latched, or sprinting). Then, past a
+ * icon. Then a feather with "Fly: on" (green) or "Fly: off" (red): whether the server lets you fly; beside it,
+ * sugar with "Sprint: on"/"off" (toggle sprint latched, or sprinting). Then, past a
  * rule, a 2×2 grid: coordinates and facing | biome and a light-level disc / FPS and speed | game
  * time and the real clock behind their item icons. Drawn by {@link net.mage.cubewheel.hud.PanelsHud} in CubeWheel's
  * style; replaces SimpleHUD Enhanced's status text and equipment display. Shown wherever you play while
@@ -55,7 +56,7 @@ public final class StatusPanel {
 	private static final String SPRINT_ICON = "minecraft:sugar";
 	private static final String SPRINT_ON = "Sprint: on";
 	private static final String SPRINT_OFF = "Sprint: off";
-	/** The wheel's red for "Fly: off". */
+	/** The wheel's red for "Fly: off"; "Sprint: off" too. */
 	private static final int FLY_OFF_COLOR = 0xFFFF7777;
 	private static final String GAME_TIME_ICON = "minecraft:grass_block";
 	/** The real clock's icon: the clock item (the globe banner pattern was an unreadable blob, Michael 2026-10-08). */
@@ -100,16 +101,17 @@ public final class StatusPanel {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer p = mc.player;
 		if (!cfg.status.enabled || p == null || mc.level == null) return Optional.empty();
-		List<Panel.Line> lines = new ArrayList<>(4);
+		List<Panel.Line> lines = new ArrayList<>(3);
 		if (cfg.status.armor) gear(p, lines);
 		// Whether the server lets you fly right now (/fly): green on, red off. The Fly entry in Heal's arc shows the
-		// same while the wheel is open; this line is for the rest of the time (Michael 2026-10-08/09).
+		// same while the wheel is open; this row is for the rest of the time (Michael 2026-10-08/09).
 		boolean mayFly = p.getAbilities().mayfly;
-		lines.add(new Panel.Line(mayFly ? FLY_ON : FLY_OFF, mayFly ? Panel.GREEN : FLY_OFF_COLOR).withIcon(Icons.stack(FLY_ICON)));
-		// Sprint, the same way (Michael 2026-12-12): on while toggle sprint is latched (the sprint key's isDown() is
+		// Sprint beside it, so the box stays one row shorter (Michael 2026-12-12, 12-17): on while toggle sprint is latched (the sprint key's isDown() is
 		// the toggle's state when Options > Controls has Sprint: Toggle) or while you are actually sprinting.
 		boolean sprint = mc.options.keySprint.isDown() || p.isSprinting();
-		lines.add(new Panel.Line(sprint ? SPRINT_ON : SPRINT_OFF, sprint ? Panel.GREEN : FLY_OFF_COLOR).withIcon(Icons.stack(SPRINT_ICON)));
+		lines.add(Panel.Line.pieces(List.of(
+				new Panel.Piece(Icons.stack(FLY_ICON), mayFly ? FLY_ON : FLY_OFF, mayFly ? Panel.GREEN : FLY_OFF_COLOR),
+				new Panel.Piece(Icons.stack(SPRINT_ICON), sprint ? SPRINT_ON : SPRINT_OFF, sprint ? Panel.GREEN : FLY_OFF_COLOR))));
 		BlockPos pos = p.blockPosition();
 		String biome = mc.level.getBiome(pos).unwrapKey().map(k -> StatusFormat.biome(k.identifier().toString())).orElse("");
 		LocalTime clock = LocalTime.now();
