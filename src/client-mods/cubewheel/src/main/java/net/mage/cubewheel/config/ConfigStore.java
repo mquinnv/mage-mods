@@ -133,7 +133,8 @@ public final class ConfigStore {
 	 * layouts with no More ring ({@link WheelUpgrade#rebuild}); the upgrades before it build on the frozen version 19
 	 * defaults ({@link V19Defaults}). Version 21: the Bosses slice moves into the Boss event slice's arc
 	 * ({@link WheelUpgrade#bossesIntoBossSlice}). Version 22: Skyblock's Team slice splits between Island's and Tasks'
-	 * arcs ({@link WheelUpgrade#teamIntoIsland}).
+	 * arcs ({@link WheelUpgrade#teamIntoIsland}). Version 23: Fly's feather becomes an elytra
+	 * ({@link WheelUpgrade#flyElytra}); an icon you chose yourself stays.
 	 */
 	private static boolean migrate(CubeWheelConfig c, List<String> notes, int target) {
 		if (c.configVersion >= target) return false;
@@ -256,6 +257,10 @@ public final class ConfigStore {
 			if (WheelUpgrade.vaultsTidy(c.wheel, false)) notes.add("wheel: Vaults has the SVA vault; the ender chest is gone (it is part of /pv now)");
 			if (WheelUpgrade.vaultsTidy(c.wheelSkyblock, true)) notes.add("Skyblock wheel: Vaults opens /pv, with the island vault and SVA vault nearest; the ender chest is gone");
 			if (WheelUpgrade.shopAuctionInMiddle(c.wheelSkyblock)) notes.add("Skyblock wheel: Auction house is now the nearest Shop entry, Kilton beside it");
+		}
+		if (c.configVersion < 23 && target >= 23) {
+			// Both calls run: each wheel has its own Fly.
+			if (WheelUpgrade.flyElytra(c.wheel) | WheelUpgrade.flyElytra(c.wheelSkyblock)) notes.add("wheel: Fly's icon is now an elytra");
 		}
 		c.configVersion = target;
 		return true;

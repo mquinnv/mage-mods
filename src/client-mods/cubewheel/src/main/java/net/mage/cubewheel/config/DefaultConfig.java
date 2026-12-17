@@ -14,7 +14,9 @@ public final class DefaultConfig {
 	private DefaultConfig() {}
 
 	/** Current config format; see ConfigStore.migrate. */
-	public static final int CONFIG_VERSION = 22;
+	public static final int CONFIG_VERSION = 23;
+	/** The icon of /fly, on the wheel and in the Status panel (a feather until version 23). */
+	public static final String FLY_ICON = "minecraft:elytra";
 	/** Default HUD lines; files from before version 2 with an old default (6 or 8) are upgraded to it. */
 	public static final int HUD_MAX_LINES = 10;
 	/** The progress popup's visible time and the bounds ConfigNormalizer clamps it to. */
@@ -404,7 +406,7 @@ public final class DefaultConfig {
 
 	/** The Heal slice's arc: Fly, Feed, Craft. */
 	public static List<WheelNode> healArc() {
-		return List.of(leaf("Fly", "minecraft:feather", "/fly"), leaf("Feed", "minecraft:cooked_beef", "/feed"), craftLeaf());
+		return List.of(leaf("Fly", FLY_ICON, "/fly"), leaf("Feed", "minecraft:cooked_beef", "/feed"), craftLeaf());
 	}
 
 	/** The island menu (/is), first in the Island slice's arc on Skyblock. */

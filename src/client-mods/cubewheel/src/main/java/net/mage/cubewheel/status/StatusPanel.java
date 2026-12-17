@@ -2,6 +2,7 @@ package net.mage.cubewheel.status;
 
 import net.mage.cubewheel.CubeWheelClient;
 import net.mage.cubewheel.config.CubeWheelConfig;
+import net.mage.cubewheel.config.DefaultConfig;
 import net.mage.cubewheel.hud.Fit;
 import net.mage.cubewheel.hud.HudLayout;
 import net.mage.cubewheel.hud.Panel;
@@ -27,8 +28,8 @@ import net.minecraft.world.item.component.ItemLore;
  * main- and off-hand items, then the set you wear, "Phoenix 4/4") and under it what the set bonus does (an effect
  * that only applies "in Resource World" dimmed while you are not there), or "⚠ no set bonus" when too few pieces
  * are worn. A piece wearing out gets Minecraft's thin durability bar on its
- * icon. Then a feather with "Fly: on" (green) or "Fly: off" (red): whether the server lets you fly; beside it,
- * sugar with "Sprint: on"/"off" (toggle sprint latched, or sprinting). Then, past a
+ * icon. Then an elytra with "Fly: on" (green) or "Fly: off" (red): whether the server lets you fly; beside it,
+ * golden boots with "Sprint: on"/"off" (toggle sprint latched, or sprinting). Then, past a
  * rule, a 2×2 grid: coordinates and facing | biome and a light-level disc / FPS and speed | game
  * time and the real clock behind their item icons. Drawn by {@link net.mage.cubewheel.hud.PanelsHud} in CubeWheel's
  * style; replaces SimpleHUD Enhanced's status text and equipment display. Shown wherever you play while
@@ -50,10 +51,10 @@ public final class StatusPanel {
 	private static final String NO_BONUS = "⚠ no set bonus";
 	/** Between the armor and the held items. The leading space evens the gap after the item icons. */
 	private static final String DOT = " ·";
-	private static final String FLY_ICON = "minecraft:feather";
+	private static final String FLY_ICON = DefaultConfig.FLY_ICON;
 	private static final String FLY_ON = "Fly: on";
 	private static final String FLY_OFF = "Fly: off";
-	private static final String SPRINT_ICON = "minecraft:sugar";
+	private static final String SPRINT_ICON = "minecraft:golden_boots";
 	private static final String SPRINT_ON = "Sprint: on";
 	private static final String SPRINT_OFF = "Sprint: off";
 	/** The wheel's red for "Fly: off"; "Sprint: off" too. */

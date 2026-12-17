@@ -614,14 +614,31 @@ class ConfigStoreTest {
 		Files.writeString(f, "{\"configVersion\": 17}");
 		ConfigStore s = new ConfigStore(f);
 		assertNull(s.reload());
-		assertEquals(22, DefaultConfig.CONFIG_VERSION);
-		assertEquals(22, s.current().configVersion);
+		assertEquals(23, DefaultConfig.CONFIG_VERSION);
+		assertEquals(23, s.current().configVersion);
 		assertTrue(s.current().manaNames.jade);
 		assertTrue(s.current().manaNames.subtitles);
 		Files.writeString(f, "{\"configVersion\": 18, \"manaNames\": {\"jade\": false}}");
 		assertNull(s.reload());
 		assertFalse(s.current().manaNames.jade);
 		assertTrue(s.current().manaNames.subtitles);
+	}
+
+	/** Version 23: the default feather on /fly becomes an elytra on both wheels; an icon you chose stays. */
+	@Test void flysFeatherBecomesAnElytraUnlessYouChoseTheIcon() throws Exception {
+		Path f = dir.resolve("cubewheel.json");
+		String fly = "{\"label\":\"Fly\",\"icon\":\"minecraft:feather\",\"command\":\"/fly\"}";
+		Files.writeString(f, "{\"configVersion\": 22, \"wheel\": [{\"label\":\"Heal\",\"command\":\"/heal\",\"arc\":[" + fly + "]},"
+				+ "{\"label\":\"Mine\",\"icon\":\"minecraft:phantom_membrane\",\"command\":\"/fly\"},"
+				+ "{\"label\":\"Light\",\"icon\":\"minecraft:feather\",\"command\":\"/light\"}], \"wheelSkyblock\": [" + fly + "]}");
+		ConfigStore s = new ConfigStore(f);
+		assertNull(s.reload());
+		List<WheelNode> w = s.current().wheel;
+		assertEquals("minecraft:elytra", w.get(0).arc.get(0).icon);
+		assertEquals("minecraft:phantom_membrane", w.get(1).icon);
+		assertEquals("minecraft:feather", w.get(2).icon);
+		assertEquals("minecraft:elytra", s.current().wheelSkyblock.get(0).icon);
+		assertEquals(23, s.current().configVersion);
 	}
 
 	private static WheelNode tpa(List<WheelNode> wheel) {

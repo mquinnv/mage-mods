@@ -678,6 +678,18 @@ public final class WheelUpgrade {
 		return changed;
 	}
 
+	/** Version 23: every /fly entry still showing the old default feather gets {@link DefaultConfig#FLY_ICON}. */
+	static boolean flyElytra(List<WheelNode> wheel) {
+		if (wheel == null) return false;
+		boolean changed = false;
+		for (WheelNode n : walk(wheel)) {
+			if (!isCommand(n, "fly") || !"minecraft:feather".equals(n.icon)) continue;
+			n.icon = DefaultConfig.FLY_ICON;
+			changed = true;
+		}
+		return changed;
+	}
+
 	/** The first entry of {@code from} sending {@code command} (a key, no slash) with no arc of its own, removed. */
 	private static WheelNode take(List<WheelNode> from, String command) {
 		for (int i = 0; i < from.size(); i++) {
