@@ -116,4 +116,30 @@ class ConfigNormalizerTest {
 		List<WheelNode> out = ConfigNormalizer.normalizeNodes(new ArrayList<>(List.of(slice)));
 		assertEquals("CubeWheel:Arrange", out.get(0).arc.get(0).command);
 	}
+
+	@Test void aDraggedPositionKeepsItsAnchorAndMayGoNegativeFromACentreLine() {
+		CubeWheelConfig.Position p = new CubeWheelConfig.Position("custom", -40, -12);
+		p.anchorX = "CENTER";
+		p.anchorY = " middle";
+		ConfigNormalizer.normalizePosition(p, DefaultConfig.eventsPosition());
+		assertEquals("center", p.anchorX);
+		assertEquals("middle", p.anchorY);
+		assertEquals(-40, p.x);
+		assertEquals(-12, p.y);
+	}
+
+	@Test void aHalfMissingAnchorOrACornerPositionDropsItAndClampsAsBefore() {
+		CubeWheelConfig.Position old = new CubeWheelConfig.Position("custom", -5, 304);
+		old.anchorX = "right"; // anchorY missing: an old top-left position, re-anchored when drawn
+		ConfigNormalizer.normalizePosition(old, DefaultConfig.eventsPosition());
+		assertNull(old.anchorX);
+		assertNull(old.anchorY);
+		assertEquals(0, old.x);
+		CubeWheelConfig.Position corner = new CubeWheelConfig.Position("top_left", 4, 4);
+		corner.anchorX = "right";
+		corner.anchorY = "bottom";
+		ConfigNormalizer.normalizePosition(corner, DefaultConfig.statusPosition());
+		assertNull(corner.anchorX);
+		assertNull(corner.anchorY);
+	}
 }

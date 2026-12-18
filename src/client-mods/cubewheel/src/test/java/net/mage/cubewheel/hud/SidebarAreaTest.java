@@ -45,4 +45,16 @@ class SidebarAreaTest {
 		assertEquals(-1, a.roomAbove(80, 14, 10)); // 4 px left: not even the "+N more" row
 		assertEquals(10, a.roomAbove(74, 14, 10)); // exactly the "+N more" row
 	}
+
+	@Test void aDraggedPanelOverTheSidebarSlidesLeftOfIt() {
+		SidebarArea a = SidebarArea.of(960, 600, 12, 95); // left 860, rows 182..336
+		HudLayout.Box over = new HudLayout.Box(756, 304, 110, 50);
+		assertEquals(new HudLayout.Box(a.left() - SidebarArea.GAP - 110, 304, 110, 50), a.pushedLeft(over));
+		HudLayout.Box beside = new HudLayout.Box(700, 304, 110, 50);
+		assertSame(beside, a.pushedLeft(beside));
+		HudLayout.Box below = new HudLayout.Box(800, 400, 110, 50);
+		assertSame(below, a.pushedLeft(below));
+		HudLayout.Box tooWide = new HudLayout.Box(0, 300, 900, 50);
+		assertSame(tooWide, a.pushedLeft(tooWide));
+	}
 }

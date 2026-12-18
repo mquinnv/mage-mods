@@ -136,6 +136,13 @@ public final class CubeWheelConfig {
 		public String corner = "top_left";
 		public int x = 4;
 		public int y = 4;
+		/**
+		 * Only for "custom" (dragged): which screen line x is measured from, "left", "center" or "right", and y,
+		 * "top", "middle" or "bottom" (see HudLayout.Anchor). Missing = an old top-left position, re-anchored the
+		 * first time it is drawn.
+		 */
+		public String anchorX;
+		public String anchorY;
 
 		public Position() {}
 

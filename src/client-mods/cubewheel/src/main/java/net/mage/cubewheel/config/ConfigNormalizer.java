@@ -188,12 +188,27 @@ public final class ConfigNormalizer {
 		}
 	}
 
-	/** Missing position -> the default; unknown corner -> "top_left"; offsets clamped to 0..4000. */
+	/**
+	 * Missing position -> the default; unknown corner -> "top_left"; offsets clamped to 0..4000. A dragged ("custom")
+	 * one keeps a valid anchor (its offsets may then be negative, from a centre line: -4000..4000); an anchor that is
+	 * partly missing or unknown is dropped, so the position reads as top-left pixels and is re-anchored when drawn.
+	 */
 	static CubeWheelConfig.Position normalizePosition(CubeWheelConfig.Position p, CubeWheelConfig.Position def) {
 		if (p == null) return def;
-		p.corner = HudLayout.Corner.parse(p.corner).id();
-		p.x = Math.max(0, Math.min(4000, p.x));
-		p.y = Math.max(0, Math.min(4000, p.y));
+		HudLayout.Corner corner = HudLayout.Corner.parse(p.corner);
+		p.corner = corner.id();
+		boolean anchored = corner == HudLayout.Corner.CUSTOM && HudLayout.Anchor.saved(p.anchorX, p.anchorY);
+		if (anchored) {
+			HudLayout.Anchor a = HudLayout.Anchor.parse(p.anchorX, p.anchorY);
+			p.anchorX = a.xId();
+			p.anchorY = a.yId();
+		} else {
+			p.anchorX = null;
+			p.anchorY = null;
+		}
+		int min = anchored ? -4000 : 0;
+		p.x = Math.max(min, Math.min(4000, p.x));
+		p.y = Math.max(min, Math.min(4000, p.y));
 		return p;
 	}
 

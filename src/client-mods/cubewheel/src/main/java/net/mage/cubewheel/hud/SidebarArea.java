@@ -39,6 +39,18 @@ public record SidebarArea(int left, int top, int right, int bottom) {
 	}
 
 	/**
+	 * {@code b} moved left until it clears the sidebar (with {@link #GAP}) when it overlaps it; {@code b} itself when it
+	 * does not, or when there is no room left of the sidebar. For dragged panels, which a sidebar wider than when they
+	 * were placed (a longer clock line), or another GUI scale, would otherwise run into.
+	 */
+	public HudLayout.Box pushedLeft(HudLayout.Box b) {
+		boolean overlaps = b.x() < right && b.x() + b.w() > left && b.y() < bottom && b.y() + b.h() > top;
+		if (!overlaps) return b;
+		int x = left - GAP - b.w();
+		return x < 0 ? b : new HudLayout.Box(x, b.y(), b.w(), b.h());
+	}
+
+	/**
 	 * The pixels a top-anchored panel at {@code y} has for its rows above the sidebar ({@code chrome}: its padding and
 	 * title), or -1 when it should not be cut at all: it starts at or below the sidebar's top, or there is no room even
 	 * for the "+N more" row ({@code moreHeight}), so a cut would only leave its title and "+N more" on the sidebar.

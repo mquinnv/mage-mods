@@ -185,23 +185,40 @@ public final class PanelsHud implements HudElement {
 		List<Placed> placed = new ArrayList<>();
 		SidebarArea sidebar = null;
 		boolean sidebarRead = false;
+		boolean reanchored = false;
 		for (int k = 0; k < panels.size(); k++) {
 			Panel p = panels.get(k);
 			try {
-				int w = p.corner() == HudLayout.Corner.CUSTOM ? widths[k] : cornerWidth.get(p.corner());
-				if (CLEARS_SIDEBAR.contains(sources.get(k)) && p.grid() == null) {
-					if (!sidebarRead) {
-						sidebarRead = true;
-						sidebar = net.mage.cubewheel.sidebar.SidebarWatcher.area(mc, g.guiWidth(), g.guiHeight());
-					}
-					if (sidebar != null) p = clear(mc.font, layout, p, Math.max(w, width(mc.font, p, null)), sidebar);
+				boolean custom = p.corner() == HudLayout.Corner.CUSTOM;
+				int w = custom ? widths[k] : cornerWidth.get(p.corner());
+				net.mage.cubewheel.config.CubeWheelConfig.Position pos = custom ? position(sources.get(k)) : null;
+				HudLayout.Anchor anchor = custom ? HudLayout.Anchor.parse(pos.anchorX, pos.anchorY) : null;
+				boolean clears = CLEARS_SIDEBAR.contains(sources.get(k)) && p.grid() == null;
+				if ((clears || custom) && !sidebarRead) {
+					sidebarRead = true;
+					sidebar = net.mage.cubewheel.sidebar.SidebarWatcher.area(mc, g.guiWidth(), g.guiHeight());
 				}
-				placed.add(new Placed(sources.get(k), p.title(), draw(g, mc.font, layout, p, w, columns.get(k))));
+				if (clears && sidebar != null) p = clear(mc.font, layout, p, Math.max(w, width(mc.font, p, null)), sidebar, anchor);
+				HudLayout.Box box = draw(g, mc.font, layout, p, w, columns.get(k), anchor, custom ? sidebar : null);
+				placed.add(new Placed(sources.get(k), p.title(), box));
+				if (custom && !HudLayout.Anchor.saved(pos.anchorX, pos.anchorY)) {
+					// An old top-left position: keep it where it is now, measured from the nearest edge or centre line.
+					HudLayout.Anchored a = HudLayout.anchor(box, g.guiWidth(), g.guiHeight());
+					pos.anchorX = a.anchor().xId();
+					pos.anchorY = a.anchor().yId();
+					pos.x = a.x();
+					pos.y = a.y();
+					reanchored = true;
+				}
 			} catch (RuntimeException e) {
 				CubeWheelClient.LOG.error("[cubewheel] HUD panel draw failed", e);
 			}
 		}
 		lastPlaced = List.copyOf(placed);
+		if (reanchored) {
+			CubeWheelClient.LOG.info("[cubewheel] dragged panels re-anchored to the nearest screen edge or centre line");
+			ArrangeScreen.save();
+		}
 	}
 
 	/**
@@ -209,15 +226,16 @@ public final class PanelsHud implements HudElement {
 	 * the sidebar's column and reaches into it; then a grey "+N more" row. Otherwise {@code p} itself: also when it
 	 * starts on or below the sidebar's top, has no room for even the "+N more" row, or hangs from a bottom corner.
 	 */
-	private static Panel clear(Font font, HudLayout layout, Panel p, int w, SidebarArea sidebar) {
+	private static Panel clear(Font font, HudLayout layout, Panel p, int w, SidebarArea sidebar, HudLayout.Anchor anchor) {
 		int lh = font.lineHeight + 1;
 		int[] rows = new int[p.lines().size()];
 		int linesH = 0;
 		for (int i = 0; i < rows.length; i++) linesH += rows[i] = rowHeight(p.lines().get(i), lh);
 		int head = p.title().isEmpty() ? 0 : lh;
 		// Only top-anchored panels are cut: one stacked up from a bottom corner would move when it shrank.
-		if (!topAnchored(p.corner())) return p;
-		HudLayout.Box box = layout.peek(p.corner(), p.x(), p.y(), w + 2 * PAD, head + linesH + 2 * PAD);
+		if (!topAnchored(p.corner()) || anchor != null && anchor.y() == HudLayout.AnchorY.BOTTOM) return p;
+		HudLayout.Box box = anchor != null ? layout.placeCustom(anchor, p.x(), p.y(), w + 2 * PAD, head + linesH + 2 * PAD)
+				: layout.peek(p.corner(), p.x(), p.y(), w + 2 * PAD, head + linesH + 2 * PAD);
 		if (!sidebar.overlapsColumn(box.x(), box.w()) || !sidebar.reaches(box.y(), box.h())) return p;
 		int available = sidebar.roomAbove(box.y(), 2 * PAD + head, lh);
 		if (available < 0) return p; // starts on or below the sidebar: drawn whole, as before
@@ -351,7 +369,12 @@ public final class PanelsHud implements HudElement {
 	}
 
 	/** {@code columns}: the grid's column widths (null without a grid), as measured for this frame. */
-	private static HudLayout.Box draw(GuiGraphicsExtractor g, Font font, HudLayout layout, Panel p, int width, int[] columns) {
+	/**
+	 * {@code anchor}: a dragged panel's (null for a corner's), and {@code avoid} the sidebar it slides left out of
+	 * (null = none).
+	 */
+	private static HudLayout.Box draw(GuiGraphicsExtractor g, Font font, HudLayout layout, Panel p, int width, int[] columns,
+			HudLayout.Anchor anchor, SidebarArea avoid) {
 		// Columns: tag (aligned), text, right-aligned part.
 		int tagW = 0;
 		for (Panel.Line l : p.lines()) if (!l.tag().isEmpty()) tagW = Math.max(tagW, font.width(l.tag()) + COLUMN_GAP);
@@ -368,7 +391,9 @@ public final class PanelsHud implements HudElement {
 			for (List<Panel.Cell> row : p.grid().rows()) gridH += gridRowHeight(row, lh);
 		}
 		int h = lh * titleRows + linesH + gridH;
-		HudLayout.Box box = layout.place(p.corner(), p.x(), p.y(), w + 2 * PAD, h + 2 * PAD);
+		HudLayout.Box box = anchor != null ? layout.placeCustom(anchor, p.x(), p.y(), w + 2 * PAD, h + 2 * PAD)
+				: layout.place(p.corner(), p.x(), p.y(), w + 2 * PAD, h + 2 * PAD);
+		if (avoid != null) box = avoid.pushedLeft(box);
 		int x = box.x() + PAD, y = box.y() + PAD;
 		g.fill(box.x(), box.y(), box.x() + box.w(), box.y() + box.h(), BACKDROP);
 		if (titleRows > 0) g.text(font, p.title(), x, y, GOLD);

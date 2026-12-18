@@ -18,7 +18,8 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Move CubeWheel's HUD panels with the mouse: every panel gets an outline, dragging one moves it and makes its
- * position "custom" (exact coordinates, saved to cubewheel.json on release), unless it is dropped by the slot a
+ * position "custom" (offsets from the nearest screen edge or centre line, see {@link HudLayout.Anchor}; saved to
+ * cubewheel.json on release), unless it is dropped by the slot a
  * corner's stack would give it, when it rejoins that corner and stacks with the others again ({@link Snap}; the
  * slot is outlined in green while the drag is over it). R puts every panel back on its default corner; Esc closes.
  * The panels themselves are drawn by {@link PanelsHud} behind this screen, live.
@@ -110,11 +111,20 @@ public final class ArrangeScreen extends Screen {
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
 		if (dragging < 0) return super.mouseDragged(event, dx, dy);
+		HudLayout.Box was = null;
+		for (PanelsHud.Placed placed : PanelsHud.lastPlaced()) if (placed.source() == dragging) was = placed.box();
+		if (was == null) return true;
+		int x = Math.max(0, Math.min(width - was.w(), (int) event.x() - grabX));
+		int y = Math.max(0, Math.min(height - was.h(), (int) event.y() - grabY));
+		// Saved from the nearest edge or centre line, so it keeps its place beside the sidebar, hotbar ... at every GUI scale.
+		HudLayout.Anchored a = HudLayout.anchor(new HudLayout.Box(x, y, was.w(), was.h()), width, height);
 		CubeWheelConfig.Position p = PanelsHud.position(dragging);
 		p.corner = HudLayout.Corner.CUSTOM.id();
-		p.x = Math.max(0, (int) event.x() - grabX);
-		p.y = Math.max(0, (int) event.y() - grabY);
-		snapTarget = snapFor(dragging, p.x, p.y);
+		p.anchorX = a.anchor().xId();
+		p.anchorY = a.anchor().yId();
+		p.x = a.x();
+		p.y = a.y();
+		snapTarget = snapFor(dragging, x, y);
 		return true;
 	}
 
@@ -124,6 +134,8 @@ public final class ArrangeScreen extends Screen {
 			if (snapTarget != null) {
 				CubeWheelConfig.Position p = PanelsHud.position(dragging);
 				p.corner = snapTarget.corner().id();
+				p.anchorX = null;
+				p.anchorY = null;
 				p.x = snapTarget.offX();
 				p.y = snapTarget.offY();
 			}
@@ -141,6 +153,8 @@ public final class ArrangeScreen extends Screen {
 			for (int i = 0; i < PanelsHud.sourceCount(); i++) {
 				CubeWheelConfig.Position p = PanelsHud.position(i), d = PanelsHud.defaultPosition(i);
 				p.corner = d.corner;
+				p.anchorX = d.anchorX;
+				p.anchorY = d.anchorY;
 				p.x = d.x;
 				p.y = d.y;
 			}
@@ -155,7 +169,7 @@ public final class ArrangeScreen extends Screen {
 	}
 
 	/** Writes cubewheel.json, unless the file failed to load (then the change stays in memory only). */
-	private static void save() {
+	static void save() {
 		ConfigStore store = CubeWheelClient.config();
 		if (!store.lastLoadOk()) return;
 		try {
