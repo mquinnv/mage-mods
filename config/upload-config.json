@@ -2,7 +2,7 @@
   "clientProjectId": "Tnp9M66F",
   "serverProjectId": "xnQPgl1j",
   "versionType": "release",
-  "changelog": "Version 1.1.1 addresses Modrinth platform compliance by splitting modpack variants into separate projects. Each variant (base client, enhanced client, server) now has its own dedicated project for better user experience and launcher compatibility. This ensures proper linear versioning and eliminates conflicts between different modpack variants.",
+  "changelog": "2.1.0: Fabric Loader 0.19.5 (Distant Horizons 3.4.1 and Fabric Language Kotlin 1.14 need it), Sodium 0.9.2, Fabric API 0.161.2, Inventory Profiles Next 2.3.9 with libIPN 6.10.0, Fabric Language Kotlin 1.14.4, Mod Menu 20.0.5.",
   "projects": {
     "client-realism": "h5Tk971m",
     "client-base": "Tnp9M66F",
