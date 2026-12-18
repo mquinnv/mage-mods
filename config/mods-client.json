@@ -10,10 +10,10 @@
     {
       "name": "Sodium",
       "projectId": "sodium",
-      "fileId": "3QgJXuSK",
+      "fileId": "xJZxADzI",
       "side": "client",
       "category": "performance",
-      "filename": "sodium-fabric-0.9.0+mc26.2.jar"
+      "filename": "sodium-fabric-0.9.2+mc26.2.jar"
     },
     {
       "name": "Iris Shaders",
@@ -116,34 +116,34 @@
     {
       "name": "Inventory Profiles Next",
       "projectId": "inventory-profiles-next",
-      "fileId": "Eg2NTcSJ",
+      "fileId": "zYJO8BXA",
       "side": "client",
       "category": "interface",
-      "filename": "InventoryProfilesNext-fabric-26.2-2.3.5.jar"
+      "filename": "InventoryProfilesNext-fabric-26.2-2.3.9.jar"
     },
     {
       "name": "libIPN",
       "projectId": "libipn",
-      "fileId": "uRP0v1wY",
+      "fileId": "EkBalV1c",
       "side": "client",
       "category": "core",
-      "filename": "libIPN-fabric-26.2-6.8.2.jar"
+      "filename": "libIPN-fabric-26.2-6.10.0.jar"
     },
     {
       "name": "Fabric Language Kotlin",
       "projectId": "fabric-language-kotlin",
-      "fileId": "Pd0xrHCw",
+      "fileId": "5gm6MHc3",
       "side": "client",
       "category": "core",
-      "filename": "fabric-language-kotlin-1.13.12+kotlin.2.4.0.jar"
+      "filename": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar"
     },
     {
       "name": "Mod Menu",
       "projectId": "modmenu",
-      "fileId": "3gAjUrx6",
+      "fileId": "tYTaNv6M",
       "side": "client",
       "category": "interface",
-      "filename": "modmenu-20.0.0-beta.4.jar"
+      "filename": "modmenu-20.0.5.jar"
     },
     {
       "name": "Text Placeholder API",
