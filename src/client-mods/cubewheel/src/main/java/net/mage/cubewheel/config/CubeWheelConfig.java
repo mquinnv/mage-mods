@@ -36,6 +36,13 @@ public final class CubeWheelConfig {
 	public Skills skills = new Skills();
 	/** The popup under the crosshair when local counting adds progress to a tracked entry. */
 	public Toast toast = new Toast();
+	/** Help for playing in third person. */
+	public ThirdPerson thirdPerson = new ThirdPerson();
+
+	public static final class ThirdPerson {
+		/** Mark the block face (or the spot on a mob) a click would act on, while the camera is in third person. */
+		public boolean targetMarker = true;
+	}
 	/** Names for ManaCube's custom-model mobs in Jade and in sound subtitles. */
 	public ManaNames manaNames = new ManaNames();
 

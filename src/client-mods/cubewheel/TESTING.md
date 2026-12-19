@@ -141,6 +141,12 @@ Bind "Refresh trackers" under Options > Controls > Key Binds > CubeWheel first.
 - [ ] "Toggle jobs panel" off: the Jobs panel goes, job entries (⚒ target) appear in the Tracker panel, which moves up.
 - [ ] An existing config with `"configVersion": 4` and `tracker.jobsPanel.position` `{"corner": "top_left", "x": 6, "y": 80}`: after loading, `tracker.position` is the same and `configVersion` is 5.
 
+## Third-person target marker
+- [ ] F5 to third person and look at a block in reach: its targeted face is outlined with a gold dot on the exact spot, visible through your character; mining breaks that block and placing puts a block on that face.
+- [ ] Walk with view bobbing on, zoom, and change GUI scale and FOV: the outline stays on the block.
+- [ ] Look at a slab, a chest and a mob: the outline matches the slab's/chest's size; the mob gets only a red dot. Look at the sky: nothing.
+- [ ] First person, an open screen and F1 show no marker. Repeat once with shaders on and once with them off.
+
 ## Progress popup
 
 - [ ] Break a block a tracked job counts: "+1 <target>  ~n/m" appears in cyan just below the crosshair and fades after about 1.5 s.

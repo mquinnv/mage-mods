@@ -8,6 +8,7 @@
 		"CommandCapturePacketMixin",
 		"CommandSuggestionRequestMixin",
 		"FishingHookAccessor",
+		"GuiGraphicsAccessor",
 		"HudAccessor",
 		"LerpingBossEventAccessor",
 		"LocalCountingBlockItemMixin",

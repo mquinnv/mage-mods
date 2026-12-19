@@ -170,6 +170,7 @@ public final class CubeWheelClient implements ClientModInitializer {
 		PanelsHud.add(PanelsHud.perTick(net.mage.cubewheel.skills.SkillsPanel::panel, c -> c.skills.position), c -> c.skills.position,
 				DefaultConfig::skillsPosition);
 		PanelsHud.register();
+		net.mage.cubewheel.hud.TargetMarker.register(); // third person: the block face a click would act on
 		ProgressToastHud.register(); // after the panels and the tracker store
 		net.mage.cubewheel.hud.NoticeWatcher.register(); // inventory full, set bonus, vaults: one-off popups
 		SvaClient.init(configDir);

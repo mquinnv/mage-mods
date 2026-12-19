@@ -44,6 +44,14 @@ class ConfigNormalizerTest {
 		assertEquals(90, c.charms.position.y);
 	}
 
+	@Test void theThirdPersonMarkerIsOnAndAMissingSectionIsFilled() {
+		CubeWheelConfig c = DefaultConfig.create();
+		assertTrue(c.thirdPerson.targetMarker);
+		c.thirdPerson = null; // a file from before the marker
+		ConfigNormalizer.normalize(c, new java.util.ArrayList<>());
+		assertTrue(c.thirdPerson.targetMarker);
+	}
+
 	@Test void toastSecondsAreClampedAndAMissingSectionIsFilled() {
 		CubeWheelConfig c = DefaultConfig.create();
 		assertTrue(c.toast.enabled);
