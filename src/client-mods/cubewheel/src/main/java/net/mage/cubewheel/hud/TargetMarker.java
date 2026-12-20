@@ -34,8 +34,8 @@ import org.joml.Matrix4f;
 import org.joml.Vector2f;
 
 /**
- * In third person, marks what a click would act on: the targeted block face, outlined and tinted, with a dot on the
- * exact spot; on a mob or player only the dot (Michael 2026-12-19: "i want to know where my tool is going to hit").
+ * Marks what a click would act on: the targeted block face, outlined and tinted. In third person also a dot on the
+ * exact spot, and on a mob or player only the dot; in first person the crosshair is that dot (Michael 2026-12-19: "i want to know where my tool is going to hit").
  * It shows Minecraft's own target ({@code Minecraft.hitResult}, aimed from the player's eyes, not the camera) and
  * changes neither aim, camera nor movement. Drawn on the HUD rather than in the world, so the player's body does not
  * cover it and shader packs do not touch it.
@@ -65,16 +65,17 @@ public final class TargetMarker implements HudElement {
 		try {
 			draw(g);
 		} catch (RuntimeException e) {
-			CubeWheelClient.LOG.error("[cubewheel] third-person target marker failed", e);
+			CubeWheelClient.LOG.error("[cubewheel] target marker failed", e);
 			failed = true;
 		}
 	}
 
 	private static void draw(GuiGraphicsExtractor g) {
-		CubeWheelConfig.ThirdPerson cfg = CubeWheelClient.config().current().thirdPerson;
+		CubeWheelConfig cfg = CubeWheelClient.config().current();
 		Minecraft mc = Minecraft.getInstance();
-		if (cfg == null || !cfg.targetMarker || mc.player == null || mc.level == null) return;
-		if (mc.options.getCameraType().isFirstPerson() || mc.gui.screen() != null) return;
+		if (mc.player == null || mc.level == null || mc.gui.screen() != null) return;
+		boolean firstPerson = mc.options.getCameraType().isFirstPerson();
+		if (!(firstPerson ? cfg.firstPerson.targetMarker : cfg.thirdPerson.targetMarker)) return;
 		HitResult hit = mc.hitResult;
 		if (hit == null || hit.getType() == HitResult.Type.MISS) return;
 
@@ -89,7 +90,7 @@ public final class TargetMarker implements HudElement {
 			}
 		}
 		Vec3 at = hit.getLocation();
-		Vector2f dot = screen.point(at.x, at.y, at.z);
+		Vector2f dot = firstPerson ? null : screen.point(at.x, at.y, at.z);
 		if (dot != null) {
 			square(quads, dot, 2.5f, SHADE);
 			square(quads, dot, 1.5f, hit instanceof BlockHitResult ? BLOCK_DOT : ENTITY_DOT);

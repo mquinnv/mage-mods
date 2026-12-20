@@ -243,7 +243,8 @@ the previous config keeps working. Numbers outside their range are clamped.
 | `tracker.local.specialWorlds` | Worlds that count as "special worlds (/worlds)" | the six Mana worlds |
 | `toast.enabled` | Popup under the crosshair when a live counter goes up (see [Progress popup](#progress-popup)) | `true` |
 | `toast.seconds` | How long the popup stays after the last increment before it fades, 0.5–5 | `1.5` |
-| `thirdPerson.targetMarker` | In third person, mark what a click would act on (see [Third-person target marker](#third-person-target-marker)) | `true` |
+| `firstPerson.targetMarker` | In first person, mark the block face a click would act on (see [Target marker](#target-marker)) | `true` |
+| `thirdPerson.targetMarker` | In third person, mark what a click would act on (see [Target marker](#target-marker)) | `true` |
 | `events.enabled` | Event panel and alerts (see [Event timer](#event-timer)) | `true` |
 | `events.hudVisible` | Event panel on/off (saved by the "Toggle event HUD" key) | `true` |
 | `events.show` | Upcoming events listed, 1–10 | `3` |
@@ -735,13 +736,14 @@ milk, a quest completed in chat), a short line appears below the crosshair and f
 - `toast.enabled` and `toast.seconds` (default 1.5 s, then a 0.3 s fade), in the settings screen's HUD panels tab
   under "Progress popup".
 
-### Third-person target marker
+### Target marker
 
-In third person (F5) the block face your click would act on gets an outline, a light tint and a dot on the exact spot;
-on a mob or player only the (red) dot shows. Nothing shows when nothing is in reach. It displays Minecraft's own
-target, which is aimed from your character's eyes, and changes neither aim, camera nor movement. It is drawn on the
-HUD, so your character does not cover it, and it works on any server. Turn it off with `thirdPerson.targetMarker`
-(HUD panels › Third person).
+The block face your click would act on gets an outline and a light tint. In third person (F5) there is also a dot on
+the exact spot, and on a mob or player only the (red) dot shows; in first person the crosshair marks the spot, so there
+is no dot and nothing on mobs. Nothing shows when nothing is in reach. It displays Minecraft's own target, which is
+aimed from your character's eyes, and changes neither aim, camera nor movement. It is drawn on the HUD, so your
+character does not cover it, and it works on any server. Turn it off per view with `firstPerson.targetMarker` and
+`thirdPerson.targetMarker` (HUD panels › Target marker).
 
 ### Event timer
 

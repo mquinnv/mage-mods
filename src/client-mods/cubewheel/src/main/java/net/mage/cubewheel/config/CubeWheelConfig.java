@@ -36,6 +36,14 @@ public final class CubeWheelConfig {
 	public Skills skills = new Skills();
 	/** The popup under the crosshair when local counting adds progress to a tracked entry. */
 	public Toast toast = new Toast();
+	/** Help for playing in first person. */
+	public FirstPerson firstPerson = new FirstPerson();
+
+	public static final class FirstPerson {
+		/** Mark the block face a click would act on, while the camera is in first person. */
+		public boolean targetMarker = true;
+	}
+
 	/** Help for playing in third person. */
 	public ThirdPerson thirdPerson = new ThirdPerson();
 

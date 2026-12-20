@@ -239,8 +239,12 @@ public final class SettingsSpec {
 												+ " increments to the same entry add up in it and restart this time.",
 										DefaultConfig.TOAST_SECONDS_MIN, DefaultConfig.TOAST_SECONDS_MAX, 0.5,
 										c -> c.toast.seconds, (c, v) -> c.toast.seconds = v))),
-						new Group("Third person", List.of(
-								toggle(d, "thirdPerson.targetMarker", "Target marker",
+						new Group("Target marker", List.of(
+								toggle(d, "firstPerson.targetMarker", "In first person",
+										"In first person, outline the block face your click would act on. Nothing shows on a"
+												+ " mob or when nothing is in reach.",
+										c -> c.firstPerson.targetMarker, (c, v) -> c.firstPerson.targetMarker = v),
+								toggle(d, "thirdPerson.targetMarker", "In third person",
 										"In third person, outline the block face your click would act on and put a dot on the"
 												+ " exact spot; on a mob or player only the dot. Nothing shows when nothing is in reach.",
 										c -> c.thirdPerson.targetMarker, (c, v) -> c.thirdPerson.targetMarker = v))),
