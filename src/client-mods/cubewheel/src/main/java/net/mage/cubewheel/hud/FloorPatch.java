@@ -8,10 +8,12 @@ import java.util.List;
  * so each piece can lie on its own block (steps, slabs).
  */
 public final class FloorPatch {
-	/** How far the patch sticks out past the mob on each side. */
-	static final double MARGIN = 0.3;
-	/** Half the width of the biggest patch: a boss's model box takes in its tail and wings. */
-	static final double MAX_HALF = 2.5;
+	/** How far the patch sticks out past the mob's hitbox on each side: just enough for its border to show. */
+	static final double MARGIN = 0.05;
+	/** Half the width of the biggest patch. */
+	static final double MAX_HALF = 1.25;
+	/** Width of the border, inside the patch's edge. */
+	static final double BORDER = 0.07;
 	/** Pieces thinner than this are left out. */
 	private static final double THIN = 1.0e-4;
 
@@ -29,14 +31,30 @@ public final class FloorPatch {
 		return Math.min(MAX_HALF, Math.max(0, width) / 2 + MARGIN);
 	}
 
-	/** The square of half-width {@code half} around (x, z), cut where it crosses from one block to the next. */
-	public static List<Tile> tiles(double x, double z, double half) {
+	/** The inside of the square patch of half-width {@code half} around (x, z), its border left out. */
+	public static List<Tile> fill(double x, double z, double half) {
+		double in = half - BORDER;
+		return cut(x - in, z - in, x + in, z + in);
+	}
+
+	/** That patch's border: four strips just inside its edge that meet at the corners without overlapping. */
+	public static List<Tile> border(double x, double z, double half) {
+		double in = half - BORDER;
+		List<Tile> out = new ArrayList<>(cut(x - half, z - half, x + half, z - in));
+		out.addAll(cut(x - half, z + in, x + half, z + half));
+		out.addAll(cut(x - half, z - in, x - in, z + in));
+		out.addAll(cut(x + in, z - in, x + half, z + in));
+		return out;
+	}
+
+	/** A rectangle cut where it crosses from one block to the next. */
+	static List<Tile> cut(double minX, double minZ, double maxX, double maxZ) {
 		List<Tile> out = new ArrayList<>();
-		for (int bx = (int) Math.floor(x - half); bx < x + half; bx++) {
-			double x0 = Math.max(bx, x - half), x1 = Math.min(bx + 1, x + half);
+		for (int bx = (int) Math.floor(minX); bx < maxX; bx++) {
+			double x0 = Math.max(bx, minX), x1 = Math.min(bx + 1, maxX);
 			if (x1 - x0 < THIN) continue;
-			for (int bz = (int) Math.floor(z - half); bz < z + half; bz++) {
-				double z0 = Math.max(bz, z - half), z1 = Math.min(bz + 1, z + half);
+			for (int bz = (int) Math.floor(minZ); bz < maxZ; bz++) {
+				double z0 = Math.max(bz, minZ), z1 = Math.min(bz + 1, maxZ);
 				if (z1 - z0 >= THIN) out.add(new Tile(x0, z0, x1, z1));
 			}
 		}

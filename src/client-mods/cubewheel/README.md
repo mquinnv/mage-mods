@@ -746,7 +746,7 @@ aimed from your character's eyes, and changes neither aim, camera nor movement. 
 character does not cover it, and it works on any server. Turn it off per view with `firstPerson.targetMarker` and
 `thirdPerson.targetMarker` (HUD panels › Target marker).
 
-In either view the floor under the mob your click would hit turns red, following steps and slabs; for a mob in the air,
+In either view the floor under the mob your click would hit turns red with a solid border, about as wide as its hitbox, following steps and slabs; for a mob in the air,
 the ground up to 6 blocks below it. Not for players. This part is drawn in the world, so the mob stands on it and walls
 hide it. Turn it off with `mobFloor.enabled`.
 

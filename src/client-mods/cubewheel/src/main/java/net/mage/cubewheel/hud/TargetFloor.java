@@ -1,10 +1,9 @@
 package net.mage.cubewheel.hud;
 
+import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.mage.cubewheel.CubeWheelClient;
-import net.mage.cubewheel.manamobs.ModelMobRegistry;
-import net.mage.cubewheel.tracker.local.ModelBounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -32,8 +31,9 @@ import net.minecraft.world.phys.Vec3;
  * the mob stands on the colour and walls hide it.
  */
 public final class TargetFloor {
-	/** The target marker's red for a mob, see-through. */
-	private static final GizmoStyle STYLE = GizmoStyle.fill(0x80FF5555);
+	/** A strong red, still a little see-through; its border is solid (Michael 2026-12-19: "more vibrant. maybe outlined"). */
+	private static final GizmoStyle FILL = GizmoStyle.fill(0xA0FF1A1A);
+	private static final GizmoStyle BORDER = GizmoStyle.fill(0xFFFF0000);
 	/** Above the block's surface, so the two do not flicker through each other. */
 	private static final double LIFT = 0.02;
 	/** The floor is looked for from this far above the mob's feet (it may stand in a slab or a step up)... */
@@ -78,20 +78,19 @@ public final class TargetFloor {
 		return e instanceof LivingEntity && !(e instanceof Player) && !(e instanceof ArmorStand) ? e : null;
 	}
 
+	/** Sized to the hitbox: a model mob's whole model made the patch far too big. */
 	private static void draw(ClientLevel level, Entity mob, Vec3 at) {
-		for (FloorPatch.Tile t : FloorPatch.tiles(at.x, at.z, FloorPatch.half(width(mob)))) {
-			double y = floor(level, mob, t.midX(), at.y, t.midZ());
-			if (Double.isNaN(y)) continue;
-			Gizmos.rect(new Vec3(t.minX(), y + LIFT, t.minZ()), new Vec3(t.maxX(), y + LIFT, t.maxZ()), Direction.UP, STYLE);
-		}
+		double half = FloorPatch.half(mob.getBbWidth());
+		draw(level, mob, at, FloorPatch.fill(at.x, at.z, half), FILL);
+		draw(level, mob, at, FloorPatch.border(at.x, at.z, half), BORDER);
 	}
 
-	/** How wide the mob looks: a model mob's hitbox is small next to its model, so take the model's narrower side. */
-	private static double width(Entity mob) {
-		return ModelMobRegistry.byEntity(mob.getId()).map(m -> {
-			ModelBounds b = m.core();
-			return Math.max(mob.getBbWidth(), Math.min(b.maxX() - b.minX(), b.maxZ() - b.minZ()));
-		}).orElse((double) mob.getBbWidth());
+	private static void draw(ClientLevel level, Entity mob, Vec3 at, List<FloorPatch.Tile> tiles, GizmoStyle style) {
+		for (FloorPatch.Tile t : tiles) {
+			double y = floor(level, mob, t.midX(), at.y, t.midZ());
+			if (Double.isNaN(y)) continue;
+			Gizmos.rect(new Vec3(t.minX(), y + LIFT, t.minZ()), new Vec3(t.maxX(), y + LIFT, t.maxZ()), Direction.UP, style);
+		}
 	}
 
 	/** The height of the surface at (x, z) under feet at {@code feet}; NaN when there is none near, or it is inside a block. */
