@@ -84,7 +84,8 @@ server lists them (`/warp` tab completion); the server does not mind the case.
    `/feed`, Craft `/craft`; the heal cooldown shows in the Cooldowns panel, see [Command cooldowns](#command-cooldowns)).
 8. Isles (a ring of the six Mana worlds, each with the places under it: Mana Golem and Great Wolf under Wolfhaven;
    Outside, Volcano Golem, Volcano rail `/warp Volcano` and Tangle dungeon under Tangleroot; Sandara Pond; the
-   Cursed Witch under Morend; then the `/isles` menu).
+   Cursed Witch under Morend; then the `/isles` menu). Its arc has the order the opened ring has: the first entry
+   (Wolfhaven) in the middle, the rest alternately either side of it.
 9. Party `/party` (Party quests, Prestige, Prestige shop `/prestigeshop`, Challenges, Challenge shop
    `/challengeshop`, Party home, Party warps, Claim, Map).
 10. Daily reward `/cow` (Crates; live badge, see [Daily reward badge](#daily-reward-badge)).

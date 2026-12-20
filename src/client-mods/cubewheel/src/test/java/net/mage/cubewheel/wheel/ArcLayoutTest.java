@@ -28,6 +28,22 @@ class ArcLayoutTest {
 		assertEquals(java.util.List.of("Armor"), ArcLayout.centred(java.util.List.of("Armor"), "Armor"::equals));
 	}
 
+	@Test void aRingsArcReadsInTheOrderTheOpenedRingDoes() {
+		java.util.List<String> isles = java.util.List.of("Wolfhaven", "Tangleroot", "Sandara", "Icehaven", "Morend", "Burninglands", "Isles menu");
+		assertEquals(java.util.List.of("Isles menu", "Morend", "Sandara", "Wolfhaven", "Tangleroot", "Icehaven", "Burninglands"),
+				ArcLayout.asOpened(isles));
+		assertEquals(java.util.List.of(), ArcLayout.asOpened(java.util.List.of()));
+		// Every ring that does not fill the circle: the same clockwise order as RadialMath.fan's directions.
+		for (int n = 1; n <= 7; n++) {
+			java.util.List<Integer> entries = new java.util.ArrayList<>();
+			for (int i = 0; i < n; i++) entries.add(i);
+			double[] dirs = RadialMath.fan(n, 180, 45); // around 180 the directions never wrap past 0
+			java.util.List<Integer> clockwise = new java.util.ArrayList<>(entries);
+			clockwise.sort(java.util.Comparator.comparingDouble(i -> dirs[i]));
+			assertEquals(clockwise, ArcLayout.asOpened(entries), n + " entries");
+		}
+	}
+
 	@Test void anglesFromPerGapSpacingStayCentred() {
 		double r = 100;
 		double g1 = Math.toDegrees(40.0 / r), g2 = Math.toDegrees(80.0 / r);

@@ -706,6 +706,8 @@ public final class RadialScreen extends Screen {
 			if (out.size() == MAX_ARC) break;
 		}
 		if (out.isEmpty()) return null;
+		// A fixed ring (Isles, Worlds) fans out in the order it has once opened.
+		if (node.isRing()) return ArcLayout.asOpened(out);
 		// Homes' pins, and Vaults' own entries (Island vault, SVA vault...), sit in the middle of the arc, under the
 		// pointer, with the numbered pages either side (Michael 2026-12-12).
 		if (!("homes".equals(node.dynamic) || "vaults".equals(node.dynamic)) || node.children == null) return out;

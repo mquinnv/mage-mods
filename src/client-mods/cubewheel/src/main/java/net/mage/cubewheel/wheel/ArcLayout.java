@@ -89,6 +89,18 @@ public final class ArcLayout {
 		return out;
 	}
 
+	/**
+	 * {@code entries} in the clockwise order {@link RadialMath#fan} gives them once their ring is opened: the first in
+	 * the middle (under the pointer), the second clockwise of it, the third the other way, and so on. The arc then has
+	 * every entry on the same side as the opened ring does (Michael 2026-12-19, on Isles).
+	 */
+	public static <T> java.util.List<T> asOpened(java.util.List<T> entries) {
+		java.util.List<T> out = new java.util.ArrayList<>(entries.size());
+		for (int i = (entries.size() + 1) / 2 * 2 - 2; i >= 0; i -= 2) out.add(entries.get(i)); // anticlockwise end inwards
+		for (int i = 1; i < entries.size(); i += 2) out.add(entries.get(i));
+		return out;
+	}
+
 	private static double norm(double deg) {
 		return ((deg % 360) + 360) % 360;
 	}
