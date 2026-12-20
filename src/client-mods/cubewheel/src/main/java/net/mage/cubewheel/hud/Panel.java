@@ -79,7 +79,7 @@ public record Panel(String title, List<Line> lines, HudLayout.Corner corner, int
 	}
 
 	/**
-	 * One item picture ({@code icon}: an ItemStack; null = none) and a few characters, in a row of pieces; with a
+	 * One picture ({@code icon}: an ItemStack, or the Identifier of a GUI sprite; null = none) and a few characters, in a row of pieces; with a
 	 * thin {@code wear} bar (0..1, in {@code wearColor}; negative = none) at the foot of its picture, where Minecraft
 	 * draws a durability bar.
 	 */

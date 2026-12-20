@@ -13,6 +13,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
@@ -36,6 +37,8 @@ public final class PanelsHud implements HudElement {
 	/** A row of pieces draws its item icons at full size (16 px) plus a gap. */
 	private static final int BIG_ICON = 16;
 	private static final int BIG_ICON_W = 18;
+	/** Size of Minecraft's status effect icons. */
+	private static final int EFFECT_ICON = 18;
 	/** A capacity gauge: a bar this tall under its row, on a dark track. */
 	private static final int GAUGE_H = 3;
 	private static final int GAUGE_TRACK = 0x60000000;
@@ -269,8 +272,13 @@ public final class PanelsHud implements HudElement {
 
 	/** True when a row of pieces has an item picture in it (text-only rows, like the set bonus, stay text height). */
 	private static boolean pictured(Panel.Line l) {
-		for (Panel.Piece piece : l.pieces()) if (piece.icon() instanceof ItemStack s && !s.isEmpty()) return true;
+		for (Panel.Piece piece : l.pieces()) if (pictured(piece)) return true;
 		return false;
+	}
+
+	/** True for a piece with an item picture or a sprite. */
+	private static boolean pictured(Panel.Piece piece) {
+		return piece.icon() instanceof Identifier || piece.icon() instanceof ItemStack s && !s.isEmpty();
 	}
 
 	/** A line's text width, its icon included. */
@@ -279,7 +287,7 @@ public final class PanelsHud implements HudElement {
 			// As drawn: an icon, then its text and a gap; icon-only pieces sit tight together.
 			int w = 0;
 			for (Panel.Piece piece : l.pieces()) {
-				w += (piece.icon() instanceof ItemStack s && !s.isEmpty() ? BIG_ICON_W : 0)
+				w += (pictured(piece) ? BIG_ICON_W : 0)
 						+ (piece.text().isEmpty() ? 0 : font.width(piece.text()) + PIECE_GAP);
 			}
 			return w;
@@ -450,6 +458,10 @@ public final class PanelsHud implements HudElement {
 							int fill = (int) Math.round(WEAR_W * Math.min(1, piece.wear()));
 							if (fill > 0) g.fill(tx + 2, ly + 13, tx + 2 + fill, ly + 14, piece.wearColor());
 						}
+						tx += BIG_ICON_W;
+					} else if (piece.icon() instanceof Identifier sprite) {
+						// At its own 18 px (an item is 16), centred where an item would be, so its pixels stay even.
+						g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, tx - 1, ly - 1, EFFECT_ICON, EFFECT_ICON);
 						tx += BIG_ICON_W;
 					}
 					if (piece.text().isEmpty()) continue; // icon-only pieces sit tight together

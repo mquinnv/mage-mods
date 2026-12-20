@@ -164,7 +164,7 @@ Bind "Refresh trackers" under Options > Controls > Key Binds > CubeWheel first.
 
 - [ ] Top row: helmet, chestplate, leggings, boots, a dot, the main- and off-hand items (empty slots left out), then "<Set> n/4" (count green at 4/4). Under it the set bonus on one line, cut with "…"; yellow "⚠ no set bonus" when too few pieces are worn; no second row for plain armor.
 - [ ] A damaged breakable piece or tool under 25% durability shows Minecraft's thin bar on its icon (yellow, red under 10%); ManaCube "Unbreakable" gear never does.
-- [ ] One row with an elytra "Fly: on/off" and, beside it, golden boots "Sprint: on/off" (green on, red off).
+- [ ] One row with an elytra "Fly: on/off" and, beside it, the Speed effect's boot "Sprint: on/off" (green on, red off).
 - [ ] Under a thin rule, a 2×2 grid: "X Y Z  E +X" | biome with the light disc / "fps  b/s" | grass-block game time and globe clock. The columns line up, and walking around (digits changing) does not make the box or the panels below it twitch.
 - [ ] Settings → Status → "Armor set" off: only the grid stays. Arrange screen: the Status panel drags by its whole box.
 

@@ -15,10 +15,13 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
@@ -29,7 +32,7 @@ import net.minecraft.world.item.component.ItemLore;
  * that only applies "in Resource World" dimmed while you are not there), or "⚠ no set bonus" when too few pieces
  * are worn. A piece wearing out gets Minecraft's thin durability bar on its
  * icon. Then an elytra with "Fly: on" (green) or "Fly: off" (red): whether the server lets you fly; beside it,
- * golden boots with "Sprint: on"/"off" (toggle sprint latched, or sprinting). Then, past a
+ * the Speed effect's boot with "Sprint: on"/"off" (toggle sprint latched, or sprinting). Then, past a
  * rule, a 2×2 grid: coordinates and facing | biome and a light-level disc / FPS and speed | game
  * time and the real clock behind their item icons. Drawn by {@link net.mage.cubewheel.hud.PanelsHud} in CubeWheel's
  * style; replaces SimpleHUD Enhanced's status text and equipment display. Shown wherever you play while
@@ -54,7 +57,8 @@ public final class StatusPanel {
 	private static final String FLY_ICON = DefaultConfig.FLY_ICON;
 	private static final String FLY_ON = "Fly: on";
 	private static final String FLY_OFF = "Fly: off";
-	private static final String SPRINT_ICON = "minecraft:golden_boots";
+	/** The Speed effect's icon, as on a beacon: a boot with speed lines (Michael 2026-12-19). */
+	private static final Identifier SPRINT_ICON = Hud.getMobEffectSprite(MobEffects.SPEED);
 	private static final String SPRINT_ON = "Sprint: on";
 	private static final String SPRINT_OFF = "Sprint: off";
 	/** The wheel's red for "Fly: off"; "Sprint: off" too. */
@@ -112,7 +116,7 @@ public final class StatusPanel {
 		boolean sprint = mc.options.keySprint.isDown() || p.isSprinting();
 		lines.add(Panel.Line.pieces(List.of(
 				new Panel.Piece(Icons.stack(FLY_ICON), mayFly ? FLY_ON : FLY_OFF, mayFly ? Panel.GREEN : FLY_OFF_COLOR),
-				new Panel.Piece(Icons.stack(SPRINT_ICON), sprint ? SPRINT_ON : SPRINT_OFF, sprint ? Panel.GREEN : FLY_OFF_COLOR))));
+				new Panel.Piece(SPRINT_ICON, sprint ? SPRINT_ON : SPRINT_OFF, sprint ? Panel.GREEN : FLY_OFF_COLOR))));
 		BlockPos pos = p.blockPosition();
 		String biome = mc.level.getBiome(pos).unwrapKey().map(k -> StatusFormat.biome(k.identifier().toString())).orElse("");
 		LocalTime clock = LocalTime.now();
