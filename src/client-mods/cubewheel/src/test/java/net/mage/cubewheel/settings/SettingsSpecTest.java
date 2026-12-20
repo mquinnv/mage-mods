@@ -71,7 +71,7 @@ class SettingsSpecTest {
 		assertEquals(List.of("skills.enabled", "skills.show", "skills.recentMinutes", "skills.max", "skills.showChild"),
 				ids(hud.groups().get(8)));
 		assertEquals(List.of("toast.enabled", "toast.seconds"), ids(hud.groups().get(9)));
-		assertEquals(List.of("firstPerson.targetMarker", "thirdPerson.targetMarker"), ids(hud.groups().get(10)));
+		assertEquals(List.of("firstPerson.targetMarker", "thirdPerson.targetMarker", "mobFloor.enabled"), ids(hud.groups().get(10)));
 		for (int i = 0; i < 11; i++) assertFalse(hud.groups().get(i).collapsed(), hud.groups().get(i).name());
 		Group exact = hud.groups().get(11);
 		assertTrue(exact.collapsed());

@@ -52,6 +52,14 @@ class ConfigNormalizerTest {
 		assertTrue(c.thirdPerson.targetMarker);
 	}
 
+	@Test void theFloorUnderAMobIsOnAndAMissingSectionIsFilled() {
+		CubeWheelConfig c = DefaultConfig.create();
+		assertTrue(c.mobFloor.enabled);
+		c.mobFloor = null; // a file from before it
+		ConfigNormalizer.normalize(c, new java.util.ArrayList<>());
+		assertTrue(c.mobFloor.enabled);
+	}
+
 	@Test void theFirstPersonMarkerIsOnAndAMissingSectionIsFilled() {
 		CubeWheelConfig c = DefaultConfig.create();
 		assertTrue(c.firstPerson.targetMarker);

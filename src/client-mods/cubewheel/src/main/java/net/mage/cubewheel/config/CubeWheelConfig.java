@@ -36,6 +36,13 @@ public final class CubeWheelConfig {
 	public Skills skills = new Skills();
 	/** The popup under the crosshair when local counting adds progress to a tracked entry. */
 	public Toast toast = new Toast();
+	/** The coloured floor under a targeted mob, in either view. */
+	public MobFloor mobFloor = new MobFloor();
+
+	public static final class MobFloor {
+		public boolean enabled = true;
+	}
+
 	/** Help for playing in first person. */
 	public FirstPerson firstPerson = new FirstPerson();
 

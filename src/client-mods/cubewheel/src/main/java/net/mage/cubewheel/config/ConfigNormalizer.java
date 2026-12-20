@@ -70,6 +70,7 @@ public final class ConfigNormalizer {
 		if (c.status == null) c.status = new CubeWheelConfig.Status();
 		c.status.position = normalizePosition(c.status.position, DefaultConfig.statusPosition());
 		if (c.manaNames == null) c.manaNames = new CubeWheelConfig.ManaNames();
+		if (c.mobFloor == null) c.mobFloor = new CubeWheelConfig.MobFloor();
 		if (c.firstPerson == null) c.firstPerson = new CubeWheelConfig.FirstPerson();
 		if (c.thirdPerson == null) c.thirdPerson = new CubeWheelConfig.ThirdPerson();
 		if (c.toast == null) c.toast = new CubeWheelConfig.Toast();

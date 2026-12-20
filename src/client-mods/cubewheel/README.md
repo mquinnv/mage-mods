@@ -244,6 +244,7 @@ the previous config keeps working. Numbers outside their range are clamped.
 | `toast.enabled` | Popup under the crosshair when a live counter goes up (see [Progress popup](#progress-popup)) | `true` |
 | `toast.seconds` | How long the popup stays after the last increment before it fades, 0.5–5 | `1.5` |
 | `firstPerson.targetMarker` | In first person, mark the block face a click would act on (see [Target marker](#target-marker)) | `true` |
+| `mobFloor.enabled` | Colour the floor under the mob a click would hit (see [Target marker](#target-marker)) | `true` |
 | `thirdPerson.targetMarker` | In third person, mark what a click would act on (see [Target marker](#target-marker)) | `true` |
 | `events.enabled` | Event panel and alerts (see [Event timer](#event-timer)) | `true` |
 | `events.hudVisible` | Event panel on/off (saved by the "Toggle event HUD" key) | `true` |
@@ -744,6 +745,10 @@ is no dot and nothing on mobs. Nothing shows when nothing is in reach. It displa
 aimed from your character's eyes, and changes neither aim, camera nor movement. It is drawn on the HUD, so your
 character does not cover it, and it works on any server. Turn it off per view with `firstPerson.targetMarker` and
 `thirdPerson.targetMarker` (HUD panels › Target marker).
+
+In either view the floor under the mob your click would hit turns red, following steps and slabs; for a mob in the air,
+the ground up to 6 blocks below it. Not for players. This part is drawn in the world, so the mob stands on it and walls
+hide it. Turn it off with `mobFloor.enabled`.
 
 ### Event timer
 

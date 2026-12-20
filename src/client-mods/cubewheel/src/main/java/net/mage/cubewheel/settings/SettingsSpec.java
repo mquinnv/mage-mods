@@ -247,7 +247,11 @@ public final class SettingsSpec {
 								toggle(d, "thirdPerson.targetMarker", "In third person",
 										"In third person, outline the block face your click would act on and put a dot on the"
 												+ " exact spot; on a mob or player only the dot. Nothing shows when nothing is in reach.",
-										c -> c.thirdPerson.targetMarker, (c, v) -> c.thirdPerson.targetMarker = v))),
+										c -> c.thirdPerson.targetMarker, (c, v) -> c.thirdPerson.targetMarker = v),
+								toggle(d, "mobFloor.enabled", "Floor under a mob",
+										"Colour the floor under the mob your click would hit, in first and third person. Not for"
+												+ " players, and only for a mob in reach.",
+										c -> c.mobFloor.enabled, (c, v) -> c.mobFloor.enabled = v))),
 						new Group("Exact positions", positions(d), true))),
 				new Category("Tracker", List.of(
 						new Group("Sources & refresh", List.of(
