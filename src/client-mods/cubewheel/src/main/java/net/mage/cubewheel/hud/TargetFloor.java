@@ -1,6 +1,5 @@
 package net.mage.cubewheel.hud;
 
-import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.mage.cubewheel.CubeWheelClient;
@@ -26,13 +25,12 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Colours the floor under the mob a click would hit (Michael 2026-12-19). Like {@link TargetMarker} it only shows
+ * Outlines the floor under the mob a click would hit (Michael 2026-12-19). Like {@link TargetMarker} it only shows
  * Minecraft's own target ({@code Minecraft.hitResult}). Drawn in the world with Minecraft's gizmos, not on the HUD, so
  * the mob stands on the colour and walls hide it.
  */
 public final class TargetFloor {
-	/** A strong red, still a little see-through; its border is solid (Michael 2026-12-19: "more vibrant. maybe outlined"). */
-	private static final GizmoStyle FILL = GizmoStyle.fill(0xA0FF1A1A);
+	/** Only a solid red outline: a filled patch "just looks weird" (Michael 2026-12-20). */
 	private static final GizmoStyle BORDER = GizmoStyle.fill(0xFFFF0000);
 	/** Above the block's surface, so the two do not flicker through each other. */
 	private static final double LIFT = 0.02;
@@ -80,16 +78,10 @@ public final class TargetFloor {
 
 	/** Sized to the hitbox: a model mob's whole model made the patch far too big. */
 	private static void draw(ClientLevel level, Entity mob, Vec3 at) {
-		double half = FloorPatch.half(mob.getBbWidth());
-		draw(level, mob, at, FloorPatch.fill(at.x, at.z, half), FILL);
-		draw(level, mob, at, FloorPatch.border(at.x, at.z, half), BORDER);
-	}
-
-	private static void draw(ClientLevel level, Entity mob, Vec3 at, List<FloorPatch.Tile> tiles, GizmoStyle style) {
-		for (FloorPatch.Tile t : tiles) {
+		for (FloorPatch.Tile t : FloorPatch.border(at.x, at.z, FloorPatch.half(mob.getBbWidth()))) {
 			double y = floor(level, mob, t.midX(), at.y, t.midZ());
 			if (Double.isNaN(y)) continue;
-			Gizmos.rect(new Vec3(t.minX(), y + LIFT, t.minZ()), new Vec3(t.maxX(), y + LIFT, t.maxZ()), Direction.UP, style);
+			Gizmos.rect(new Vec3(t.minX(), y + LIFT, t.minZ()), new Vec3(t.maxX(), y + LIFT, t.maxZ()), Direction.UP, BORDER);
 		}
 	}
 

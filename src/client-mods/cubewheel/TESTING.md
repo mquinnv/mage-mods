@@ -146,7 +146,7 @@ Bind "Refresh trackers" under Options > Controls > Key Binds > CubeWheel first.
 - [ ] Walk with view bobbing on, zoom, and change GUI scale and FOV: the outline stays on the block.
 - [ ] Look at a slab, a chest and a mob: the outline matches the slab's/chest's size; the mob gets only a red dot. Look at the sky: nothing.
 - [ ] First person: the targeted face is outlined with no dot, stays on the block while walking with view bobbing, and nothing shows on a mob. "In first person" off removes it there only.
-- [ ] Point at a cow, a slime and a ManaCube model mob in reach: the floor under it turns red, under its feet rather than over them, and follows it smoothly as it walks, over steps, slabs and snow. Nothing for players, armor stands or a mob out of reach.
+- [ ] Point at a cow, a slime and a ManaCube model mob in reach: a red square outline appears on the floor under it (no fill), under its feet rather than over them, and follows it smoothly as it walks, over steps, slabs and snow. Nothing for players, armor stands or a mob out of reach.
 - [ ] An open screen and F1 show no marker and no coloured floor. Repeat once with shaders on and once with them off.
 
 ## Progress popup
