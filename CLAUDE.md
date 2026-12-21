@@ -16,7 +16,7 @@ old Apex FTP deploy is gone. The server pack
 ## Layout
 
 - `config/*.json` — declarative pack definition. `mods-client.json` /
-  `mods-server.json` list mods by Modrinth `projectId`; blank `fileId` = latest;
+  `mods-server.json` list mods by `projectId`; blank `filename` = latest;
   `local-overrides.json` lists paid/manual assets from `~/Downloads` that are
   not redistributable; bundled only with `--bundle-local`.
 - `scripts/` — build/publish tooling (Node/Bun).

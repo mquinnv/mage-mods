@@ -114,7 +114,6 @@ git push origin main --tags
 **Mod Download Failures:**
 - Check Modrinth project IDs and file IDs are correct
 - Verify mod compatibility with the Minecraft/Fabric versions in `config/pack-info.json`
-  (currently Minecraft 26.2, Fabric)
 - Use Modrinth API to get latest file IDs
 
 **Build Failures:**

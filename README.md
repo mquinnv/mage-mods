@@ -151,10 +151,11 @@ Edit mod lists in:
 - `config/mods-server.json` - Server-side mods
 
 All mods are automatically downloaded from Modrinth. A mod marked
-`"manual": true` is skipped by the build (it only prints a reminder), so it is
-not in the pack. For paid/private files that cannot come from Modrinth, list
+`"manual": true` is not downloaded and is left out of the .mrpack; a jar you
+drop into `build/<side>/mods` (as the build reminder says) ships only in the
+Prism zip. For paid/private files that cannot come from Modrinth, list
 them in `config/local-overrides.json` (`src` path + `dest` folder) and build
-with `--bundle-local`; they are copied into the client pack's overrides. Never
+with `npm run build -- --bundle-local`; they are copied into the client pack's overrides. Never
 upload a `--bundle-local` build to Modrinth.
 
 ## Server
