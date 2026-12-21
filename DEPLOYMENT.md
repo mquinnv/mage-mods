@@ -7,8 +7,8 @@ Server deployment is not done from this repo; it lives in the separate `mage-ser
 ## Prerequisites
 
 1. **Environment Setup**
-   - bun and the 1Password `op` CLI installed (every script runs through
-     `scripts/with-secrets.sh`, which calls `op run`)
+   - bun and the 1Password `op` CLI installed (every script that needs
+     `MODRINTH_TOKEN` runs through `scripts/with-secrets.sh`, which calls `op run`)
    - All dependencies installed (`bun install`)
    - `MODRINTH_TOKEN` (Modrinth API Personal Access Token), injected from the
      1Password Environment by `scripts/with-secrets.sh` (there is no `.env`)
@@ -45,7 +45,8 @@ vim config/upload-config.json
 
 **Adding New Mods:**
 1. Research mods on Modrinth for correct project IDs and file IDs
-2. Add to both `/config/mods-client.json` and `/config/mods-server.json`:
+2. Add to `/config/mods-client.json` (`/config/mods-server.json` is a leftover
+   from when this repo also built the server; it only feeds the unused server pack):
    ```json
    {
      "name": "Mod Name",
@@ -68,12 +69,13 @@ vim config/upload-config.json
 npm run build
 ```
 
-This creates:
-- `build/minecraft-mage-client-1.x.x.mrpack` - Standard client pack
-- `build/minecraft-mage-client-1.x.x-enhanced.mrpack` - Client with shaders/resource packs
-- `build/minecraft-mage-server-1.x.x.mrpack` - Server pack
-- `build/minecraft-mage-client-1.x.x-prism.zip` - Prism Launcher format
-- `build/minecraft-mage-server-1.x.x-prism.zip` - Server Prism format
+This creates (names come from `name` and `version` in `config/pack-info.json`,
+e.g. `mage-realism-client-<version>`):
+- `build/mage-realism-client-<version>.mrpack` - Standard client pack
+- `build/mage-realism-client-<version>-enhanced.mrpack` - Client with shaders/resource packs
+- `build/mage-realism-server-<version>.mrpack` - Server pack (leftover)
+- `build/mage-realism-client-<version>-prism.zip` - Prism Launcher format
+- `build/mage-realism-server-<version>-prism.zip` - Server Prism format (leftover)
 
 **Individual Builds:**
 ```bash
@@ -85,8 +87,8 @@ npm run build:server   # Currently builds all packs (--server is ignored)
 
 **Upload Packs:**
 ```bash
-npm run upload          # Upload all variants (client, enhanced, server)
-npm run upload:client   # Client only
+npm run upload          # Upload every project in config/upload-config.json
+npm run upload:client   # Legacy client-base project only
 npm run upload:enhanced # Enhanced client only
 npm run upload:server   # Server only
 ```
@@ -111,13 +113,17 @@ git push origin main --tags
 
 **Mod Download Failures:**
 - Check Modrinth project IDs and file IDs are correct
-- Verify mod compatibility with Minecraft 1.20.1 Fabric
+- Verify mod compatibility with the Minecraft/Fabric versions in `config/pack-info.json`
+  (currently Minecraft 26.2, Fabric)
 - Use Modrinth API to get latest file IDs
 
 **Build Failures:**
 - Ensure all dependencies are installed
 - Check mod configuration JSON syntax
 - Verify file paths in mod configs
+- A pack build throws `Local client mod is not built` unless the hammerharvest
+  jar exists in `src/client-mods/hammerharvest/build/libs/`. Build it first:
+  `(cd src/client-mods/hammerharvest && ./gradlew build)`
 
 ### File Locations
 
@@ -134,8 +140,8 @@ git push origin main --tags
 npm run build           # Build all packs
 npm run build:client    # Currently builds all packs (flag ignored)
 npm run build:server    # Currently builds all packs (flag ignored)
-npm run upload          # Upload all variants to Modrinth
-npm run upload:client   # Upload client to Modrinth
+npm run upload          # Upload every project in config/upload-config.json
+npm run upload:client   # Upload legacy client-base project to Modrinth
 npm run upload:enhanced # Upload enhanced client to Modrinth
 npm run upload:server   # Upload server to Modrinth
 npm run clean           # Clean build artifacts
@@ -150,8 +156,8 @@ npm run clean:all       # Clean all build directories
 - [ ] Add/update mod configurations if needed
 - [ ] Add/update mod config files in `src/shared/config/`
 - [ ] Run `npm run build` and verify success
-- [ ] Run `npm run upload` to publish all variants to Modrinth
-- [ ] Verify all variants uploaded: client, enhanced, and server
+- [ ] Run `npm run upload` to publish every project in `config/upload-config.json`
+- [ ] Verify each project uploaded: client-realism, client-base, client-enhanced, and server
 - [ ] Test client download and connection
 - [ ] Create git commit and tag
 - [ ] Push to repository

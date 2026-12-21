@@ -31,7 +31,7 @@ npm run check-versions     # Check for mod updates
 npm run update-versions    # Auto-update mod configurations to latest versions
 npm run update-descriptions # Update project descriptions on Modrinth
 npm run generate-config    # Generate server.properties and startup scripts
-npm run setup-server      # Generate config + build server pack
+npm run setup-server      # Generate config + build all packs (leftover)
 npm run upload            # Upload every project in config/upload-config.json
 npm run clean             # Remove generated .mrpack files
 npm run clean:all         # Remove entire build directory
@@ -150,16 +150,18 @@ Edit mod lists in:
 - `config/mods-client.json` - Client-side mods
 - `config/mods-server.json` - Server-side mods
 
-All mods are automatically downloaded from Modrinth. For manual mods:
-1. Place .jar files in `src/client/` or `src/server/`
-2. Mark as `"manual": true` in config
-3. Build normally
+All mods are automatically downloaded from Modrinth. A mod marked
+`"manual": true` is skipped by the build (it only prints a reminder), so it is
+not in the pack. For paid/private files that cannot come from Modrinth, list
+them in `config/local-overrides.json` (`src` path + `dest` folder) and build
+with `--bundle-local`; they are copied into the client pack's overrides. Never
+upload a `--bundle-local` build to Modrinth.
 
 ## Server
 
 Nothing in this repo deploys the server; it is managed in the separate
 `mage-server` repo. `build:server`, `setup-server` and `generate-config` are
-leftovers from when this repo did both. Every build still builds the server
+leftovers from when this repo did both. A default build still builds the server
 pack, and `npm run upload` still uploads it.
 
 The `npm run generate-config` command creates (in `build/server-config/`):
@@ -182,11 +184,17 @@ This generates:
 
 ### Automatic Upload (Recommended)
 
-1. Add your project IDs to `config/upload-config.json`:
+1. Map each project key to its Modrinth project ID under `projects` in
+   `config/upload-config.json` (the uploader reads only `projects` and exits
+   without it). Each key must also exist in `config/modrinth-projects.json`:
    ```json
    {
-     "clientProjectId": "your-client-project-id",
-     "serverProjectId": "your-server-project-id"
+     "projects": {
+       "client-realism": "h5Tk971m",
+       "client-base": "Tnp9M66F",
+       "client-enhanced": "mbNTw2kH",
+       "server": "xnQPgl1j"
+     }
    }
    ```
 
@@ -198,8 +206,10 @@ This generates:
 
    Or individually:
    ```bash
-   npm run upload:client  # Upload client pack only
-   npm run upload:server  # Upload server pack only
+   npm run upload:client    # Upload to the legacy client-base project
+   npm run upload:enhanced  # Upload to client-enhanced
+   npm run upload:server    # Upload server pack only
+   sh scripts/with-secrets.sh bun scripts/upload-packs.js client-realism  # Any key in projects
    ```
 
 ### Manual Upload

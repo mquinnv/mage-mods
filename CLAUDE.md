@@ -16,11 +16,11 @@ old Apex FTP deploy is gone. The server pack
 ## Layout
 
 - `config/*.json` — declarative pack definition. `mods-client.json` /
-  `mods-server.json` pin mods by Modrinth `projectId` + `fileId`;
+  `mods-server.json` list mods by Modrinth `projectId`; blank `fileId` = latest;
   `local-overrides.json` lists paid/manual assets from `~/Downloads` that are
   not redistributable; bundled only with `--bundle-local`.
 - `scripts/` — build/publish tooling (Node/Bun).
-- `src/` — `shared/config/` (copied into client packs), plus in-repo Fabric
+- `src/` — `shared/config/` (copied into packs), plus in-repo Fabric
   mods under `client-mods/` (`cubewheel`, `hammerharvest`, `hotbarcycle`).
 - `build/` — generated output, gitignored.
 
@@ -46,7 +46,7 @@ presigns it, and has SSM download, hash-check and swap it in; it refuses while
 
 ## Conventions
 
-- Mods are pinned by `fileId` deliberately, some to avoid broken betas. Read
+- Set `fileId` pins are deliberate, some to avoid broken betas. Read
   the commit that introduced a pin before loosening it.
 - Prefer the Modrinth API for mod research; no confirmation needed.
 - Memory: mem0 (`search_memories`).
