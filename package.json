@@ -9,10 +9,6 @@
     "build:client": "sh scripts/with-secrets.sh bun scripts/build-packs.js --client",
     "build:server": "sh scripts/with-secrets.sh bun scripts/build-packs.js --server",
     "build:bte": "sh scripts/with-secrets.sh bun scripts/build-packs.js --bte",
-    "build:phase1": "sh scripts/with-secrets.sh bun scripts/build-phase1.js",
-    "build:phase2": "sh scripts/with-secrets.sh bun scripts/build-phase2.js",
-    "build:phase3": "sh scripts/with-secrets.sh bun scripts/build-phase3.js",
-    "build:phase3-adventure": "sh scripts/with-secrets.sh bun scripts/build-phase3-adventure.js",
     "upload": "sh scripts/with-secrets.sh bun scripts/upload-packs.js",
     "upload:client": "sh scripts/with-secrets.sh bun scripts/upload-packs.js --client",
     "upload:enhanced": "sh scripts/with-secrets.sh bun scripts/upload-packs.js --enhanced",
@@ -22,16 +18,13 @@
     "create-projects": "sh scripts/with-secrets.sh bun scripts/create-modrinth-projects.js",
     "clean": "rm -rf build/*.mrpack",
     "clean:all": "rm -rf build",
-    "clean:cache": "rm -rf .turbo node_modules/.cache/turbo",
     "check-versions": "sh scripts/with-secrets.sh bun scripts/check-versions.js",
     "update-versions": "sh scripts/with-secrets.sh bun scripts/update-mod-versions.js",
     "update-descriptions": "sh scripts/with-secrets.sh bun scripts/update-descriptions.js",
     "generate-config": "sh scripts/with-secrets.sh bun scripts/generate-server-config.js",
     "setup-server": "bun run generate-config && bun run build:server",
     "install:liz": "sh scripts/install-cubewheel-liz.sh",
-    "install:siegfried": "CUBEWHEEL_TARGET=siegfried sh scripts/install-cubewheel-liz.sh",
-    "benchmark": "sh scripts/with-secrets.sh bun scripts/benchmark-builds.js",
-    "benchmark:quick": "sh scripts/with-secrets.sh bun scripts/benchmark-builds.js --quick"
+    "install:siegfried": "CUBEWHEEL_TARGET=siegfried sh scripts/install-cubewheel-liz.sh"
   },
   "keywords": [
     "minecraft",

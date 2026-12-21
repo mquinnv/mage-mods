@@ -2,16 +2,15 @@
 
 This guide documents the complete deployment process for releasing new versions of the Minecraft Mage modpack.
 
+Server deployment is not done from this repo; it lives in the separate `mage-server` repo.
+
 ## Prerequisites
 
 1. **Environment Setup**
    - Node.js installed
    - All dependencies installed (`npm install`)
-   - `.env` file configured with:
-     - `MODRINTH_TOKEN` - Personal Access Token for Modrinth API
-     - `APEX_FTP_HOST` - Apex hosting FTP server
-     - `APEX_FTP_USER` - Apex hosting FTP username
-     - `APEX_FTP_PASS` - Apex hosting FTP password
+   - `MODRINTH_TOKEN` (Modrinth API Personal Access Token), injected from the
+     1Password Environment by `scripts/with-secrets.sh` (there is no `.env`)
 
 2. **Project Structure**
    - `/config/pack-info.json` - Main modpack metadata and version
@@ -81,30 +80,7 @@ npm run build:client   # Client only
 npm run build:server   # Server only
 ```
 
-### 4. Deployment to Apex Hosting
-
-**Deploy Server:**
-```bash
-npm run deploy
-```
-
-This automatically:
-- Connects to Apex FTP server
-- Clears old mod files
-- Uploads new mods (30+ files)
-- Uploads server.properties
-- Uploads config files
-- Provides manual steps for Apex control panel
-
-**Manual Apex Steps After Deploy:**
-1. Set server type to: **Fabric 1.20.1** (use Apex's built-in option)
-2. Add these JVM arguments:
-   ```
-   -Xms2G -Xmx4G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -Dfabric.systemLibraries -Dfabric.skipMcProvider=true -Djava.awt.headless=true
-   ```
-3. Restart server
-
-### 5. Upload to Modrinth
+### 4. Upload to Modrinth
 
 **Upload Packs:**
 ```bash
@@ -114,7 +90,7 @@ npm run upload:enhanced # Enhanced client only
 npm run upload:server   # Server only
 ```
 
-### 6. Git Version Control
+### 5. Git Version Control
 
 **Create Release:**
 ```bash
@@ -142,11 +118,6 @@ git push origin main --tags
 - Check mod configuration JSON syntax
 - Verify file paths in mod configs
 
-**Deployment Failures:**
-- Check FTP credentials in .env
-- Verify Apex server directory structure
-- Ensure sufficient disk space on server
-
 ### File Locations
 
 - **Version Control**: `config/pack-info.json`
@@ -154,7 +125,7 @@ git push origin main --tags
 - **Mod Lists**: `config/mods-client.json`, `config/mods-server.json`
 - **Mod Configs**: `src/shared/config/`
 - **Build Output**: `build/`
-- **Environment**: `.env`
+- **Secrets**: 1Password Environment via `scripts/with-secrets.sh`
 
 ### Scripts Available
 
@@ -166,7 +137,6 @@ npm run upload          # Upload all variants to Modrinth
 npm run upload:client   # Upload client to Modrinth
 npm run upload:enhanced # Upload enhanced client to Modrinth
 npm run upload:server   # Upload server to Modrinth
-npm run deploy          # Deploy to Apex hosting
 npm run clean           # Clean build artifacts
 npm run clean:all       # Clean all build directories
 ```
@@ -179,9 +149,6 @@ npm run clean:all       # Clean all build directories
 - [ ] Add/update mod configurations if needed
 - [ ] Add/update mod config files in `src/shared/config/`
 - [ ] Run `npm run build` and verify success
-- [ ] Run `npm run deploy` to Apex hosting
-- [ ] Complete manual Apex control panel steps
-- [ ] Test server startup
 - [ ] Run `npm run upload` to publish all variants to Modrinth
 - [ ] Verify all variants uploaded: client, enhanced, and server
 - [ ] Test client download and connection

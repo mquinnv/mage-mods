@@ -14,7 +14,7 @@ export MODRINTH_TOKEN=mrp_your_token_here
 # Build both modpacks
 npm run build
 
-# Generate server configuration for Apex Hosting
+# Generate server configuration (server.properties, startup script)
 npm run generate-config
 
 # Check for mod updates
@@ -47,33 +47,6 @@ npm run update-descriptions # Update project descriptions on Modrinth
 npm run generate-config    # Generate server.properties and startup scripts
 npm run setup-server      # Generate config + build server pack
 npm run upload            # Upload both packs to Modrinth
-npm run release           # Build and upload both packs
-npm run deploy            # Deploy to Apex hosting (smart sync)
-```
-
-## Deployment
-
-### Apex Hosting Deployment
-
-For efficient server deployment, use the smart deployment script:
-
-```bash
-# Smart deployment (recommended)
-node scripts/deploy-apex-smart.js
-```
-
-The smart deployment:
-- ✅ Only uploads new/changed files (compares by size)
-- ✅ Only deletes files that shouldn't exist 
-- ✅ Keeps unchanged files untouched
-- ✅ Much faster than full re-upload
-- ✅ Clear reporting of what changed
-
-### Legacy Deployment
-
-```bash
-# Full deployment (slower, uploads everything)
-node scripts/deploy-apex.js
 npm run clean             # Remove generated .mrpack files
 npm run clean:all         # Remove entire build directory
 ```
@@ -196,18 +169,15 @@ All mods are automatically downloaded from Modrinth. For manual mods:
 2. Mark as `"manual": true` in config
 3. Build normally
 
-## Server Deployment (Apex Hosting)
+## Server
+
+Nothing in this repo deploys the server; it is managed in the separate
+`mage-server` repo. `build:server`, `setup-server` and `generate-config` are
+leftovers from when this repo did both.
 
 The `npm run generate-config` command creates:
 - **server.properties** - Optimized settings for Fabric + performance mods
 - **start-server.sh** - JVM-optimized startup script
-- **APEX_HOSTING_SETUP.md** - Detailed configuration guide
-
-### Quick Apex Setup:
-1. Run `npm run setup-server`
-2. Upload generated `minecraft-mage-server-*.mrpack` to your server
-3. Copy `build/server-config/server.properties` to your server root
-4. Use the startup script from `build/server-config/start-server.sh`
 
 ## Version Management
 
@@ -232,9 +202,10 @@ This generates:
    }
    ```
 
-2. Run the release command:
+2. Build, then upload:
    ```bash
-   npm run release  # Builds and uploads both packs
+   npm run build
+   npm run upload  # Uploads both packs
    ```
 
    Or individually:

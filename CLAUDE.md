@@ -18,9 +18,9 @@ old Apex Hosting FTP deploy was removed (dead). `build:server` and
 - `config/*.json` — declarative pack definition. `mods-client.json` /
   `mods-server.json` pin mods by Modrinth `projectId` + `fileId`;
   `local-overrides.json` lists paid/manual assets from `~/Downloads` that are
-  not redistributable and go only into local builds.
+  not redistributable; bundled only with `--bundle-local`.
 - `scripts/` — build/publish tooling (Node/Bun).
-- `src/` — `client/`, `server/`, `shared/` override trees, plus in-repo Fabric
+- `src/` — `shared/config/` (copied into every pack), plus in-repo Fabric
   mods under `client-mods/` (`cubewheel`, `hammerharvest`, `hotbarcycle`).
 - `build/` — generated output, gitignored.
 
@@ -33,7 +33,7 @@ already injected that Environment). Use the package scripts, not
 `.env`; `.env.example` only names the variable.
 
 ```bash
-bun run build            # all packs (build:client / build:server for one)
+bun run build            # all packs
 bun run upload           # publish versions to Modrinth
 bun run check-versions   # ask Modrinth for newer mod versions
 bun run update-versions  # bump pinned fileIds in config/mods-*.json
