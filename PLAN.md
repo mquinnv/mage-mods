@@ -133,11 +133,11 @@ Central metadata for both packs:
 - [x] **Auto-update mod versions** - `npm run update-versions` updates to latest compatible versions
 - [x] **Config file generation** - Optimized `server.properties` and startup scripts (server itself is managed in the separate `mage-server` repo)
 - [x] **Server startup script generation** - JVM-optimized scripts included
-- [x] **Modrinth upload automation** - `bun run build` then `bun run upload`
+- [x] **Modrinth upload automation** - `npm run build` then `npm run upload`
 - [x] **Project description management** - `npm run update-descriptions` updates Modrinth project pages
 - [x] **AutoSwitch integration** - Proper Modrinth project integration (no longer manual)
 - [x] **Axios HTTP client** - Modern async/await API requests with proper authentication
-- [x] **Environment variable support** - `.env` file loading with dotenv
+- [x] **Secrets from 1Password** - `MODRINTH_TOKEN` injected via `scripts/with-secrets.sh` (no `.env`)
 - [x] **Build script cleanup** - Automatic cleanup of old version assets and removal of unnecessary symlinks
 
 ## 🚧 Future Enhancements

@@ -10,8 +10,8 @@ for pack name, version, and targeted Minecraft/Fabric versions.
 
 The server lives in the separate `mage-server` repo, which owns all server and
 DNS setup; record none of it here. Nothing in this repo deploys the server. The
-old Apex Hosting FTP deploy was removed (dead). `build:server` and
-`config/mods-server.json` are leftovers from when this repo did both.
+old Apex FTP deploy is gone. The server pack
+(`config/mods-server.json`) is a leftover, still built and uploaded by default.
 
 ## Layout
 
@@ -20,7 +20,7 @@ old Apex Hosting FTP deploy was removed (dead). `build:server` and
   `local-overrides.json` lists paid/manual assets from `~/Downloads` that are
   not redistributable; bundled only with `--bundle-local`.
 - `scripts/` — build/publish tooling (Node/Bun).
-- `src/` — `shared/config/` (copied into every pack), plus in-repo Fabric
+- `src/` — `shared/config/` (copied into client packs), plus in-repo Fabric
   mods under `client-mods/` (`cubewheel`, `hammerharvest`, `hotbarcycle`).
 - `build/` — generated output, gitignored.
 

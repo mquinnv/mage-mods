@@ -8,14 +8,8 @@ Automated modpack builder for Minecraft Mage server and client packs on Modrinth
 # Install dependencies
 npm install
 
-# Set up your Modrinth PAT (optional but recommended)
-export MODRINTH_TOKEN=mrp_your_token_here
-
-# Build both modpacks
+# Build all modpacks
 npm run build
-
-# Generate server configuration (server.properties, startup script)
-npm run generate-config
 
 # Check for mod updates
 npm run check-versions
@@ -23,30 +17,22 @@ npm run check-versions
 
 ## Environment Setup
 
-1. Get your PAT at: https://modrinth.com/settings/pats
-2. Add it to `.env` file (recommended):
-   ```bash
-   MODRINTH_TOKEN=mrp_your_token_here
-   ```
-   Or set as environment variable: `export MODRINTH_TOKEN=mrp_your_token_here`
-
-Using a PAT provides:
-- Higher API rate limits
-- Access to private projects
-- Faster downloads
+`MODRINTH_TOKEN` (Modrinth API Personal Access Token) is injected from the
+1Password Environment by `scripts/with-secrets.sh` (there is no `.env`). Every
+package script that needs it runs through that wrapper.
 
 ## Available Commands
 
 ```bash
-npm run build              # Build both client and server packs
-npm run build:client       # Build client pack only
-npm run build:server       # Build server pack only
+npm run build              # Build all packs
+npm run build:client       # Same as build (the --client flag is ignored)
+npm run build:server       # Same as build (the --server flag is ignored)
 npm run check-versions     # Check for mod updates
 npm run update-versions    # Auto-update mod configurations to latest versions
 npm run update-descriptions # Update project descriptions on Modrinth
 npm run generate-config    # Generate server.properties and startup scripts
 npm run setup-server      # Generate config + build server pack
-npm run upload            # Upload both packs to Modrinth
+npm run upload            # Upload every project in config/upload-config.json
 npm run clean             # Remove generated .mrpack files
 npm run clean:all         # Remove entire build directory
 ```
@@ -173,11 +159,13 @@ All mods are automatically downloaded from Modrinth. For manual mods:
 
 Nothing in this repo deploys the server; it is managed in the separate
 `mage-server` repo. `build:server`, `setup-server` and `generate-config` are
-leftovers from when this repo did both.
+leftovers from when this repo did both. Every build still builds the server
+pack, and `npm run upload` still uploads it.
 
-The `npm run generate-config` command creates:
+The `npm run generate-config` command creates (in `build/server-config/`):
 - **server.properties** - Optimized settings for Fabric + performance mods
 - **start-server.sh** - JVM-optimized startup script
+- **APEX_HOSTING_SETUP.md** - Generated mod configuration notes
 
 ## Version Management
 
@@ -205,7 +193,7 @@ This generates:
 2. Build, then upload:
    ```bash
    npm run build
-   npm run upload  # Uploads both packs
+   npm run upload  # Uploads every project in config/upload-config.json
    ```
 
    Or individually:

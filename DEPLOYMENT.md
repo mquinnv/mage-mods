@@ -7,8 +7,9 @@ Server deployment is not done from this repo; it lives in the separate `mage-ser
 ## Prerequisites
 
 1. **Environment Setup**
-   - Node.js installed
-   - All dependencies installed (`npm install`)
+   - bun and the 1Password `op` CLI installed (every script runs through
+     `scripts/with-secrets.sh`, which calls `op run`)
+   - All dependencies installed (`bun install`)
    - `MODRINTH_TOKEN` (Modrinth API Personal Access Token), injected from the
      1Password Environment by `scripts/with-secrets.sh` (there is no `.env`)
 
@@ -76,8 +77,8 @@ This creates:
 
 **Individual Builds:**
 ```bash
-npm run build:client   # Client only
-npm run build:server   # Server only
+npm run build:client   # Currently builds all packs (--client is ignored)
+npm run build:server   # Currently builds all packs (--server is ignored)
 ```
 
 ### 4. Upload to Modrinth
@@ -131,8 +132,8 @@ git push origin main --tags
 
 ```bash
 npm run build           # Build all packs
-npm run build:client    # Build client only  
-npm run build:server    # Build server only
+npm run build:client    # Currently builds all packs (flag ignored)
+npm run build:server    # Currently builds all packs (flag ignored)
 npm run upload          # Upload all variants to Modrinth
 npm run upload:client   # Upload client to Modrinth
 npm run upload:enhanced # Upload enhanced client to Modrinth
