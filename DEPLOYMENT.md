@@ -158,7 +158,7 @@ npm run clean:all       # Clean all build directories
 - [ ] Add/update mod config files in `src/shared/config/`
 - [ ] Run `npm run build` and verify success
 - [ ] Run `npm run upload` to publish every project in `config/upload-config.json`
-- [ ] Verify each project uploaded: client-realism, client-base, client-enhanced, and server
+- [ ] Verify every project in `config/upload-config.json` `projects` got the new version
 - [ ] Test client download and connection
 - [ ] Create git commit and tag
 - [ ] Push to repository

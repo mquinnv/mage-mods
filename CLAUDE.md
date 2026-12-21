@@ -10,8 +10,8 @@ for pack name, version, and targeted Minecraft/Fabric versions.
 
 The server lives in the separate `mage-server` repo, which owns all server and
 DNS setup; record none of it here. Nothing in this repo deploys the server. The
-old Apex FTP deploy is gone. The server pack
-(`config/mods-server.json`) is a leftover, still built and uploaded by default.
+server pack (`config/mods-server.json`) is a leftover, still built and uploaded
+by default.
 
 ## Layout
 
