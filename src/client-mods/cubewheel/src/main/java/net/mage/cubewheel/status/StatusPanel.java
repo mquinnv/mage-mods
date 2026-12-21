@@ -6,6 +6,7 @@ import net.mage.cubewheel.config.DefaultConfig;
 import net.mage.cubewheel.hud.Fit;
 import net.mage.cubewheel.hud.HudLayout;
 import net.mage.cubewheel.hud.Panel;
+import net.mage.cubewheel.hud.StockIcon;
 import net.mage.cubewheel.tracker.local.mc.LocalSignals;
 import net.mage.cubewheel.wheel.Icons;
 import java.time.LocalTime;
@@ -57,7 +58,10 @@ public final class StatusPanel {
 	private static final String FLY_ICON = DefaultConfig.FLY_ICON;
 	private static final String FLY_ON = "Fly: on";
 	private static final String FLY_OFF = "Fly: off";
-	/** The Speed effect's icon, as on a beacon: a boot with speed lines (Michael 2026-12-19). */
+	/**
+	 * The Speed effect's icon, as on a beacon: a boot with speed lines (Michael 2026-12-19). Both icons are drawn as
+	 * Minecraft ships them ({@link StockIcon}); these are only for when that cannot be read.
+	 */
 	private static final Identifier SPRINT_ICON = Hud.getMobEffectSprite(MobEffects.SPEED);
 	private static final String SPRINT_ON = "Sprint: on";
 	private static final String SPRINT_OFF = "Sprint: off";
@@ -115,8 +119,8 @@ public final class StatusPanel {
 		// the toggle's state when Options > Controls has Sprint: Toggle) or while you are actually sprinting.
 		boolean sprint = mc.options.keySprint.isDown() || p.isSprinting();
 		lines.add(Panel.Line.pieces(List.of(
-				new Panel.Piece(Icons.stack(FLY_ICON), mayFly ? FLY_ON : FLY_OFF, mayFly ? Panel.GREEN : FLY_OFF_COLOR),
-				new Panel.Piece(SPRINT_ICON, sprint ? SPRINT_ON : SPRINT_OFF, sprint ? Panel.GREEN : FLY_OFF_COLOR))));
+				new Panel.Piece(StockIcon.ELYTRA.ready() ? StockIcon.ELYTRA : Icons.stack(FLY_ICON), mayFly ? FLY_ON : FLY_OFF, mayFly ? Panel.GREEN : FLY_OFF_COLOR),
+				new Panel.Piece(StockIcon.SPEED.ready() ? StockIcon.SPEED : SPRINT_ICON, sprint ? SPRINT_ON : SPRINT_OFF, sprint ? Panel.GREEN : FLY_OFF_COLOR))));
 		BlockPos pos = p.blockPosition();
 		String biome = mc.level.getBiome(pos).unwrapKey().map(k -> StatusFormat.biome(k.identifier().toString())).orElse("");
 		LocalTime clock = LocalTime.now();

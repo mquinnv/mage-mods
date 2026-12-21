@@ -278,7 +278,8 @@ public final class PanelsHud implements HudElement {
 
 	/** True for a piece with an item picture or a sprite. */
 	private static boolean pictured(Panel.Piece piece) {
-		return piece.icon() instanceof Identifier || piece.icon() instanceof ItemStack s && !s.isEmpty();
+		return piece.icon() instanceof Identifier || piece.icon() instanceof StockIcon
+				|| piece.icon() instanceof ItemStack s && !s.isEmpty();
 	}
 
 	/** A line's text width, its icon included. */
@@ -462,6 +463,11 @@ public final class PanelsHud implements HudElement {
 					} else if (piece.icon() instanceof Identifier sprite) {
 						// At its own 18 px (an item is 16), centred where an item would be, so its pixels stay even.
 						g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, tx - 1, ly - 1, EFFECT_ICON, EFFECT_ICON);
+						tx += BIG_ICON_W;
+					} else if (piece.icon() instanceof StockIcon stock) {
+						// At its own size, centred on an item's 16 px (an 18 px effect icon sits 1 px out on each side).
+						int at = (16 - stock.size()) / 2;
+						g.blit(stock.texture(), tx + at, ly + at, tx + at + stock.size(), ly + at + stock.size(), 0, 1, 0, 1);
 						tx += BIG_ICON_W;
 					}
 					if (piece.text().isEmpty()) continue; // icon-only pieces sit tight together
