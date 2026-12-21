@@ -20,8 +20,8 @@ old Apex FTP deploy is gone. The server pack
   `local-overrides.json` lists paid/manual assets from `~/Downloads` that are
   not redistributable; bundled only with `--bundle-local`.
 - `scripts/` — build/publish tooling (Node/Bun).
-- `src/` — `shared/config/` (copied into packs), plus in-repo Fabric
-  mods under `client-mods/` (`cubewheel`, `hammerharvest`, `hotbarcycle`).
+- `src/` — `shared/config/`, plus in-repo Fabric mods under
+  `client-mods/` (`cubewheel`, `hammerharvest`, `hotbarcycle`).
 - `build/` — generated output, gitignored.
 
 ## Commands

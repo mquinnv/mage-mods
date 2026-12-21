@@ -8,7 +8,8 @@ Server deployment is not done from this repo; it lives in the separate `mage-ser
 
 1. **Environment Setup**
    - bun and the 1Password `op` CLI installed (every script that needs
-     `MODRINTH_TOKEN` runs through `scripts/with-secrets.sh`, which calls `op run`)
+     `MODRINTH_TOKEN` runs through `scripts/with-secrets.sh`, which calls `op run`
+     (skipped when claudemux already injected the Environment))
    - All dependencies installed (`bun install`)
    - `MODRINTH_TOKEN` (Modrinth API Personal Access Token), injected from the
      1Password Environment by `scripts/with-secrets.sh` (there is no `.env`)
@@ -46,7 +47,8 @@ vim config/upload-config.json
 **Adding New Mods:**
 1. Research mods on Modrinth for correct project IDs and file IDs
 2. Add to `/config/mods-client.json` (`/config/mods-server.json` is a leftover
-   from when this repo also built the server; it only feeds the leftover server pack, still built and uploaded by default):
+   from when this repo also built the server; it only feeds the leftover
+   server pack, still built and uploaded by default):
    ```json
    {
      "name": "Mod Name",

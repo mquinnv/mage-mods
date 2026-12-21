@@ -153,10 +153,11 @@ Edit mod lists in:
 All mods are automatically downloaded from Modrinth. A mod marked
 `"manual": true` is not downloaded and is left out of the .mrpack; a jar you
 drop into `build/<side>/mods` (as the build reminder says) ships only in the
-Prism zip, and only if its name matches the mod's `filename` in config. For paid/private files that cannot come from Modrinth, list
-them in `config/local-overrides.json` (`src` path + `dest` folder) and build
-with `npm run build -- --bundle-local`; they are copied into the client pack's overrides. Never
-upload a `--bundle-local` build to Modrinth. Nothing clears
+Prism zip, and only if its name matches the mod's `filename` in config. For
+paid/private files that cannot come from Modrinth, list them in
+`config/local-overrides.json` (`src` path + `dest` folder) and build with
+`npm run build -- --bundle-local`; they are copied into the client pack's
+overrides. Never upload a `--bundle-local` build to Modrinth. Nothing clears
 `build/client/overrides/` (`npm run clean` removes only `build/*.mrpack`), so
 those files ride along in later ordinary builds too: run `npm run clean:all`
 before building anything you upload.
@@ -191,7 +192,8 @@ This generates:
 1. Map each project key to its Modrinth project ID under `projects` in
    `config/upload-config.json` (the uploader exits without `projects`; it also
    reads `changelog` and `versionType`; `clientProjectId`/`serverProjectId` are
-   only used by legacy scripts). Each key must also exist in
+   still read by `update-descriptions`, but `upload` uses only `projects`).
+   Each key must also exist in
    `config/modrinth-projects.json`:
    ```json
    {
