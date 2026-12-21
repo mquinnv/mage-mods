@@ -8,14 +8,8 @@ Automated modpack builder for Minecraft Mage server and client packs on Modrinth
 # Install dependencies
 npm install
 
-# Set up your Modrinth PAT (optional but recommended)
-export MODRINTH_TOKEN=mrp_your_token_here
-
-# Build both modpacks
+# Build all modpacks
 npm run build
-
-# Generate server configuration for Apex Hosting
-npm run generate-config
 
 # Check for mod updates
 npm run check-versions
@@ -23,57 +17,22 @@ npm run check-versions
 
 ## Environment Setup
 
-1. Get your PAT at: https://modrinth.com/settings/pats
-2. Add it to `.env` file (recommended):
-   ```bash
-   MODRINTH_TOKEN=mrp_your_token_here
-   ```
-   Or set as environment variable: `export MODRINTH_TOKEN=mrp_your_token_here`
-
-Using a PAT provides:
-- Higher API rate limits
-- Access to private projects
-- Faster downloads
+`MODRINTH_TOKEN` (Modrinth API Personal Access Token) is injected from the
+1Password Environment by `scripts/with-secrets.sh` (there is no `.env`). Every
+package script that needs it runs through that wrapper.
 
 ## Available Commands
 
 ```bash
-npm run build              # Build both client and server packs
-npm run build:client       # Build client pack only
-npm run build:server       # Build server pack only
+npm run build              # Build all packs
+npm run build:client       # Same as build (the --client flag is ignored)
+npm run build:server       # Same as build (the --server flag is ignored)
 npm run check-versions     # Check for mod updates
 npm run update-versions    # Auto-update mod configurations to latest versions
 npm run update-descriptions # Update project descriptions on Modrinth
 npm run generate-config    # Generate server.properties and startup scripts
-npm run setup-server      # Generate config + build server pack
-npm run upload            # Upload both packs to Modrinth
-npm run release           # Build and upload both packs
-npm run deploy            # Deploy to Apex hosting (smart sync)
-```
-
-## Deployment
-
-### Apex Hosting Deployment
-
-For efficient server deployment, use the smart deployment script:
-
-```bash
-# Smart deployment (recommended)
-node scripts/deploy-apex-smart.js
-```
-
-The smart deployment:
-- ✅ Only uploads new/changed files (compares by size)
-- ✅ Only deletes files that shouldn't exist 
-- ✅ Keeps unchanged files untouched
-- ✅ Much faster than full re-upload
-- ✅ Clear reporting of what changed
-
-### Legacy Deployment
-
-```bash
-# Full deployment (slower, uploads everything)
-node scripts/deploy-apex.js
+npm run setup-server      # Generate config + build all packs (leftover)
+npm run upload            # Upload every project in config/upload-config.json
 npm run clean             # Remove generated .mrpack files
 npm run clean:all         # Remove entire build directory
 ```
@@ -191,23 +150,29 @@ Edit mod lists in:
 - `config/mods-client.json` - Client-side mods
 - `config/mods-server.json` - Server-side mods
 
-All mods are automatically downloaded from Modrinth. For manual mods:
-1. Place .jar files in `src/client/` or `src/server/`
-2. Mark as `"manual": true` in config
-3. Build normally
+All mods are automatically downloaded from Modrinth. A mod marked
+`"manual": true` is not downloaded and is left out of the .mrpack; a jar you
+drop into `build/<side>/mods` (as the build reminder says) ships only in the
+Prism zip, and only if its name matches the mod's `filename` in config. For
+paid/private files that cannot come from Modrinth, list them in
+`config/local-overrides.json` (`src` path + `dest` folder) and build with
+`npm run build -- --bundle-local`; they are copied into the client pack's
+overrides. Never upload a `--bundle-local` build to Modrinth. Nothing clears
+`build/client/overrides/` (`npm run clean` removes only `build/*.mrpack`), so
+those files ride along in later ordinary builds too: run `npm run clean:all`
+before building anything you upload.
 
-## Server Deployment (Apex Hosting)
+## Server
 
-The `npm run generate-config` command creates:
+Nothing in this repo deploys the server; it is managed in the separate
+`mage-server` repo. `build:server`, `setup-server` and `generate-config` are
+leftovers from when this repo did both. A default build still builds the server
+pack, and `npm run upload` still uploads it.
+
+The `npm run generate-config` command creates (in `build/server-config/`):
 - **server.properties** - Optimized settings for Fabric + performance mods
 - **start-server.sh** - JVM-optimized startup script
-- **APEX_HOSTING_SETUP.md** - Detailed configuration guide
-
-### Quick Apex Setup:
-1. Run `npm run setup-server`
-2. Upload generated `minecraft-mage-server-*.mrpack` to your server
-3. Copy `build/server-config/server.properties` to your server root
-4. Use the startup script from `build/server-config/start-server.sh`
+- **APEX_HOSTING_SETUP.md** - Generated mod configuration notes
 
 ## Version Management
 
@@ -224,23 +189,35 @@ This generates:
 
 ### Automatic Upload (Recommended)
 
-1. Add your project IDs to `config/upload-config.json`:
+1. Map each project key to its Modrinth project ID under `projects` in
+   `config/upload-config.json` (the uploader exits without `projects`; it also
+   reads `changelog` and `versionType`; `clientProjectId`/`serverProjectId` are
+   still read by `update-descriptions`, but `upload` uses only `projects`).
+   Each key must also exist in
+   `config/modrinth-projects.json`:
    ```json
    {
-     "clientProjectId": "your-client-project-id",
-     "serverProjectId": "your-server-project-id"
+     "projects": {
+       "client-realism": "<modrinthProjectId>",
+       "client-base": "<modrinthProjectId>",
+       "client-enhanced": "<modrinthProjectId>",
+       "server": "<modrinthProjectId>"
+     }
    }
    ```
 
-2. Run the release command:
+2. Build, then upload:
    ```bash
-   npm run release  # Builds and uploads both packs
+   npm run build
+   npm run upload  # Uploads every project in config/upload-config.json
    ```
 
    Or individually:
    ```bash
-   npm run upload:client  # Upload client pack only
-   npm run upload:server  # Upload server pack only
+   npm run upload:client    # Upload to the legacy client-base project (same .mrpack as client-realism)
+   npm run upload:enhanced  # Upload to client-enhanced
+   npm run upload:server    # Upload server pack only
+   sh scripts/with-secrets.sh bun scripts/upload-packs.js client-realism  # Any key in projects
    ```
 
 ### Manual Upload

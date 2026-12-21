@@ -2,16 +2,17 @@
 
 This guide documents the complete deployment process for releasing new versions of the Minecraft Mage modpack.
 
+Server deployment is not done from this repo; it lives in the separate `mage-server` repo.
+
 ## Prerequisites
 
 1. **Environment Setup**
-   - Node.js installed
-   - All dependencies installed (`npm install`)
-   - `.env` file configured with:
-     - `MODRINTH_TOKEN` - Personal Access Token for Modrinth API
-     - `APEX_FTP_HOST` - Apex hosting FTP server
-     - `APEX_FTP_USER` - Apex hosting FTP username
-     - `APEX_FTP_PASS` - Apex hosting FTP password
+   - bun and the 1Password `op` CLI installed (every script that needs
+     `MODRINTH_TOKEN` runs through `scripts/with-secrets.sh`, which calls `op run`
+     (skipped when claudemux already injected the Environment))
+   - All dependencies installed (`bun install`)
+   - `MODRINTH_TOKEN` (Modrinth API Personal Access Token), injected from the
+     1Password Environment by `scripts/with-secrets.sh` (there is no `.env`)
 
 2. **Project Structure**
    - `/config/pack-info.json` - Main modpack metadata and version
@@ -45,7 +46,9 @@ vim config/upload-config.json
 
 **Adding New Mods:**
 1. Research mods on Modrinth for correct project IDs and file IDs
-2. Add to both `/config/mods-client.json` and `/config/mods-server.json`:
+2. Add to `/config/mods-client.json` (`/config/mods-server.json` is a leftover
+   from when this repo also built the server; it only feeds the leftover
+   server pack, still built and uploaded by default):
    ```json
    {
      "name": "Mod Name",
@@ -68,53 +71,31 @@ vim config/upload-config.json
 npm run build
 ```
 
-This creates:
-- `build/minecraft-mage-client-1.x.x.mrpack` - Standard client pack
-- `build/minecraft-mage-client-1.x.x-enhanced.mrpack` - Client with shaders/resource packs
-- `build/minecraft-mage-server-1.x.x.mrpack` - Server pack
-- `build/minecraft-mage-client-1.x.x-prism.zip` - Prism Launcher format
-- `build/minecraft-mage-server-1.x.x-prism.zip` - Server Prism format
+This creates (names come from `name` and `version` in `config/pack-info.json`,
+e.g. `mage-realism-client-<version>`):
+- `build/mage-realism-client-<version>.mrpack` - Standard client pack
+- `build/mage-realism-client-<version>-enhanced.mrpack` - Client with shaders/resource packs
+- `build/mage-realism-server-<version>.mrpack` - Server pack (leftover)
+- `build/mage-realism-client-<version>-prism.zip` - Prism Launcher format
+- `build/mage-realism-server-<version>-prism.zip` - Server Prism format (leftover)
 
 **Individual Builds:**
 ```bash
-npm run build:client   # Client only
-npm run build:server   # Server only
+npm run build:client   # Currently builds all packs (--client is ignored)
+npm run build:server   # Currently builds all packs (--server is ignored)
 ```
 
-### 4. Deployment to Apex Hosting
-
-**Deploy Server:**
-```bash
-npm run deploy
-```
-
-This automatically:
-- Connects to Apex FTP server
-- Clears old mod files
-- Uploads new mods (30+ files)
-- Uploads server.properties
-- Uploads config files
-- Provides manual steps for Apex control panel
-
-**Manual Apex Steps After Deploy:**
-1. Set server type to: **Fabric 1.20.1** (use Apex's built-in option)
-2. Add these JVM arguments:
-   ```
-   -Xms2G -Xmx4G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -Dfabric.systemLibraries -Dfabric.skipMcProvider=true -Djava.awt.headless=true
-   ```
-3. Restart server
-
-### 5. Upload to Modrinth
+### 4. Upload to Modrinth
 
 **Upload Packs:**
 ```bash
-npm run upload          # Upload all variants (client, enhanced, server)
-npm run upload:client   # Client only
+npm run upload          # Upload every project in config/upload-config.json
+npm run upload:client   # Legacy client-base project only (same .mrpack as client-realism)
 npm run upload:enhanced # Enhanced client only
 npm run upload:server   # Server only
 ```
 
-### 6. Git Version Control
+### 5. Git Version Control
 
 **Create Release:**
 ```bash
@@ -134,18 +115,16 @@ git push origin main --tags
 
 **Mod Download Failures:**
 - Check Modrinth project IDs and file IDs are correct
-- Verify mod compatibility with Minecraft 1.20.1 Fabric
+- Verify mod compatibility with the Minecraft/Fabric versions in `config/pack-info.json`
 - Use Modrinth API to get latest file IDs
 
 **Build Failures:**
 - Ensure all dependencies are installed
 - Check mod configuration JSON syntax
 - Verify file paths in mod configs
-
-**Deployment Failures:**
-- Check FTP credentials in .env
-- Verify Apex server directory structure
-- Ensure sufficient disk space on server
+- A pack build throws `Local client mod is not built` unless the hammerharvest
+  jar exists in `src/client-mods/hammerharvest/build/libs/`. Build it first:
+  `(cd src/client-mods/hammerharvest && ./gradlew build)`
 
 ### File Locations
 
@@ -154,19 +133,18 @@ git push origin main --tags
 - **Mod Lists**: `config/mods-client.json`, `config/mods-server.json`
 - **Mod Configs**: `src/shared/config/`
 - **Build Output**: `build/`
-- **Environment**: `.env`
+- **Secrets**: 1Password Environment via `scripts/with-secrets.sh`
 
 ### Scripts Available
 
 ```bash
 npm run build           # Build all packs
-npm run build:client    # Build client only  
-npm run build:server    # Build server only
-npm run upload          # Upload all variants to Modrinth
-npm run upload:client   # Upload client to Modrinth
+npm run build:client    # Currently builds all packs (flag ignored)
+npm run build:server    # Currently builds all packs (flag ignored)
+npm run upload          # Upload every project in config/upload-config.json
+npm run upload:client   # Upload legacy client-base project to Modrinth (same .mrpack as client-realism)
 npm run upload:enhanced # Upload enhanced client to Modrinth
 npm run upload:server   # Upload server to Modrinth
-npm run deploy          # Deploy to Apex hosting
 npm run clean           # Clean build artifacts
 npm run clean:all       # Clean all build directories
 ```
@@ -179,11 +157,8 @@ npm run clean:all       # Clean all build directories
 - [ ] Add/update mod configurations if needed
 - [ ] Add/update mod config files in `src/shared/config/`
 - [ ] Run `npm run build` and verify success
-- [ ] Run `npm run deploy` to Apex hosting
-- [ ] Complete manual Apex control panel steps
-- [ ] Test server startup
-- [ ] Run `npm run upload` to publish all variants to Modrinth
-- [ ] Verify all variants uploaded: client, enhanced, and server
+- [ ] Run `npm run upload` to publish every project in `config/upload-config.json`
+- [ ] Verify every project in `config/upload-config.json` `projects` got the new version
 - [ ] Test client download and connection
 - [ ] Create git commit and tag
 - [ ] Push to repository
