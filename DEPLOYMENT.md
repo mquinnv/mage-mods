@@ -46,7 +46,7 @@ vim config/upload-config.json
 **Adding New Mods:**
 1. Research mods on Modrinth for correct project IDs and file IDs
 2. Add to `/config/mods-client.json` (`/config/mods-server.json` is a leftover
-   from when this repo also built the server; it only feeds the unused server pack):
+   from when this repo also built the server; it only feeds the leftover server pack, still built and uploaded by default):
    ```json
    {
      "name": "Mod Name",
@@ -88,7 +88,7 @@ npm run build:server   # Currently builds all packs (--server is ignored)
 **Upload Packs:**
 ```bash
 npm run upload          # Upload every project in config/upload-config.json
-npm run upload:client   # Legacy client-base project only
+npm run upload:client   # Legacy client-base project only (same .mrpack as client-realism)
 npm run upload:enhanced # Enhanced client only
 npm run upload:server   # Server only
 ```
@@ -140,7 +140,7 @@ npm run build           # Build all packs
 npm run build:client    # Currently builds all packs (flag ignored)
 npm run build:server    # Currently builds all packs (flag ignored)
 npm run upload          # Upload every project in config/upload-config.json
-npm run upload:client   # Upload legacy client-base project to Modrinth
+npm run upload:client   # Upload legacy client-base project to Modrinth (same .mrpack as client-realism)
 npm run upload:enhanced # Upload enhanced client to Modrinth
 npm run upload:server   # Upload server to Modrinth
 npm run clean           # Clean build artifacts

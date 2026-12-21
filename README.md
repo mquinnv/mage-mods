@@ -153,10 +153,13 @@ Edit mod lists in:
 All mods are automatically downloaded from Modrinth. A mod marked
 `"manual": true` is not downloaded and is left out of the .mrpack; a jar you
 drop into `build/<side>/mods` (as the build reminder says) ships only in the
-Prism zip. For paid/private files that cannot come from Modrinth, list
+Prism zip, and only if its name matches the mod's `filename` in config. For paid/private files that cannot come from Modrinth, list
 them in `config/local-overrides.json` (`src` path + `dest` folder) and build
 with `npm run build -- --bundle-local`; they are copied into the client pack's overrides. Never
-upload a `--bundle-local` build to Modrinth.
+upload a `--bundle-local` build to Modrinth. Nothing clears
+`build/client/overrides/` (`npm run clean` removes only `build/*.mrpack`), so
+those files ride along in later ordinary builds too: run `npm run clean:all`
+before building anything you upload.
 
 ## Server
 
@@ -186,15 +189,17 @@ This generates:
 ### Automatic Upload (Recommended)
 
 1. Map each project key to its Modrinth project ID under `projects` in
-   `config/upload-config.json` (the uploader reads only `projects` and exits
-   without it). Each key must also exist in `config/modrinth-projects.json`:
+   `config/upload-config.json` (the uploader exits without `projects`; it also
+   reads `changelog` and `versionType`; `clientProjectId`/`serverProjectId` are
+   only used by legacy scripts). Each key must also exist in
+   `config/modrinth-projects.json`:
    ```json
    {
      "projects": {
-       "client-realism": "h5Tk971m",
-       "client-base": "Tnp9M66F",
-       "client-enhanced": "mbNTw2kH",
-       "server": "xnQPgl1j"
+       "client-realism": "<modrinthProjectId>",
+       "client-base": "<modrinthProjectId>",
+       "client-enhanced": "<modrinthProjectId>",
+       "server": "<modrinthProjectId>"
      }
    }
    ```
@@ -207,7 +212,7 @@ This generates:
 
    Or individually:
    ```bash
-   npm run upload:client    # Upload to the legacy client-base project
+   npm run upload:client    # Upload to the legacy client-base project (same .mrpack as client-realism)
    npm run upload:enhanced  # Upload to client-enhanced
    npm run upload:server    # Upload server pack only
    sh scripts/with-secrets.sh bun scripts/upload-packs.js client-realism  # Any key in projects
