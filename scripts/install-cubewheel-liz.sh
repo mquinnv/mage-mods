@@ -78,8 +78,8 @@ case "${TARGET}" in
   siegfried)
     TARGET_DESC="Liz's desktop (siegfried)"
     SSM_INSTANCE="mi-07ba87968e475563d"  # re-registered after the 2026-12-21 rebuild (was mi-0c1045d529b9007f6)
-    # The instance named "Public Server-Friendly" in her Prism.
-    REMOTE_MODS='C:\Users\lizwi\AppData\Roaming\PrismLauncher\instances\mage-realism-client-2.0.0(1)\.minecraft\mods'
+    # Copied from her laptop 2026-12-23 after the rebuild: same instance name and layout.
+    REMOTE_MODS='C:\Users\lizwi\AppData\Roaming\PrismLauncher\instances\Realistic for Public Servers with Stupid Rules\minecraft\mods'
     ;;
   *)
     printf 'ERROR: unknown CUBEWHEEL_TARGET %s (liz or siegfried)\n' "${TARGET}" >&2
